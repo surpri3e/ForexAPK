@@ -41,11 +41,11 @@ if (!g.includes("kotlin-android")) {
   g = g.replace(/apply plugin: ['"]com\.android\.application['"]/, `apply plugin: 'com.android.application'\napply plugin: 'kotlin-android'`);
   if (!g.includes('kotlin-android')) warn('apply plugin کاتلین اضافه نشد.');
 }
-// jvmTarget هم‌خوان با compileOptions
-const jv = (g.match(/sourceCompatibility JavaVersion\.VERSION_(\d+)/) || [])[1] || '17';
-if (!g.includes('kotlinOptions')) {
-  g = g.replace(/android \{/, `android {\n    kotlinOptions { jvmTarget = '${jv}' }`);
-}
+// جاوا و کاتلین هر دو روی ۱۷ (ناسازگاری jvmTarget باعث خطای ساخت می‌شد)
+const jv = '17';
+g = g.replace(/compileOptions\s*\{[^}]*\}/g, '');
+g = g.replace(/kotlinOptions\s*\{[^}]*\}/g, '');
+g = g.replace(/android \{/, `android {\n    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }\n    kotlinOptions { jvmTarget = '17' }`);
 // نسخه
 g = g.replace(/versionCode\s+\d+/, `versionCode Integer.parseInt(System.getenv('DAFTARCHE_VERSION_CODE') ?: '1')`);
 g = g.replace(/versionName\s+"[^"]*"/, `versionName System.getenv('DAFTARCHE_VERSION_NAME') ?: '1.0.0'`);
