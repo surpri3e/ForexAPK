@@ -15,7 +15,7 @@ const javaDir = join(MAIN, 'java/com/daftarche/notes');
 for (const f of ['MainActivity.java']) rmSync(join(javaDir, f), { force: true });
 // آیکن/اسپلش پیش‌فرض قالب
 for (const d of readdirSync(join(MAIN, 'res'))) {
-  if (d.startsWith('drawable') && d !== 'drawable') {
+  if (d.startsWith('drawable')) {
     for (const f of readdirSync(join(MAIN, 'res', d))) if (/^splash\.png$/.test(f)) rmSync(join(MAIN, 'res', d, f), { force: true });
   }
   if (d.startsWith('mipmap') && !d.endsWith('anydpi-v26')) {
