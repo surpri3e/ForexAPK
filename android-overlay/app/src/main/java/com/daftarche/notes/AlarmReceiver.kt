@@ -9,16 +9,19 @@ class AlarmReceiver : BroadcastReceiver() {
         const val ACTION_SNOOZE = "com.daftarche.notes.SNOOZE"
         const val ACTION_DONE = "com.daftarche.notes.DONE"
 
-        fun fromIntent(i: Intent): Reminder? = Reminder(
-            key = i.getStringExtra("key") ?: return null,
-            noteId = i.getStringExtra("noteId") ?: "",
-            occ = i.getStringExtra("occ") ?: "",
-            at = i.getLongExtra("at", 0L),
-            title = i.getStringExtra("title") ?: "یادآور",
-            text = i.getStringExtra("text") ?: "",
-            repeat = i.getStringExtra("repeat") ?: "none",
-            last = i.getBooleanExtra("last", false),
-        )
+        fun fromIntent(i: Intent): Reminder? {
+            val key = i.getStringExtra("key") ?: return null
+            return Reminder(
+                key = key,
+                noteId = i.getStringExtra("noteId") ?: "",
+                occ = i.getStringExtra("occ") ?: "",
+                at = i.getLongExtra("at", 0L),
+                title = i.getStringExtra("title") ?: "یادآور",
+                text = i.getStringExtra("text") ?: "",
+                repeat = i.getStringExtra("repeat") ?: "none",
+                last = i.getBooleanExtra("last", false),
+            )
+        }
 
         fun snooze(c: Context, r: Reminder, notifId: Int) {
             Notifier.cancel(c, notifId)
