@@ -1,0 +1,80 @@
+package com.daftarche.notes
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+
+object Notifier {
+    const val CHANNEL = "reminders"
+
+    fun ensureChannel(c: Context) {
+        if (Build.VERSION.SDK_INT >= 26) {
+            val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            if (nm.getNotificationChannel(CHANNEL) == null) {
+                val ch = NotificationChannel(CHANNEL, "یادآورها", NotificationManager.IMPORTANCE_HIGH)
+                ch.description = "اعلان یادآورهای دفترچه"
+                ch.enableVibration(true)
+                ch.vibrationPattern = longArrayOf(0, 250, 150, 250)
+                ch.lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+                nm.createNotificationChannel(ch)
+            }
+        }
+    }
+
+    fun enabled(c: Context): Boolean = NotificationManagerCompat.from(c).areNotificationsEnabled()
+
+    fun show(c: Context, r: Reminder) {
+        ensureChannel(c)
+        val open = PendingIntent.getActivity(
+            c, r.key.hashCode(),
+            Intent(c, MainActivity::class.java).apply {
+                action = Intent.ACTION_VIEW
+                data = Uri.parse("daftarche://home")
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            },
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val id = r.key.hashCode()
+        val b = NotificationCompat.Builder(c, Notifier.CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_notify)
+            .setContentTitle(r.title)
+            .setContentText(r.text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(r.text))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setColor(0xFF8B5CF6.toInt())
+            .setAutoCancel(true)
+            .setContentIntent(open)
+            .addAction(0, "۱۰ دقیقه دیگر", actionIntent(c, AlarmReceiver.ACTION_SNOOZE, r, id))
+        if (r.occ.isNotEmpty()) b.addAction(0, "انجام شد", actionIntent(c, AlarmReceiver.ACTION_DONE, r, id))
+        try {
+            NotificationManagerCompat.from(c).notify(id, b.build())
+        } catch (e: SecurityException) {
+            // اجازه‌ی اعلان داده نشده است
+        }
+    }
+
+    private fun actionIntent(c: Context, action: String, r: Reminder, id: Int): PendingIntent {
+        val i = Intent(c, AlarmReceiver::class.java).apply {
+            this.action = action
+            data = Uri.parse("daftarche://$action/" + Uri.encode(r.key))
+            putExtra("key", r.key)
+            putExtra("noteId", r.noteId)
+            putExtra("occ", r.occ)
+            putExtra("title", r.title)
+            putExtra("text", r.text)
+            putExtra("notifId", id)
+        }
+        return PendingIntent.getBroadcast(c, (action + r.key).hashCode(), i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
+    fun cancel(c: Context, id: Int) {
+        NotificationManagerCompat.from(c).cancel(id)
+    }
+}

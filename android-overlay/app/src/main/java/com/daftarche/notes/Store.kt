@@ -1,0 +1,159 @@
+package com.daftarche.notes
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+data class Item(
+    val key: String,
+    val title: String,
+    val start: String,
+    val end: String,
+    val done: Boolean,
+    val pri: String,
+    val color: String,
+    val subTotal: Int,
+    val subDone: Int,
+)
+
+data class Reminder(
+    val key: String,
+    val noteId: String,
+    val occ: String,
+    val at: Long,
+    val title: String,
+    val text: String,
+    val repeat: String,
+    val last: Boolean,
+)
+
+/** تصویر لحظه‌ای داده‌ها که برنامه‌ی وب می‌فرستد (برای ویجت‌ها و اعلان‌ها) */
+object Store {
+    private const val PREFS = "daftarche"
+    private const val K_SNAP = "snapshot"
+    private const val K_OPS = "ops"
+
+    private fun p(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    @Synchronized
+    fun saveSnapshot(c: Context, json: String) {
+        p(c).edit().putString(K_SNAP, json).apply()
+    }
+
+    @Synchronized
+    fun snapshot(c: Context): JSONObject {
+        return try {
+            JSONObject(p(c).getString(K_SNAP, null) ?: "{}")
+        } catch (e: Exception) {
+            JSONObject()
+        }
+    }
+
+    fun todayIso(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+
+    fun today(c: Context): List<Item> {
+        val arr = snapshot(c).optJSONArray("agenda") ?: return emptyList()
+        val t = todayIso()
+        val out = ArrayList<Item>()
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            if (o.optString("date") != t) continue
+            val sub = o.optJSONObject("sub")
+            out.add(
+                Item(
+                    key = o.optString("k"),
+                    title = o.optString("title"),
+                    start = o.optString("start"),
+                    end = o.optString("end"),
+                    done = o.optBoolean("done"),
+                    pri = o.optString("pri", "normal"),
+                    color = o.optString("color", "#8b5cf6"),
+                    subTotal = sub?.optInt("total") ?: 0,
+                    subDone = sub?.optInt("done") ?: 0,
+                )
+            )
+        }
+        return out
+    }
+
+    fun reminders(c: Context): List<Reminder> {
+        val arr = snapshot(c).optJSONArray("reminders") ?: return emptyList()
+        val out = ArrayList<Reminder>()
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            out.add(fromJson(o))
+        }
+        return out
+    }
+
+    fun nextReminder(c: Context): Reminder? {
+        val now = System.currentTimeMillis()
+        return reminders(c).filter { it.at > now }.minByOrNull { it.at }
+    }
+
+    private fun fromJson(o: JSONObject) = Reminder(
+        key = o.optString("key"),
+        noteId = o.optString("noteId"),
+        occ = o.optString("occ"),
+        at = o.optLong("at"),
+        title = o.optString("title"),
+        text = o.optString("text"),
+        repeat = o.optString("repeat", "none"),
+        last = o.optBoolean("last"),
+    )
+
+    @Synchronized
+    fun appendReminder(c: Context, r: Reminder) {
+        val snap = snapshot(c)
+        val arr = snap.optJSONArray("reminders") ?: JSONArray()
+        val o = JSONObject()
+        o.put("key", r.key)
+        o.put("noteId", r.noteId)
+        o.put("occ", r.occ)
+        o.put("at", r.at)
+        o.put("title", r.title)
+        o.put("text", r.text)
+        o.put("repeat", r.repeat)
+        o.put("last", r.last)
+        arr.put(o)
+        snap.put("reminders", arr)
+        saveSnapshot(c, snap.toString())
+    }
+
+    /** تغییر وضعیت انجام کار (از ویجت یا اعلان). تغییر در صف می‌ماند تا برنامه‌ی وب آن را در دیتابیس اعمال کند. */
+    @Synchronized
+    fun setDone(c: Context, key: String, done: Boolean) {
+        val snap = snapshot(c)
+        val arr = snap.optJSONArray("agenda")
+        if (arr != null) {
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                if (o.optString("k") == key) o.put("done", done)
+            }
+            snap.put("agenda", arr)
+            saveSnapshot(c, snap.toString())
+        }
+        val ops = try {
+            JSONArray(p(c).getString(K_OPS, "[]"))
+        } catch (e: Exception) {
+            JSONArray()
+        }
+        val op = JSONObject()
+        op.put("k", key)
+        op.put("done", done)
+        ops.put(op)
+        p(c).edit().putString(K_OPS, ops.toString()).apply()
+    }
+
+    @Synchronized
+    fun pullOps(c: Context): String {
+        val s = p(c).getString(K_OPS, "[]") ?: "[]"
+        p(c).edit().putString(K_OPS, "[]").apply()
+        return s
+    }
+
+    fun isDone(c: Context, key: String): Boolean = today(c).firstOrNull { it.key == key }?.done ?: false
+}

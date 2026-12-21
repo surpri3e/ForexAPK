@@ -1,0 +1,80 @@
+/* Service Worker «دفترچه» — کار آفلاین کامل. فهرست فایل‌ها را scripts/gen-precache.mjs به‌روز می‌کند. */
+const VERSION = 'dft-mxwuf3qc';
+// PRECACHE-START
+const PRECACHE = [
+  "./",
+  "./css/base.css",
+  "./css/components.css",
+  "./css/motion.css",
+  "./css/screens.css",
+  "./css/tokens.css",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/icon-maskable-512.png",
+  "./icons/icon.svg",
+  "./index.html",
+  "./js/app.js",
+  "./js/core/agenda.js",
+  "./js/core/db.js",
+  "./js/core/jalali.js",
+  "./js/core/native.js",
+  "./js/core/reminders.js",
+  "./js/core/store.js",
+  "./js/core/sync.js",
+  "./js/core/util.js",
+  "./js/ui/components.js",
+  "./js/ui/icons.js",
+  "./js/ui/layers.js",
+  "./js/ui/pickers.js",
+  "./js/views/calendar.js",
+  "./js/views/editor.js",
+  "./js/views/home.js",
+  "./js/views/notebooks.js",
+  "./js/views/overlays.js",
+  "./js/views/reminders.js",
+  "./js/views/settings.js",
+  "./js/views/stats.js",
+  "./manifest.webmanifest"
+];
+// PRECACHE-END
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  e.respondWith(
+    caches.match(req, { ignoreSearch: true }).then((hit) => {
+      const net = fetch(req)
+        .then((res) => {
+          if (res.ok) caches.open(VERSION).then((c) => c.put(req, res.clone()));
+          return res;
+        })
+        .catch(() => hit || (req.mode === 'navigate' ? caches.match('./index.html') : undefined));
+      return hit || net;
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const id = e.notification.data?.noteId;
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      if (list.length) {
+        list[0].focus();
+        if (id) list[0].postMessage({ type: 'open-note', id });
+        return;
+      }
+      return self.clients.openWindow('./index.html');
+    })
+  );
+});

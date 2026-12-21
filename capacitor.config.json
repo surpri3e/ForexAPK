@@ -1,0 +1,10 @@
+{
+  "appId": "com.daftarche.notes",
+  "appName": "دفترچه",
+  "webDir": "www",
+  "backgroundColor": "#07050d",
+  "android": {
+    "backgroundColor": "#07050d",
+    "allowMixedContent": false
+  }
+}

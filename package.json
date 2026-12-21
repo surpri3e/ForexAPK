@@ -1,0 +1,25 @@
+{
+  "name": "daftarche",
+  "version": "1.0.0",
+  "private": true,
+  "description": "دفترچه — دفترچه‌ی یادداشت و برنامه‌ریز شخصی فارسی",
+  "type": "module",
+  "scripts": {
+    "font": "node scripts/get-font.mjs",
+    "precache": "node scripts/gen-precache.mjs",
+    "web": "npx --yes serve www -l 8080",
+    "android:add": "npx cap add android",
+    "android:patch": "node scripts/patch-android.mjs",
+    "android:sync": "npm run font && npm run precache && npx cap sync android && npm run android:patch",
+    "android:apk": "cd android && ./gradlew assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "vazirmatn": "^33.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

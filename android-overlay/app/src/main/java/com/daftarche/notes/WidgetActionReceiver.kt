@@ -1,0 +1,26 @@
+package com.daftarche.notes
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+
+class WidgetActionReceiver : BroadcastReceiver() {
+    companion object {
+        const val ACTION_TOGGLE = "com.daftarche.notes.TOGGLE"
+        const val ACTION_REFRESH = "com.daftarche.notes.REFRESH"
+    }
+
+    override fun onReceive(c: Context, i: Intent) {
+        when (i.action) {
+            ACTION_TOGGLE -> {
+                val key = i.getStringExtra("key") ?: return
+                Store.setDone(c, key, !Store.isDone(c, key))
+                WidgetUpdater.updateAll(c)
+            }
+            ACTION_REFRESH -> {
+                Scheduler.scheduleMidnight(c)
+                WidgetUpdater.updateAll(c)
+            }
+        }
+    }
+}

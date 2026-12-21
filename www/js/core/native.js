@@ -1,0 +1,36 @@
+/* پل ارتباط با اندروید (Capacitor + Kotlin). در مرورگر همه‌ی توابع بی‌اثر و ایمن‌اند. */
+
+const cap = window.Capacitor;
+export const isNative = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+const plug = isNative ? cap.registerPlugin('Daftarche') : null;
+
+const safe = async (fn, fallback) => {
+  try {
+    return await fn();
+  } catch (e) {
+    console.warn('[native]', e);
+    return fallback;
+  }
+};
+
+export const nativeStatus = () => safe(() => plug.status(), { notifications: false, exactAlarms: false });
+export const requestNativePermissions = () => safe(() => plug.askPermissions(), null);
+export const openExactAlarmSettings = () => safe(() => plug.openExactAlarmSettings(), null);
+export const openNotificationSettings = () => safe(() => plug.openNotificationSettings(), null);
+export const syncNative = (snapshot) => (plug ? safe(() => plug.sync({ snapshot: JSON.stringify(snapshot) }), null) : null);
+export const pullOps = async () => {
+  if (!plug) return [];
+  const r = await safe(() => plug.pullOps(), { ops: '[]' });
+  try {
+    return JSON.parse(r?.ops || '[]');
+  } catch {
+    return [];
+  }
+};
+export const setBars = (hex, lightIcons) => (plug ? safe(() => plug.setBars({ color: hex, light: lightIcons }), null) : null);
+/** ذخیره‌ی فایل در پوشه‌ی «دانلودها» (در وب‌ویو اندروید دانلود Blob کار نمی‌کند) */
+export const saveFileNative = (name, text, mime = 'application/json') => (plug ? safe(() => plug.saveFile({ name, data: text, mime }), null) : null);
+
+export async function appPlugin() {
+  return cap?.Plugins?.App || (isNative ? cap.registerPlugin('App') : null);
+}

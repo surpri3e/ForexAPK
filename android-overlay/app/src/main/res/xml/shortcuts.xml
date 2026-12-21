@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="new" android:enabled="true" android:icon="@drawable/ic_plus" android:shortcutShortLabel="@string/sc_new" android:shortcutLongLabel="@string/sc_new_long">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.daftarche.notes" android:targetClass="com.daftarche.notes.MainActivity" android:data="daftarche://new" />
+    </shortcut>
+    <shortcut android:shortcutId="quick" android:enabled="true" android:icon="@drawable/ic_quill" android:shortcutShortLabel="@string/sc_quick" android:shortcutLongLabel="@string/sc_quick_long">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.daftarche.notes" android:targetClass="com.daftarche.notes.MainActivity" android:data="daftarche://quick" />
+    </shortcut>
+    <shortcut android:shortcutId="focus" android:enabled="true" android:icon="@drawable/ic_bell" android:shortcutShortLabel="@string/sc_focus" android:shortcutLongLabel="@string/sc_focus_long">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.daftarche.notes" android:targetClass="com.daftarche.notes.MainActivity" android:data="daftarche://focus" />
+    </shortcut>
+</shortcuts>

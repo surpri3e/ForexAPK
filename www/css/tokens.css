@@ -1,0 +1,61 @@
+/* فونت Vazirmatn — فایل‌ها در www/fonts قرار می‌گیرند (اسکریپت scripts/get-font.mjs آن را از npm می‌گیرد) */
+@font-face { font-family: 'Vazirmatn'; src: url('../fonts/Vazirmatn-Light.woff2') format('woff2'); font-weight: 300; font-display: swap; }
+@font-face { font-family: 'Vazirmatn'; src: url('../fonts/Vazirmatn-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Vazirmatn'; src: url('../fonts/Vazirmatn-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Vazirmatn'; src: url('../fonts/Vazirmatn-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Vazirmatn'; src: url('../fonts/Vazirmatn-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Vazirmatn'; src: url('../fonts/Vazirmatn-ExtraBold.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+
+:root {
+  --font: 'Vazirmatn', 'Vazir', 'IRANSansX', Tahoma, 'Segoe UI', system-ui, sans-serif;
+  --r-s: 12px; --r-m: 18px; --r-l: 26px; --r-xl: 34px;
+  --ease: cubic-bezier(.22, .9, .3, 1);
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --gold: #e6b85c; --gold-2: #ffe3a1; --gold-3: #a8741f;
+  --paper: #f6ecd9; --paper-2: #efe1c3; --paper-ink: #2a2036; --paper-dim: #7a6a86; --paper-line: rgba(120, 90, 160, .16);
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+/* ---- شب بنفش (پیش‌فرض) ---- */
+:root, [data-theme='night'] {
+  --bg: #07050d; --bg-2: #0e0a1a; --bg-3: #171027;
+  --ink: #f4efff; --ink-2: #c4b8e2; --ink-3: #8b7fae;
+  --accent: #8b5cf6; --accent-2: #a855f7; --accent-3: #c084fc; --accent-ink: #fff;
+  --glass: rgba(30, 20, 52, .55); --glass-2: rgba(255, 255, 255, .06);
+  --line: rgba(255, 255, 255, .09); --line-2: rgba(255, 255, 255, .16);
+  --ring-track: rgba(255, 255, 255, .08);
+  --orb1: rgba(139, 92, 246, .42); --orb2: rgba(236, 72, 153, .16); --orb3: rgba(230, 184, 92, .12);
+  --shadow: 0 18px 50px -18px rgba(0, 0, 0, .8);
+  --ok: #34d399; --warn: #f59e0b; --bad: #f43f5e;
+  color-scheme: dark;
+}
+[data-theme='noir'] {
+  --bg: #000; --bg-2: #0a0a0a; --bg-3: #141210;
+  --ink: #fbf6ea; --ink-2: #cfc3a8; --ink-3: #8a8068;
+  --accent: #e6b85c; --accent-2: #f0c874; --accent-3: #ffe3a1; --accent-ink: #1a1203;
+  --glass: rgba(24, 20, 12, .62); --glass-2: rgba(255, 233, 180, .05);
+  --line: rgba(255, 226, 160, .1); --line-2: rgba(255, 226, 160, .2);
+  --ring-track: rgba(255, 226, 160, .09);
+  --orb1: rgba(230, 184, 92, .2); --orb2: rgba(139, 92, 246, .14); --orb3: rgba(230, 184, 92, .1);
+}
+[data-theme='ruby'] {
+  --bg: #0d0508; --bg-2: #160a0f; --bg-3: #220f17;
+  --ink: #fff1f3; --ink-2: #e5b9c2; --ink-3: #a37b85;
+  --accent: #f43f5e; --accent-2: #fb5b77; --accent-3: #fda4b4; --accent-ink: #fff;
+  --glass: rgba(48, 16, 26, .58); --glass-2: rgba(255, 255, 255, .05);
+  --line: rgba(255, 190, 200, .1); --line-2: rgba(255, 190, 200, .2);
+  --ring-track: rgba(255, 190, 200, .09);
+  --orb1: rgba(244, 63, 94, .32); --orb2: rgba(230, 184, 92, .14); --orb3: rgba(139, 92, 246, .12);
+}
+[data-theme='paper'] {
+  --bg: #f4ead6; --bg-2: #efe2c6; --bg-3: #e8d8b6;
+  --ink: #2a2036; --ink-2: #54466a; --ink-3: #8a7a98;
+  --accent: #6d28d9; --accent-2: #7c3aed; --accent-3: #8b5cf6; --accent-ink: #fff;
+  --glass: rgba(255, 252, 244, .72); --glass-2: rgba(80, 40, 140, .05);
+  --line: rgba(80, 50, 120, .12); --line-2: rgba(80, 50, 120, .22);
+  --ring-track: rgba(80, 50, 120, .1);
+  --orb1: rgba(139, 92, 246, .2); --orb2: rgba(236, 72, 153, .1); --orb3: rgba(230, 184, 92, .25);
+  --shadow: 0 16px 40px -18px rgba(80, 50, 120, .35);
+  --paper: #fffaf0; --paper-2: #f6ecd9;
+  color-scheme: light;
+}

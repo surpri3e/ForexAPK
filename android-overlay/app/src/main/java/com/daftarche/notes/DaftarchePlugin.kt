@@ -1,0 +1,151 @@
+package com.daftarche.notes
+
+import android.Manifest
+import android.content.ContentValues
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import android.provider.Settings
+import com.getcapacitor.JSObject
+import com.getcapacitor.PermissionState
+import com.getcapacitor.Plugin
+import com.getcapacitor.PluginCall
+import com.getcapacitor.PluginMethod
+import com.getcapacitor.annotation.CapacitorPlugin
+import com.getcapacitor.annotation.Permission
+import com.getcapacitor.annotation.PermissionCallback
+import java.io.File
+
+/** پل بین برنامه‌ی وب (JavaScript) و قابلیت‌های بومی اندروید: ویجت، اعلان، آلارم، ذخیره‌ی فایل */
+@CapacitorPlugin(
+    name = "Daftarche",
+    permissions = [Permission(strings = [Manifest.permission.POST_NOTIFICATIONS], alias = "notifications")]
+)
+class DaftarchePlugin : Plugin() {
+
+    private fun statusObj(): JSObject {
+        val o = JSObject()
+        o.put("notifications", Notifier.enabled(context))
+        o.put("exactAlarms", Scheduler.canExact(context))
+        o.put("sdk", Build.VERSION.SDK_INT)
+        return o
+    }
+
+    @PluginMethod
+    fun status(call: PluginCall) {
+        call.resolve(statusObj())
+    }
+
+    @PluginMethod
+    fun askPermissions(call: PluginCall) {
+        if (Build.VERSION.SDK_INT >= 33 && getPermissionState("notifications") != PermissionState.GRANTED) {
+            requestPermissionForAlias("notifications", call, "permCallback")
+        } else {
+            call.resolve(statusObj())
+        }
+    }
+
+    @PermissionCallback
+    private fun permCallback(call: PluginCall) {
+        Scheduler.scheduleAll(context)
+        call.resolve(statusObj())
+    }
+
+    @PluginMethod
+    fun openExactAlarmSettings(call: PluginCall) {
+        try {
+            if (Build.VERSION.SDK_INT >= 31) {
+                val i = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + context.packageName))
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(i)
+            }
+            call.resolve()
+        } catch (e: Exception) {
+            call.reject(e.message)
+        }
+    }
+
+    @PluginMethod
+    fun openNotificationSettings(call: PluginCall) {
+        try {
+            val i = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            i.putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(i)
+            call.resolve()
+        } catch (e: Exception) {
+            call.reject(e.message)
+        }
+    }
+
+    /** دریافت داده‌های برنامه، زمان‌بندی یادآورها و به‌روزرسانی ویجت‌ها */
+    @PluginMethod
+    fun sync(call: PluginCall) {
+        val snap = call.getString("snapshot")
+        if (snap == null) {
+            call.reject("snapshot missing")
+            return
+        }
+        Store.saveSnapshot(context, snap)
+        Scheduler.scheduleAll(context)
+        WidgetUpdater.updateAll(context)
+        call.resolve(statusObj())
+    }
+
+    /** تغییرات انجام‌شده روی ویجت/اعلان (تیک زدن کارها) که باید در دیتابیس برنامه اعمال شود */
+    @PluginMethod
+    fun pullOps(call: PluginCall) {
+        val o = JSObject()
+        o.put("ops", Store.pullOps(context))
+        call.resolve(o)
+    }
+
+    @PluginMethod
+    fun setBars(call: PluginCall) {
+        val color = call.getString("color") ?: "#07050D"
+        val light = call.getBoolean("light", false) ?: false
+        activity.runOnUiThread { (activity as? MainActivity)?.setBars(color, light) }
+        call.resolve()
+    }
+
+    /** ذخیره‌ی فایل پشتیبان در پوشه‌ی «دانلودها/Daftarche» */
+    @PluginMethod
+    fun saveFile(call: PluginCall) {
+        val name = call.getString("name") ?: "daftarche-backup.json"
+        val data = call.getString("data") ?: ""
+        val mime = call.getString("mime") ?: "application/json"
+        try {
+            val shown: String
+            if (Build.VERSION.SDK_INT >= 29) {
+                val values = ContentValues()
+                values.put(MediaStore.Downloads.DISPLAY_NAME, name)
+                values.put(MediaStore.Downloads.MIME_TYPE, mime)
+                values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Daftarche")
+                values.put(MediaStore.Downloads.IS_PENDING, 1)
+                val resolver = context.contentResolver
+                val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                if (uri == null) {
+                    call.reject("cannot create file")
+                    return
+                }
+                resolver.openOutputStream(uri)?.use { it.write(data.toByteArray(Charsets.UTF_8)) }
+                values.clear()
+                values.put(MediaStore.Downloads.IS_PENDING, 0)
+                resolver.update(uri, values, null, null)
+                shown = "Download/Daftarche/$name"
+            } else {
+                val dir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: context.filesDir
+                val f = File(dir, name)
+                f.writeText(data, Charsets.UTF_8)
+                shown = f.absolutePath
+            }
+            val o = JSObject()
+            o.put("path", shown)
+            call.resolve(o)
+        } catch (e: Exception) {
+            call.reject(e.message ?: "save failed")
+        }
+    }
+}
