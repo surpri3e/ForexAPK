@@ -25,7 +25,7 @@ class MainActivity : BridgeActivity() {
             v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom))
             WindowInsetsCompat.CONSUMED
         }
-        setBars("#07050D", false)
+        setBars("#07050D", true)
     }
 
     fun setBars(hex: String, lightIcons: Boolean) {
@@ -38,8 +38,8 @@ class MainActivity : BridgeActivity() {
         window.navigationBarColor = col
         window.setBackgroundDrawable(ColorDrawable(col))
         val ctl = WindowCompat.getInsetsController(window, window.decorView)
-        ctl.isAppearanceLightStatusBars = lightIcons
-        ctl.isAppearanceLightNavigationBars = lightIcons
+        ctl.isAppearanceLightStatusBars = !lightIcons
+        ctl.isAppearanceLightNavigationBars = !lightIcons
     }
 
     override fun onResume() {

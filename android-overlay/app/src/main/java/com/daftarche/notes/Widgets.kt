@@ -20,9 +20,9 @@ class LargeWidget : AppWidgetProvider() {
 }
 
 class WidgetListService : RemoteViewsService() {
-    override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = Factory(applicationContext)
+    override fun onGetViewFactory(intent: Intent): RemoteViewsService.RemoteViewsFactory = Factory(applicationContext)
 
-    private class Factory(private val c: Context) : RemoteViewsFactory {
+    private class Factory(private val c: Context) : RemoteViewsService.RemoteViewsFactory {
         private var items: List<Item> = emptyList()
 
         override fun onCreate() {}

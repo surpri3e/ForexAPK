@@ -29,7 +29,7 @@ rmSync(join(MAIN, 'res/drawable/ic_launcher_background.xml'), { force: true });
 // 2) build.gradle ریشه: Kotlin
 let rootG = read(join(A, 'build.gradle'));
 if (!rootG.includes('kotlin-gradle-plugin')) {
-  rootG = rootG.replace(/(classpath ['"]com\.android\.tools\.build:gradle:[^'"]+['"])/, `$1\n        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.25'`);
+  rootG = rootG.replace(/(classpath ['"]com\.android\.tools\.build:gradle:[^'"]+['"])/, `$1\n        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21'`);
   if (!rootG.includes('kotlin-gradle-plugin')) warn('نتوانستم classpath کاتلین را به android/build.gradle اضافه کنم.');
   writeFileSync(join(A, 'build.gradle'), rootG);
 }
@@ -41,11 +41,12 @@ if (!g.includes("kotlin-android")) {
   g = g.replace(/apply plugin: ['"]com\.android\.application['"]/, `apply plugin: 'com.android.application'\napply plugin: 'kotlin-android'`);
   if (!g.includes('kotlin-android')) warn('apply plugin کاتلین اضافه نشد.');
 }
-// جاوا و کاتلین هر دو روی ۱۷ (ناسازگاری jvmTarget باعث خطای ساخت می‌شد)
-const jv = '17';
-g = g.replace(/compileOptions\s*\{[^}]*\}/g, '');
+// jvmTarget کاتلین باید با جاوای پروژه یکی باشد. capacitor.build.gradle (قالب کاپاسیتور) جاوا را تعیین می‌کند.
+let jv = '21';
+const cbg = join(A, 'app/capacitor.build.gradle');
+if (existsSync(cbg)) jv = (read(cbg).match(/sourceCompatibility JavaVersion\.VERSION_(\d+)/) || [])[1] || jv;
 g = g.replace(/kotlinOptions\s*\{[^}]*\}/g, '');
-g = g.replace(/android \{/, `android {\n    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }\n    kotlinOptions { jvmTarget = '17' }`);
+g = g.replace(/android \{/, `android {\n    kotlinOptions { jvmTarget = '${jv}' }`);
 // نسخه
 g = g.replace(/versionCode\s+\d+/, `versionCode Integer.parseInt(System.getenv('DAFTARCHE_VERSION_CODE') ?: '1')`);
 g = g.replace(/versionName\s+"[^"]*"/, `versionName System.getenv('DAFTARCHE_VERSION_NAME') ?: '1.0.0'`);
