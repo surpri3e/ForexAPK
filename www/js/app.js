@@ -3,7 +3,7 @@ import { load, state, onChange, mutateNote, getNote, saveNote, trashNote, restor
 import { isDone, setDone, overdueNotes, agendaOn } from './core/agenda.js';
 import { todayISO, addDays } from './core/jalali.js';
 import { fa, downloadBlob, vibrate } from './core/util.js';
-import { isNative, setBars, appPlugin, saveFileNative, openExactAlarmSettings } from './core/native.js';
+import { isNative, setBars, appPlugin, testNative, requestNativePermissions, saveFileNative, openExactAlarmSettings } from './core/native.js';
 import { pushSnapshot, applyWidgetOps } from './core/sync.js';
 import { startWebReminders, requestPermission, permissionState } from './core/reminders.js';
 import { icon } from './ui/icons.js';
@@ -15,6 +15,7 @@ import { remindersView } from './views/reminders.js';
 import { statsView, statsState } from './views/stats.js';
 import { settingsView, archiveView, trashView, THEMES } from './views/settings.js';
 import { openEditor } from './views/editor.js';
+import { pickTime } from './ui/pickers.js';
 import { openMenu, openQuick, openSearch, openFocus } from './views/overlays.js';
 
 const $view = document.getElementById('view');
@@ -29,7 +30,7 @@ const ROUTES = {
   archive: { v: archiveView, tab: 'settings' },
   trash: { v: trashView, tab: 'settings' },
 };
-const TABS = [['home', 'خانه', 'home'], ['calendar', 'تقویم', 'calendar'], null, ['reminders', 'یادآورها', 'bell'], ['stats', 'آمار', 'chart']];
+const TABS = [['home', 'کارها', 'home'], ['calendar', 'تقویم', 'calendar'], null, ['notebooks', 'دفترچه‌ها', 'book'], ['reminders', 'یادآورها', 'bell']];
 const RAIL = [['home', 'خانه', 'home'], ['calendar', 'تقویم', 'calendar'], ['notebooks', 'دفترچه‌ها', 'book'], ['reminders', 'یادآورها', 'bell'], ['stats', 'آمار', 'chart'], ['settings', 'تنظیمات', 'settings']];
 
 let cleanup = null;
@@ -218,6 +219,21 @@ const actions = {
   'new-in-nb': (el) => openEditor({ notebookId: el.dataset.nb || undefined }),
   'new-reminder': () => openEditor({ reminder: true }),
   'edit-next': (el) => openEditor({ id: el.dataset.note, occDate: el.dataset.date }),
+  'qa-day': (el) => {
+    const f = el.closest('form');
+    f.dataset.day = f.dataset.day === '0' ? '1' : '0';
+    el.textContent = f.dataset.day === '0' ? 'امروز' : 'فردا';
+    el.classList.toggle('on', f.dataset.day === '1');
+  },
+  'qa-time': async (el) => {
+    const f = el.closest('form');
+    const v = await pickTime({ value: f.dataset.time || '', title: 'ساعت کار (یادآور)', clearable: true });
+    if (v === undefined) return;
+    f.dataset.time = v || '';
+    el.classList.toggle('on', !!v);
+    el.querySelector('span').textContent = v ? fa(v) : 'ساعت';
+    f.t.focus();
+  },
   menu: () => openMenu({ canInstall: !!installEvt, onTheme: cycleTheme, onInstall: install }),
   search: () => openSearch(),
   'open-nb': (el) => (location.hash = `#/notebook/${el.dataset.nb}`),
@@ -292,7 +308,11 @@ $view.addEventListener('submit', async (e) => {
   const t = f.t.value.trim();
   if (!t) return;
   f.t.value = '';
-  await saveNote(newNote({ title: t, date: todayISO() }));
+  const time = f.dataset.time || '';
+  const date = f.dataset.day === '1' ? addDays(todayISO(), 1) : todayISO();
+  await saveNote(newNote({ title: t, date, start: time, reminder: { on: !!time, time, daysBefore: 0 } }));
+  f.dataset.time = '';
+  f.dataset.day = '0';
   vibrate(8);
   setTimeout(() => $view.querySelector('.inline-add input')?.focus(), 80);
 });
@@ -385,6 +405,10 @@ async function boot() {
   addEventListener('hashchange', () => render());
 
   startWebReminders();
+  if (isNative) setTimeout(async () => {
+    const p = await permissionState();
+    if (!p.granted) await requestNativePermissions();
+  }, 1200);
   pushSnapshot();
   autoBackupIfNeeded();
 

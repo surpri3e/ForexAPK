@@ -17,6 +17,7 @@ const safe = async (fn, fallback) => {
 
 export const nativeStatus = () => safe(() => plug.status(), { notifications: false, exactAlarms: false });
 export const requestNativePermissions = () => safe(() => plug.askPermissions(), null);
+export const testNative = () => (plug ? safe(() => plug.testNotification(), null) : null);
 export const openExactAlarmSettings = () => safe(() => plug.openExactAlarmSettings(), null);
 export const openNotificationSettings = () => safe(() => plug.openNotificationSettings(), null);
 export const syncNative = (snapshot) => (plug ? safe(() => plug.sync({ snapshot: JSON.stringify(snapshot) }), null) : null);

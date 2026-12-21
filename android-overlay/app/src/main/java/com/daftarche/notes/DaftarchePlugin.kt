@@ -53,6 +53,17 @@ class DaftarchePlugin : Plugin() {
         call.resolve(statusObj())
     }
 
+    /** اعلان آزمایشی ۵ ثانیه بعد، برای اطمینان از کارکرد یادآورها */
+    @PluginMethod
+    fun testNotification(call: PluginCall) {
+        val at = System.currentTimeMillis() + 5000
+        Scheduler.scheduleOne(
+            context,
+            Reminder(key = "test|$at", noteId = "", occ = "", at = at, title = "آزمایش یادآور", text = "اگر این پیام را می‌بینید، یادآورها درست کار می‌کنند ✓", repeat = "none", last = false)
+        )
+        call.resolve(statusObj())
+    }
+
     @PluginMethod
     fun openExactAlarmSettings(call: PluginCall) {
         try {

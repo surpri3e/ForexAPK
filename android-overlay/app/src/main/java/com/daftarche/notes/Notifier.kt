@@ -41,20 +41,38 @@ object Notifier {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val id = r.key.hashCode()
+        val popup = PendingIntent.getActivity(
+            c, id xor 0x5A5A,
+            Intent(c, ReminderActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION
+                putExtra("key", r.key); putExtra("noteId", r.noteId); putExtra("occ", r.occ)
+                putExtra("at", r.at); putExtra("title", r.title); putExtra("text", r.text)
+                putExtra("repeat", r.repeat); putExtra("notifId", id)
+            },
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
         val b = NotificationCompat.Builder(c, Notifier.CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_notify)
             .setContentTitle(r.title)
             .setContentText(r.text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(r.text))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
             .setColor(0xFF8B5CF6.toInt())
             .setAutoCancel(true)
-            .setContentIntent(open)
+            .setContentIntent(popup)
+            .setFullScreenIntent(popup, true)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .addAction(0, "۱۰ دقیقه دیگر", actionIntent(c, AlarmReceiver.ACTION_SNOOZE, r, id))
         if (r.occ.isNotEmpty()) b.addAction(0, "انجام شد", actionIntent(c, AlarmReceiver.ACTION_DONE, r, id))
         try {
             NotificationManagerCompat.from(c).notify(id, b.build())
+            try {
+                popup.send()
+            } catch (e: Exception) {
+                // برخی نسخه‌های اندروید اجازه‌ی باز کردن مستقیم نمی‌دهند؛ اعلان بالای صفحه کافی است
+            }
         } catch (e: SecurityException) {
             // اجازه‌ی اعلان داده نشده است
         }

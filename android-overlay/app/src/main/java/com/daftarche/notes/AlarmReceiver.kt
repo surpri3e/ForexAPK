@@ -8,11 +8,9 @@ class AlarmReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_SNOOZE = "com.daftarche.notes.SNOOZE"
         const val ACTION_DONE = "com.daftarche.notes.DONE"
-    }
 
-    override fun onReceive(c: Context, i: Intent) {
-        val r = Reminder(
-            key = i.getStringExtra("key") ?: return,
+        fun fromIntent(i: Intent): Reminder? = Reminder(
+            key = i.getStringExtra("key") ?: return null,
             noteId = i.getStringExtra("noteId") ?: "",
             occ = i.getStringExtra("occ") ?: "",
             at = i.getLongExtra("at", 0L),
@@ -21,6 +19,24 @@ class AlarmReceiver : BroadcastReceiver() {
             repeat = i.getStringExtra("repeat") ?: "none",
             last = i.getBooleanExtra("last", false),
         )
+
+        fun snooze(c: Context, r: Reminder, notifId: Int) {
+            Notifier.cancel(c, notifId)
+            val at = System.currentTimeMillis() + 10L * 60 * 1000
+            Scheduler.scheduleOne(c, r.copy(key = "snooze|" + r.noteId + "|" + at, at = at, repeat = "none", last = false))
+        }
+
+        fun done(c: Context, r: Reminder, notifId: Int) {
+            Notifier.cancel(c, notifId)
+            if (r.occ.isNotEmpty()) {
+                Store.setDone(c, r.noteId + "@" + r.occ, true)
+                WidgetUpdater.updateAll(c)
+            }
+        }
+    }
+
+    override fun onReceive(c: Context, i: Intent) {
+        val r = fromIntent(i) ?: return
         when (i.action) {
             Scheduler.ACTION_REMINDER -> {
                 Notifier.show(c, r)
@@ -35,18 +51,8 @@ class AlarmReceiver : BroadcastReceiver() {
                     }
                 }
             }
-            ACTION_SNOOZE -> {
-                Notifier.cancel(c, i.getIntExtra("notifId", r.key.hashCode()))
-                val at = System.currentTimeMillis() + 10L * 60 * 1000
-                Scheduler.scheduleOne(c, r.copy(key = "snooze|" + r.noteId + "|" + at, at = at, repeat = "none", last = false))
-            }
-            ACTION_DONE -> {
-                Notifier.cancel(c, i.getIntExtra("notifId", r.key.hashCode()))
-                if (r.occ.isNotEmpty()) {
-                    Store.setDone(c, r.noteId + "@" + r.occ, true)
-                    WidgetUpdater.updateAll(c)
-                }
-            }
+            ACTION_SNOOZE -> snooze(c, r, i.getIntExtra("notifId", r.key.hashCode()))
+            ACTION_DONE -> done(c, r, i.getIntExtra("notifId", r.key.hashCode()))
         }
     }
 

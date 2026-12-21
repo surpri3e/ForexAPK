@@ -1,5 +1,5 @@
 /* Service Worker «دفترچه» — کار آفلاین کامل. فهرست فایل‌ها را scripts/gen-precache.mjs به‌روز می‌کند. */
-const VERSION = 'dft-mxxo52eo';
+const VERSION = 'dft-mxxwdks0';
 // PRECACHE-START
 const PRECACHE = [
   "./",

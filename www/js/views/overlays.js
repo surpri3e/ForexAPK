@@ -7,6 +7,7 @@ import { todayISO, addDays, relDate, fmtDate } from '../core/jalali.js';
 import { state, newNote, saveNote, getNote, setSettings, getNotebook } from '../core/store.js';
 import { agendaOn, isDone, setDone, isLive } from '../core/agenda.js';
 import { chime } from '../core/reminders.js';
+import { isNative, testNative } from '../core/native.js';
 import { openEditor } from './editor.js';
 
 /* ---------- منوی کناری ---------- */
@@ -15,9 +16,11 @@ export function openMenu({ canInstall, onTheme, onInstall }) {
     ['focus', 'حالت تمرکز', 'focus', 'تمرکز عمیق روی یک کار'],
     ['quick', 'یادداشت سریع', 'bolt', 'ثبت فوری یک فکر'],
     ['search', 'جست‌وجو', 'search', 'در همه‌ی یادداشت‌ها'],
+    ['#/stats', 'آمار و پیشرفت', 'chart', 'هفتگی و ماهانه'],
     ['#/archive', 'آرشیو', 'archive', ''],
     ['#/trash', 'سطل زباله', 'trash', ''],
     ['#/settings', 'تنظیمات و پشتیبان‌گیری', 'settings', ''],
+    ...(isNative ? [['test', 'آزمایش اعلان یادآور', 'bell', 'پس از ۵ ثانیه نمایش می‌دهد']] : []),
   ];
   return openLayer({
     kind: 'drawer',
@@ -38,6 +41,7 @@ export function openMenu({ canInstall, onTheme, onInstall }) {
           else if (go === 'focus') openFocus();
           else if (go === 'quick') openQuick();
           else if (go === 'search') openSearch();
+          else if (go === 'test') testNative().then(() => toast('تا ۵ ثانیه‌ی دیگر اعلان می‌آید'));
           else if (go === 'theme') onTheme();
           else if (go === 'install') onInstall();
         }, 120);

@@ -37,6 +37,7 @@ export async function openEditor(opts = {}) {
   const occDate = opts.occDate || draft.date || todayISO();
   let layerRef;
   let dirty = false;
+  let remTouched = !isNew;
   let savedFlash;
   let closedBySave = false;
   let closedByAction = false;
@@ -303,6 +304,11 @@ export async function openEditor(opts = {}) {
           draft[pk] = v;
           if (pk === 'start' && v && draft.end && timeToMin(draft.end) < timeToMin(v)) draft.end = '';
           if (pk === 'start' && v && draft.reminder.on && !draft.reminder.time) draft.reminder.time = v;
+          // یادداشت تازه با ساعت مشخص: یادآور به‌طور پیش‌فرض روشن می‌شود
+          if (pk === 'start' && v && !remTouched && draft.date) {
+            draft.reminder.on = true;
+            draft.reminder.time = v;
+          }
           return refreshTimes();
         }
         if (pk === 'rtime') {
@@ -345,6 +351,7 @@ export async function openEditor(opts = {}) {
       const sw = t.closest('[data-sw="reminder"]');
       if (sw) {
         if (!draft.date) return;
+        remTouched = true;
         draft.reminder.on = !draft.reminder.on;
         if (draft.reminder.on && !draft.reminder.time) draft.reminder.time = draft.start || nextHour();
         setHTML('#s-rem', secReminder());
