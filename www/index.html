@@ -35,6 +35,23 @@
   </div>
   <div id="layers"></div>
   <noscript><p style="padding:2rem;color:#fff">برای استفاده از دفترچه باید جاوااسکریپت فعال باشد.</p></noscript>
+  <script>
+    /* نمایشگر خطا: اگر برنامه بالا نیامد، دلیلش روی صفحه نشان داده می‌شود */
+    (function () {
+      var errs = [];
+      function add(m) { errs.push(String(m)); if (errs.length > 6) errs.shift(); }
+      addEventListener('error', function (e) { add((e.message || 'error') + (e.filename ? ' @ ' + e.filename.split('/').slice(-2).join('/') + ':' + e.lineno : '')); });
+      addEventListener('unhandledrejection', function (e) { add('promise: ' + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason)); });
+      setTimeout(function () {
+        if (document.body.classList.contains('ready')) return;
+        var d = document.createElement('div');
+        d.style.cssText = 'position:fixed;inset:0;z-index:999;background:#07050d;color:#fff;padding:24px;font:14px/1.9 sans-serif;overflow:auto;direction:rtl';
+        d.innerHTML = '<h3 style="color:#e6b85c">دفترچه بالا نیامد</h3><p>متن زیر را برای پشتیبان بفرستید:</p><pre dir="ltr" style="white-space:pre-wrap;color:#fda4af;font-size:12px"></pre><button style="padding:10px 18px;border-radius:12px;border:0;background:#8b5cf6;color:#fff;font-size:15px" onclick="location.reload()">تلاش دوباره</button>';
+        d.querySelector('pre').textContent = (errs.join('\n\n') || 'بدون خطای ثبت‌شده') + '\n\nUA: ' + navigator.userAgent + '\nCap: ' + !!window.Capacitor;
+        document.body.appendChild(d);
+      }, 6000);
+    })();
+  </script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
