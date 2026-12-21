@@ -2,7 +2,9 @@
 
 const cap = window.Capacitor;
 export const isNative = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
-const plug = isNative ? cap.registerPlugin('Daftarche') : null;
+// بدون باندلر، window.Capacitor فقط از پل بومی می‌آید و registerPlugin ندارد؛ پلاگین‌ها از cap.Plugins در دسترس‌اند.
+const getPlugin = (name) => (isNative ? (typeof cap.registerPlugin === 'function' ? cap.registerPlugin(name) : cap.Plugins?.[name]) : null);
+const plug = getPlugin('Daftarche');
 
 const safe = async (fn, fallback) => {
   try {
@@ -31,6 +33,12 @@ export const setBars = (hex, lightIcons) => (plug ? safe(() => plug.setBars({ co
 /** ذخیره‌ی فایل در پوشه‌ی «دانلودها» (در وب‌ویو اندروید دانلود Blob کار نمی‌کند) */
 export const saveFileNative = (name, text, mime = 'application/json') => (plug ? safe(() => plug.saveFile({ name, data: text, mime }), null) : null);
 
+// پلاگین را داخل شیء ساده می‌پیچیم تا await روی پروکسی مشکل نسازد
 export async function appPlugin() {
-  return cap?.Plugins?.App || (isNative ? cap.registerPlugin('App') : null);
+  const p = getPlugin('App');
+  if (!p) return null;
+  return {
+    addListener: (ev, fn) => p.addListener?.(ev, fn),
+    getLaunchUrl: () => (p.getLaunchUrl ? p.getLaunchUrl() : Promise.resolve(null)),
+  };
 }

@@ -405,7 +405,7 @@ async function boot() {
   const App = await appPlugin();
   App?.addListener?.('appStateChange', (s) => s.isActive && resume());
   App?.addListener?.('appUrlOpen', (d) => handleLaunch(d.url));
-  const launch = await App?.getLaunchUrl?.();
+  const launch = await Promise.resolve(App?.getLaunchUrl?.()).catch(() => null);
   handleLaunch(launch?.url || location.search);
   resume();
 
