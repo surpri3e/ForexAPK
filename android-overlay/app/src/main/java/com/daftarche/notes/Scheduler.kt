@@ -34,6 +34,7 @@ object Scheduler {
             putExtra("text", r.text)
             putExtra("repeat", r.repeat)
             putExtra("last", r.last)
+            putExtra("sound", r.sound)
         }
         val pi = PendingIntent.getBroadcast(c, r.key.hashCode(), i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val mgr = am(c)

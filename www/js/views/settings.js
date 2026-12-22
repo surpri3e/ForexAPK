@@ -4,6 +4,9 @@ import { switchEl, emptyState } from '../ui/components.js';
 import { esc, fa } from '../core/util.js';
 import { fmtDate, relDate } from '../core/jalali.js';
 import { state, getNotebook, listBackups } from '../core/store.js';
+import { isNative } from '../core/native.js';
+import { soundName } from '../core/sounds.js';
+import { cityById } from '../core/weather.js';
 
 export const APP_VERSION = '۱٫۰٫۰';
 
@@ -38,6 +41,15 @@ export const settingsView = {
 
       ${group('ظاهر', 'palette', `<div class="themes">${THEMES.map((t) => `<button class="theme-tile ${s.theme === t.id ? 'on' : ''}" data-act="theme" data-v="${t.id}"><span class="tt-prev" style="background:linear-gradient(135deg,${t.c[0]} 0 50%,${t.c[1]} 50% 78%,${t.c[2]} 78%)"></span><b>${t.n}</b></button>`).join('')}</div>
         ${row('انیمیشن باز شدن دفترچه', 'هنگام ورود به برنامه', switchEl(s.intro, 'data-act="sw" data-key="intro"'))}`)}
+
+      ${group('یادآور و صدا', 'bell', `
+        ${row('صدای پیش‌فرض یادآور', 'برای هر کار می‌توانید جداگانه انتخاب کنید', `<button class="btn sm" data-act="pick-sound">${icon('volume')}${soundName(s.sound)}</button>`)}
+        ${isNative ? row('دسترسی‌ها و باتری', 'اعلان، آلارم دقیق، قفل‌صفحه', `<button class="btn sm" data-act="perms">بررسی</button>`) : ''}
+        ${isNative ? row('آزمایش اعلان', 'پس از ۵ ثانیه نمایش داده می‌شود', `<button class="btn sm" data-act="test-notif">آزمایش</button>`) : ''}`)}
+
+      ${group('هواشناسی', 'cloud', row('شهر شما', cityById(s.weatherCity)?.name || 'انتخاب نشده', `<button class="btn sm" data-act="weather">${s.weatherCity ? 'تغییر' : 'انتخاب'}</button>`))}
+
+      ${isNative ? group('ویجت‌ها', 'widget', [['small', 'کوچک', 'تاریخ و یادآور بعدی'], ['medium', 'متوسط', 'سه کار بعدی امروز'], ['large', 'بزرگ', 'فهرست کامل کارهای امروز'], ['weather', 'هوا', 'دمای لحظه‌ای شهر شما']].map(([k, n, sub]) => row(n, sub, `<button class="btn sm primary" data-act="pin-widget" data-kind="${k}">افزودن</button>`)).join('')) : ''}
 
       ${group('حالت تمرکز', 'focus', `${row('مدت تمرکز', '', stepper('focusMin', s.focusMin, 10, 90, 5))}${row('مدت استراحت', '', stepper('breakMin', s.breakMin, 3, 30, 1))}`)}
 

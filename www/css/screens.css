@@ -180,3 +180,48 @@
 .tlist.flat .trow.done { opacity: .6; }
 .tlist.flat .chk { background: transparent; }
 .tlist.flat .trow.p-urgent::before, .tlist.flat .trow.p-important::before { inset-inline-end: 0; top: 14px; bottom: 14px; }
+
+/* ===== چیپ هوا ===== */
+.wx-slot { min-height: 0; }
+.wx-chip { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 6px 14px 6px 12px; border-radius: 18px; border: 1px solid var(--line-2); background: var(--glass); color: var(--ink-2); font-size: 13px; animation: rise .5s var(--ease) both; transition: transform .2s var(--spring), border-color .2s; }
+.wx-chip:active { transform: scale(.96); }
+.wx-chip svg { width: 20px; height: 20px; color: var(--accent-3); }
+.wx-chip b { color: var(--ink); font-size: 15px; }
+
+/* ===== برگه‌ی هوا ===== */
+.wx-sheet .panel { padding-bottom: calc(18px + var(--safe-b)); }
+.wx-body { padding: 4px 6px 8px; }
+.wx-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.wx-top small { color: var(--ink-3); } .wx-top h3 { margin: 0; font-size: 22px; }
+.wx-now { display: flex; align-items: center; gap: 16px; padding: 14px 4px; }
+.wx-now svg.wx { width: 76px; height: 76px; color: var(--gold); stroke-width: 1.4; filter: drop-shadow(0 8px 22px color-mix(in srgb, var(--gold) 45%, transparent)); animation: pulse 4s ease-in-out infinite; }
+.wx-now b { display: block; font-size: 52px; line-height: 1.1; font-weight: 800; }
+.wx-now span { color: var(--ink-2); font-size: 16px; }
+.wx-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 14px; }
+.wx-grid > div { padding: 10px; text-align: center; border-radius: 16px; background: var(--glass-2); border: 1px solid var(--line); }
+.wx-grid small, .wx-days small { display: block; color: var(--ink-3); font-size: 12px; } .wx-grid b { font-size: 15px; }
+.wx-days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.wx-days > div { display: grid; justify-items: center; gap: 4px; padding: 12px 6px; border-radius: 18px; background: var(--glass-2); border: 1px solid var(--line); }
+.wx-days svg.wx { width: 30px; height: 30px; color: var(--accent-3); }
+.city-list { display: grid; gap: 6px; max-height: 52vh; overflow: auto; margin-top: 10px; padding-bottom: 6px; }
+.city { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--glass-2); color: var(--ink); text-align: start; }
+.city small { color: var(--ink-3); } .city.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.city:active { transform: scale(.98); }
+
+/* ===== انتخاب صدا ===== */
+.snd-list { display: grid; gap: 6px; max-height: 50vh; overflow: auto; padding: 2px 2px 8px; }
+.snd { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--glass-2); color: var(--ink); text-align: start; transition: border-color .2s, background .2s, transform .2s var(--spring); }
+.snd:active { transform: scale(.98); }
+.snd .snd-ic { display: grid; color: var(--accent-3); } .snd b { flex: 1; font-weight: 600; }
+.snd .snd-ck { display: grid; opacity: 0; transform: scale(.4); transition: .25s var(--spring); color: var(--accent-ink); background: var(--accent); border-radius: 50%; width: 24px; height: 24px; place-items: center; }
+.snd .snd-ck svg { width: 15px; height: 15px; stroke-width: 3; }
+.snd.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); } .snd.on .snd-ck { opacity: 1; transform: none; }
+
+/* ===== دسترسی‌ها ===== */
+.perm-list { display: grid; gap: 8px; }
+.perm { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; border: 1px solid var(--line); background: var(--glass-2); }
+.perm-ic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 13px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent-3); }
+.perm > div { flex: 1; min-width: 0; } .perm b { display: block; font-size: 14.5px; } .perm small { display: block; color: var(--ink-3); font-size: 12px; line-height: 1.6; }
+.perm em { font-style: normal; font-size: 10.5px; margin-inline-start: 6px; padding: 1px 7px; border-radius: 8px; background: var(--glass-2); color: var(--ink-3); }
+.perm.ok .perm-ic { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+.perm-ok { display: grid; color: var(--ok); } .perm-ok svg { width: 22px; height: 22px; stroke-width: 2.6; }

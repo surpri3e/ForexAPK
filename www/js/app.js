@@ -16,6 +16,7 @@ import { statsView, statsState } from './views/stats.js';
 import { settingsView, archiveView, trashView, THEMES } from './views/settings.js';
 import { openEditor } from './views/editor.js';
 import { pickTime } from './ui/pickers.js';
+import { pickSound, openWeather, openPermissions, addWidget } from './views/sheets.js';
 import { openMenu, openQuick, openSearch, openFocus } from './views/overlays.js';
 
 const $view = document.getElementById('view');
@@ -234,6 +235,17 @@ const actions = {
     el.querySelector('span').textContent = v ? fa(v) : 'ساعت';
     f.t.focus();
   },
+  weather: () => openWeather(() => { if (route().name === 'settings') render({ keepScroll: true }); }),
+  perms: () => openPermissions(),
+  'pin-widget': (el) => addWidget(el.dataset.kind),
+  'test-notif': () => testNative().then(() => toast('تا ۵ ثانیه‌ی دیگر اعلان می‌آید')),
+  'pick-sound': async () => {
+    const v = await pickSound({ value: state.settings.sound, title: 'صدای پیش‌فرض یادآور' });
+    if (v === undefined) return;
+    await setSettings({ sound: v || 'default' });
+    pushSnapshot();
+    render({ keepScroll: true });
+  },
   menu: () => openMenu({ canInstall: !!installEvt, onTheme: cycleTheme, onInstall: install }),
   search: () => openSearch(),
   'open-nb': (el) => (location.hash = `#/notebook/${el.dataset.nb}`),
@@ -363,6 +375,7 @@ function handleLaunch(raw) {
     if (a === 'new') openEditor();
     else if (a === 'quick') openQuick();
     else if (a === 'focus') openFocus();
+    else if (a === 'weather') openWeather(() => rerender());
     else if (a === 'calendar') location.hash = '#/calendar';
     else if (a === 'reminders') location.hash = '#/reminders';
   }, 500);
@@ -405,27 +418,32 @@ async function boot() {
   addEventListener('hashchange', () => render());
 
   startWebReminders();
-  if (isNative) setTimeout(async () => {
-    const p = await permissionState();
-    if (!p.granted) await requestNativePermissions();
-  }, 1200);
+  if (isNative && !state.settings.permsSeen) {
+    setTimeout(async () => {
+      await setSettings({ permsSeen: true });
+      openPermissions();
+    }, 1800);
+  }
   pushSnapshot();
   autoBackupIfNeeded();
 
   let day = todayISO();
   setInterval(() => {
-    if (todayISO() !== day) {
+    if (!document.hidden && todayISO() !== day) {
       day = todayISO();
       render({ keepScroll: true });
       pushSnapshot();
     }
-  }, 30000);
+  }, 60000);
 
   const resume = async () => {
     if (await applyWidgetOps()) rerender();
     pushSnapshot();
   };
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && resume());
+  document.addEventListener('visibilitychange', () => {
+    document.documentElement.classList.toggle('is-hidden', document.visibilityState !== 'visible');
+    if (document.visibilityState === 'visible') resume();
+  });
   const App = await appPlugin();
   App?.addListener?.('appStateChange', (s) => s.isActive && resume());
   App?.addListener?.('appUrlOpen', (d) => handleLaunch(d.url));

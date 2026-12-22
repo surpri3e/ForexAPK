@@ -4,6 +4,8 @@ import { taskRow, emptyState } from '../ui/components.js';
 import { fa, esc } from '../core/util.js';
 import { fmtDate, todayISO, addDays, WEEKDAYS, weekdayIdx, jParts, MONTHS } from '../core/jalali.js';
 import { state } from '../core/store.js';
+import { weatherChipHtml } from './sheets.js';
+import { loadWeather } from '../core/weather.js';
 import { agendaOn, agendaRange, dayStats, overdueNotes, isDone } from '../core/agenda.js';
 
 export function clockText() {
@@ -35,6 +37,7 @@ export const home = {
       <div class="s-head">
         <h1>${name ? 'سلام ' + esc(name) : 'کارها'}</h1>
         <div class="s-date">${WEEKDAYS[weekdayIdx(today)]}، ${fa(j.jd)} ${MONTHS[j.jm - 1]}</div>
+        <div class="wx-slot">${weatherChipHtml()}</div>
         ${
           occs.length
             ? `<div class="s-prog"><span>${fa(st.done)} از ${fa(occs.length)} انجام شد</span><i><b style="width:${st.pct}%"></b></i></div>`
@@ -73,7 +76,16 @@ export const home = {
     </section>`;
   },
 
-  mount() {
-    return () => {};
+  mount(el) {
+    let alive = true;
+    if (state.settings.weatherCity) {
+      loadWeather().then(() => {
+        const slot = el.querySelector('.wx-slot');
+        if (alive && slot) slot.innerHTML = weatherChipHtml();
+      });
+    }
+    return () => {
+      alive = false;
+    };
   },
 };

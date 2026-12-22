@@ -28,6 +28,7 @@ data class Reminder(
     val text: String,
     val repeat: String,
     val last: Boolean,
+    val sound: String = "",
 )
 
 /** تصویر لحظه‌ای داده‌ها که برنامه‌ی وب می‌فرستد (برای ویجت‌ها و اعلان‌ها) */
@@ -103,6 +104,7 @@ object Store {
         text = o.optString("text"),
         repeat = o.optString("repeat", "none"),
         last = o.optBoolean("last"),
+        sound = o.optString("sound"),
     )
 
     @Synchronized
@@ -118,6 +120,7 @@ object Store {
         o.put("text", r.text)
         o.put("repeat", r.repeat)
         o.put("last", r.last)
+        o.put("sound", r.sound)
         arr.put(o)
         snap.put("reminders", arr)
         saveSnapshot(c, snap.toString())

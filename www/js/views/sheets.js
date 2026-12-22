@@ -1,0 +1,177 @@
+/* برگه‌های کمکی: انتخاب صدا، هواشناسی، دسترسی‌ها و افزودن ویجت */
+import { openLayer, toast } from '../ui/layers.js';
+import { icon } from '../ui/icons.js';
+import { esc, fa, normFa } from '../core/util.js';
+import { state, setSettings } from '../core/store.js';
+import { SOUNDS, playSound, soundName } from '../core/sounds.js';
+import { CITIES, cityById, WX, cachedWeather, loadWeather, chooseCity } from '../core/weather.js';
+import {
+  isNative, nativeStatus, requestNativePermissions, openExactAlarmSettings, openNotificationSettings,
+  openFullScreenSettings, requestIgnoreBattery, openAutostart, pinWidget,
+} from '../core/native.js';
+
+/* ---------- انتخاب صدا ---------- */
+export function pickSound({ value = '', title = 'صدای یادآور', allowInherit = false } = {}) {
+  return new Promise((resolve) => {
+    let result;
+    const list = () =>
+      [...(allowInherit ? [['', 'همان صدای پیش‌فرض برنامه']] : []), ...SOUNDS]
+        .map(
+          ([id, n]) => `<button class="snd ${id === value ? 'on' : ''}" data-id="${id}">
+            <span class="snd-ic">${icon(id === 'silent' ? 'bellOff' : 'volume')}</span><b>${n}</b>
+            <span class="snd-ck">${icon('check')}</span></button>`
+        )
+        .join('');
+    openLayer({
+      kind: 'sheet',
+      cls: 'picker',
+      html: `<div class="grab"></div><div class="pk-top"><h3>${esc(title)}</h3></div>
+        <div class="snd-list">${list()}</div>
+        <div class="pk-actions"><button class="btn primary grow" data-q="ok">تأیید</button></div>`,
+      onMount: (l) => {
+        l.el.addEventListener('click', (e) => {
+          const b = e.target.closest('.snd');
+          if (b) {
+            value = b.dataset.id;
+            l.el.querySelectorAll('.snd').forEach((x) => x.classList.toggle('on', x === b));
+            playSound(value || state.settings.sound);
+          } else if (e.target.closest('[data-q="ok"]')) {
+            result = value;
+            l.close();
+          }
+        });
+      },
+      onClose: () => resolve(result),
+    });
+  });
+}
+
+/* ---------- هواشناسی ---------- */
+const wxIcon = (code) => icon({ clear: 'sun', partly: 'partly', cloud: 'cloud', fog: 'fog', rain: 'rain', snow: 'snow', storm: 'storm' }[WX(code).k] || 'cloud', 'wx');
+const deg = (n) => `${fa(String(n)).replace('-', '−')}°`;
+const DAYS = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'];
+
+export function weatherChipHtml() {
+  const city = cityById(state.settings.weatherCity);
+  const w = cachedWeather();
+  if (!city) return `<button class="wx-chip" data-act="weather">${icon('cloud')}<span>انتخاب شهر برای دمای هوا</span></button>`;
+  if (!w) return `<button class="wx-chip" data-act="weather">${icon('cloud')}<span>${esc(city.name)}</span></button>`;
+  return `<button class="wx-chip" data-act="weather">${wxIcon(w.code)}<b>${deg(w.temp)}</b><span>${esc(city.name)} · ${WX(w.code).t}</span></button>`;
+}
+
+export function openWeather(onChange) {
+  return openLayer({
+    kind: 'sheet',
+    cls: 'wx-sheet',
+    html: '<div class="grab"></div><div class="wx-body"></div>',
+    onMount: (l) => {
+      const body = l.el.querySelector('.wx-body');
+      const showCities = () => {
+        body.innerHTML = `<div class="pk-top"><h3>انتخاب شهر</h3></div>
+          <input class="field" id="wx-q" placeholder="جست‌وجوی شهر یا استان…" autocomplete="off"/>
+          <div class="city-list"></div>`;
+        const listEl = body.querySelector('.city-list');
+        const draw = (q = '') => {
+          const n = normFa(q);
+          const items = CITIES.filter((c) => !n || normFa(c.name).includes(n) || normFa(c.province).includes(n));
+          listEl.innerHTML = items.length
+            ? items.map((c) => `<button class="city ${c.id === state.settings.weatherCity ? 'on' : ''}" data-id="${c.id}"><b>${c.name}</b><small>${c.province}</small></button>`).join('')
+            : '<p class="hint">شهری پیدا نشد</p>';
+        };
+        draw();
+        body.querySelector('#wx-q').addEventListener('input', (e) => draw(e.target.value));
+        listEl.addEventListener('click', async (e) => {
+          const b = e.target.closest('.city');
+          if (!b) return;
+          await chooseCity(b.dataset.id);
+          onChange?.();
+          showWeather();
+        });
+      };
+      const showWeather = async () => {
+        const city = cityById(state.settings.weatherCity);
+        if (!city) return showCities();
+        const draw = (w, loading) => {
+          body.innerHTML = `<div class="wx-top"><div><small>${esc(city.province)}</small><h3>${esc(city.name)}</h3></div>
+              <button class="btn ghost sm" data-q="city">تغییر شهر</button></div>
+            ${
+              w
+                ? `<div class="wx-now">${wxIcon(w.code)}<div><b>${deg(w.temp)}</b><span>${WX(w.code).t}</span></div></div>
+                   <div class="wx-grid"><div><small>احساس</small><b>${deg(w.feels)}</b></div><div><small>رطوبت</small><b>${fa(w.hum)}٪</b></div><div><small>باد</small><b>${fa(w.wind)} km/h</b></div></div>
+                   <div class="wx-days">${w.days.slice(1).map((d) => `<div><small>${DAYS[new Date(d.date + 'T12:00:00').getDay()]}</small>${wxIcon(d.code)}<b>${deg(d.max)}</b><small>${deg(d.min)}</small></div>`).join('')}</div>`
+                : `<p class="hint">${loading ? 'در حال دریافت…' : 'اتصال اینترنت لازم است.'}</p>`
+            }
+            ${isNative ? '<p class="hint">برای افزودن ویجت هوا: تنظیمات ▸ ویجت‌ها</p>' : ''}`;
+        };
+        draw(cachedWeather(), true);
+        const w = await loadWeather({ force: false });
+        if (!l.closed) draw(w, false);
+        onChange?.();
+      };
+      body.addEventListener('click', (e) => {
+        if (e.target.closest('[data-q="city"]')) showCities();
+      });
+      showWeather();
+    },
+  });
+}
+
+/* ---------- دسترسی‌ها ---------- */
+export async function openPermissions() {
+  let st = await nativeStatus();
+  const man = String(st.manufacturer || '').toLowerCase();
+  const xiaomi = /xiaomi|redmi|poco/.test(man);
+  const item = (key, ic, t, sub, ok, btn, optional) => `<div class="perm ${ok ? 'ok' : ''}">
+      <span class="perm-ic">${icon(ic)}</span>
+      <div><b>${t}${optional ? '<em>اختیاری</em>' : ''}</b><small>${sub}</small></div>
+      ${ok ? `<span class="perm-ok">${icon('check')}</span>` : `<button class="btn sm primary" data-p="${key}">${btn}</button>`}</div>`;
+  const html = () => `<div class="grab"></div><div class="pk-top"><h3>دسترسی‌های برنامه</h3></div>
+    <p class="hint" style="margin:0 4px 10px">برای اینکه یادآورها دقیق و به‌موقع برسند، این موارد را فعال کنید. دفترچه مکان شما را نمی‌خواهد و در پس‌زمینه کار اضافه‌ای انجام نمی‌دهد.</p>
+    <div class="perm-list">
+      ${item('notif', 'bell', 'اعلان‌ها', 'نمایش یادآور بالای صفحه', st.notifications, 'اجازه', false)}
+      ${item('exact', 'clock', 'آلارم دقیق', 'رسیدن یادآور سر ساعت مشخص', st.exactAlarms, 'فعال‌سازی', false)}
+      ${item('full', 'lock', 'پنجره‌ی یادآور روی قفل‌صفحه', 'نمایش پنجره‌ی بازشو وقتی گوشی قفل است', st.fullScreen !== false, 'فعال‌سازی', false)}
+      ${xiaomi ? item('auto', 'rocket', 'شروع خودکار (شیائومی)', 'برای اینکه سیستم یادآورها را نبندد', false, 'باز کردن', true) : ''}
+      ${item('battery', 'flame', 'بدون محدودیت باتری', 'فقط اگر یادآورها دیر می‌رسند. مصرف باتری دفترچه بسیار کم است.', !!st.batteryFree, 'فعال‌سازی', true)}
+    </div>
+    <div class="pk-actions"><button class="btn primary grow" data-q="done">تمام</button></div>`;
+  return openLayer({
+    kind: 'sheet',
+    cls: 'picker',
+    html: `<div class="perm-wrap">${html()}</div>`,
+    onMount: (l) => {
+      const wrap = l.el.querySelector('.perm-wrap');
+      const refresh = async () => {
+        st = await nativeStatus();
+        if (!l.closed) wrap.innerHTML = html();
+      };
+      const onVis = () => !document.hidden && refresh();
+      document.addEventListener('visibilitychange', onVis);
+      l.el.addEventListener('click', async (e) => {
+        if (e.target.closest('[data-q="done"]')) return l.close();
+        const b = e.target.closest('[data-p]');
+        if (!b) return;
+        const k = b.dataset.p;
+        if (k === 'notif') {
+          await requestNativePermissions();
+          st = await nativeStatus();
+          if (!st.notifications) await openNotificationSettings();
+        } else if (k === 'exact') await openExactAlarmSettings();
+        else if (k === 'full') await openFullScreenSettings();
+        else if (k === 'auto') await openAutostart();
+        else if (k === 'battery') await requestIgnoreBattery();
+        refresh();
+      });
+      l.onClose = () => document.removeEventListener('visibilitychange', onVis);
+    },
+  });
+}
+
+/* ---------- افزودن ویجت به صفحه‌ی اصلی ---------- */
+export async function addWidget(kind) {
+  const r = await pinWidget(kind);
+  if (r?.ok) toast('پنجره‌ی افزودن ویجت باز شد؛ تأیید کنید');
+  else toast('روی صفحه‌ی اصلی لمس طولانی ▸ ویجت‌ها ▸ دفترچه', { ms: 4200 });
+}
+
+export { soundName, setSettings };

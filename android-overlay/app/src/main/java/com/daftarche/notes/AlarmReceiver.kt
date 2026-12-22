@@ -20,6 +20,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 text = i.getStringExtra("text") ?: "",
                 repeat = i.getStringExtra("repeat") ?: "none",
                 last = i.getBooleanExtra("last", false),
+                sound = i.getStringExtra("sound") ?: "",
             )
         }
 

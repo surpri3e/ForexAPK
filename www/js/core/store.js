@@ -11,6 +11,8 @@ export const DEFAULT_SETTINGS = {
   breakMin: 5,
   seeded: false,
   autoBackup: true,
+  sound: 'default',
+  weatherCity: '',
   focusLog: {},
 };
 
@@ -82,6 +84,7 @@ export function newNote(p = {}) {
     color: '',
     checklist: [],
     reminder: { on: false, time: '', daysBefore: 0 },
+    sound: '',
     repeat: { type: 'none', until: '' },
     occ: {},
     pinned: false,

@@ -1,6 +1,11 @@
 package com.daftarche.notes
 
 import android.Manifest
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import android.os.PowerManager
+import android.app.NotificationManager
 import android.content.ContentValues
 import android.content.Intent
 import android.net.Uri
@@ -30,6 +35,11 @@ class DaftarchePlugin : Plugin() {
         o.put("notifications", Notifier.enabled(context))
         o.put("exactAlarms", Scheduler.canExact(context))
         o.put("sdk", Build.VERSION.SDK_INT)
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        o.put("fullScreen", if (Build.VERSION.SDK_INT >= 34) nm.canUseFullScreenIntent() else true)
+        val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+        o.put("batteryFree", pm.isIgnoringBatteryOptimizations(context.packageName))
+        o.put("manufacturer", Build.MANUFACTURER ?: "")
         return o
     }
 
@@ -76,6 +86,83 @@ class DaftarchePlugin : Plugin() {
         } catch (e: Exception) {
             call.reject(e.message)
         }
+    }
+
+    private fun launch(call: PluginCall, i: Intent) {
+        try {
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(i)
+            call.resolve()
+        } catch (e: Exception) {
+            call.reject(e.message ?: "cannot open")
+        }
+    }
+
+    @PluginMethod
+    fun openFullScreenSettings(call: PluginCall) {
+        if (Build.VERSION.SDK_INT >= 34) {
+            launch(call, Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + context.packageName)))
+        } else {
+            call.resolve()
+        }
+    }
+
+    @PluginMethod
+    fun requestIgnoreBattery(call: PluginCall) {
+        launch(call, Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + context.packageName)))
+    }
+
+    @PluginMethod
+    fun openAppSettings(call: PluginCall) {
+        launch(call, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + context.packageName)))
+    }
+
+    /** صفحه‌ی «شروع خودکار» در شیائومی/ردمی/پوکو؛ در غیر این صورت تنظیمات برنامه */
+    @PluginMethod
+    fun openAutostart(call: PluginCall) {
+        val i = Intent().setComponent(ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"))
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            context.startActivity(i)
+            call.resolve()
+        } catch (e: Exception) {
+            launch(call, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + context.packageName)))
+        }
+    }
+
+    /** افزودن ویجت به صفحه‌ی اصلی از داخل برنامه */
+    @PluginMethod
+    fun pinWidget(call: PluginCall) {
+        val cls = when (call.getString("kind")) {
+            "medium" -> MediumWidget::class.java
+            "large" -> LargeWidget::class.java
+            "weather" -> WeatherWidget::class.java
+            else -> SmallWidget::class.java
+        }
+        val mgr = AppWidgetManager.getInstance(context)
+        var ok = false
+        if (Build.VERSION.SDK_INT >= 26 && mgr.isRequestPinAppWidgetSupported) {
+            ok = mgr.requestPinAppWidget(ComponentName(context, cls), null, null)
+        }
+        val o = JSObject()
+        o.put("ok", ok)
+        call.resolve(o)
+    }
+
+    /** شهر انتخاب‌شده برای هوا؛ داده در پس‌زمینه دریافت و ویجت به‌روز می‌شود */
+    @PluginMethod
+    fun setWeatherCity(call: PluginCall) {
+        val name = call.getString("name")
+        val lat = call.getDouble("lat")
+        val lon = call.getDouble("lon")
+        if (name == null || lat == null || lon == null) {
+            call.reject("bad city")
+            return
+        }
+        Weather.setCity(context, name, lat, lon)
+        Weather.renderAll(context)
+        Weather.refreshAsync(context, true)
+        call.resolve()
     }
 
     @PluginMethod

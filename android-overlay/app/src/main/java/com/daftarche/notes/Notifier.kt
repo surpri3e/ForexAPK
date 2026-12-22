@@ -12,16 +12,45 @@ import androidx.core.app.NotificationManagerCompat
 
 object Notifier {
     const val CHANNEL = "reminders"
+    val SOUNDS = mapOf(
+        "drop" to "قطره", "bell" to "زنگوله", "piano" to "پیانو",
+        "star" to "ستاره", "breeze" to "نسیم", "beep" to "بیپ",
+    )
 
-    fun ensureChannel(c: Context) {
+    fun channelId(sound: String): String = when {
+        sound == "silent" -> "rem_silent"
+        SOUNDS.containsKey(sound) -> "rem_$sound"
+        else -> CHANNEL
+    }
+
+    fun soundUri(c: Context, sound: String): Uri = Uri.parse("android.resource://" + c.packageName + "/raw/snd_" + sound)
+
+    fun ensureChannel(c: Context, sound: String = "") {
         if (Build.VERSION.SDK_INT >= 26) {
             val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            if (nm.getNotificationChannel(CHANNEL) == null) {
-                val ch = NotificationChannel(CHANNEL, "یادآورها", NotificationManager.IMPORTANCE_HIGH)
+            val id = channelId(sound)
+            if (nm.getNotificationChannel(id) == null) {
+                val label = when {
+                    sound == "silent" -> "یادآورها (بی‌صدا)"
+                    SOUNDS.containsKey(sound) -> "یادآورها · " + SOUNDS[sound]
+                    else -> "یادآورها"
+                }
+                val ch = NotificationChannel(id, label, NotificationManager.IMPORTANCE_HIGH)
                 ch.description = "اعلان یادآورهای دفترچه"
                 ch.enableVibration(true)
                 ch.vibrationPattern = longArrayOf(0, 250, 150, 250)
                 ch.lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+                if (sound == "silent") {
+                    ch.setSound(null, null)
+                } else if (SOUNDS.containsKey(sound)) {
+                    ch.setSound(
+                        soundUri(c, sound),
+                        android.media.AudioAttributes.Builder()
+                            .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build()
+                    )
+                }
                 nm.createNotificationChannel(ch)
             }
         }
@@ -30,7 +59,7 @@ object Notifier {
     fun enabled(c: Context): Boolean = NotificationManagerCompat.from(c).areNotificationsEnabled()
 
     fun show(c: Context, r: Reminder) {
-        ensureChannel(c)
+        ensureChannel(c, r.sound)
         val open = PendingIntent.getActivity(
             c, r.key.hashCode(),
             Intent(c, MainActivity::class.java).apply {
@@ -47,11 +76,11 @@ object Notifier {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION
                 putExtra("key", r.key); putExtra("noteId", r.noteId); putExtra("occ", r.occ)
                 putExtra("at", r.at); putExtra("title", r.title); putExtra("text", r.text)
-                putExtra("repeat", r.repeat); putExtra("notifId", id)
+                putExtra("repeat", r.repeat); putExtra("notifId", id); putExtra("sound", r.sound)
             },
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        val b = NotificationCompat.Builder(c, Notifier.CHANNEL)
+        val b = NotificationCompat.Builder(c, channelId(r.sound))
             .setSmallIcon(R.drawable.ic_stat_notify)
             .setContentTitle(r.title)
             .setContentText(r.text)
@@ -65,6 +94,9 @@ object Notifier {
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .addAction(0, "۱۰ دقیقه دیگر", actionIntent(c, AlarmReceiver.ACTION_SNOOZE, r, id))
+        if (Build.VERSION.SDK_INT < 26) {
+            if (r.sound == "silent") b.setSound(null) else if (SOUNDS.containsKey(r.sound)) b.setSound(soundUri(c, r.sound))
+        }
         if (r.occ.isNotEmpty()) b.addAction(0, "انجام شد", actionIntent(c, AlarmReceiver.ACTION_DONE, r, id))
         try {
             NotificationManagerCompat.from(c).notify(id, b.build())

@@ -1,5 +1,7 @@
 /* ویرایشگر یادداشت — برگه‌ی تمام‌صفحه با ذخیره‌ی خودکار */
 import { openLayer, confirmDialog, toast } from '../ui/layers.js';
+import { pickSound } from './sheets.js';
+import { soundName } from '../core/sounds.js';
 import { icon } from '../ui/icons.js';
 import { pickDate, pickTime } from '../ui/pickers.js';
 import { switchEl, segmented } from '../ui/components.js';
@@ -132,6 +134,7 @@ export async function openEditor(opts = {}) {
         <button type="button" class="field-btn" data-pick="rtime">${icon('clock')}<span>ساعت یادآور: ${faTime(draft.reminder.time || draft.start || '09:00')}</span></button>
         ${draft.start ? `<div class="chips scroll">${REL.map(([m, l]) => `<button type="button" class="chip" data-rel="${m}">${l}</button>`).join('')}</div>` : ''}
         <div class="chips scroll">${OFFSETS.map(([d, l]) => `<button type="button" class="chip ${d === (draft.reminder.daysBefore || 0) ? 'on' : ''}" data-back="${d}">${l}</button>`).join('')}</div>
+        <button type="button" class="field-btn" data-pick="rsound">${icon('volume')}<span>صدا: ${draft.sound ? soundName(draft.sound) : 'پیش‌فرض (' + soundName(state.settings.sound) + ')'}</span></button>
         <div class="hint">${reminderText()}</div></div>` : ''}`;
   };
 
@@ -315,6 +318,12 @@ export async function openEditor(opts = {}) {
           const v = await pickTime({ value: draft.reminder.time || draft.start || '', title: 'ساعت یادآور' });
           if (v === undefined) return;
           draft.reminder.time = v;
+          return refreshTimes();
+        }
+        if (pk === 'rsound') {
+          const v = await pickSound({ value: draft.sound || '', title: 'صدای این یادآور', allowInherit: true });
+          if (v === undefined) return;
+          draft.sound = v;
           return refreshTimes();
         }
         if (pk === 'until') {

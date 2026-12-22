@@ -39,3 +39,20 @@
 .book-cover span { font-size: 34px; font-weight: 800; color: var(--gold-2); text-shadow: 0 0 22px rgba(230, 184, 92, .8); }
 .bc-gem { position: absolute; top: 18%; width: 54px; height: 54px; border: 3px solid var(--gold); transform: rotate(45deg); box-shadow: 0 0 24px rgba(230, 184, 92, .6), inset 0 0 14px rgba(230, 184, 92, .4); border-radius: 8px; }
 .bc-border { position: absolute; inset: 16px; border: 1px solid rgba(230, 184, 92, .45); border-radius: 4px 12px 12px 4px; }
+
+/* ===== انیمیشن‌های ظریف و حرفه‌ای ===== */
+.tlist.flat .trow { animation: rise .45s var(--ease) both; transition: opacity .35s, transform .25s var(--spring), background .3s; }
+.tlist.flat .trow:nth-child(1) { animation-delay: .02s; } .tlist.flat .trow:nth-child(2) { animation-delay: .06s; }
+.tlist.flat .trow:nth-child(3) { animation-delay: .1s; } .tlist.flat .trow:nth-child(4) { animation-delay: .14s; }
+.tlist.flat .trow:nth-child(5) { animation-delay: .18s; } .tlist.flat .trow:nth-child(n+6) { animation-delay: .22s; }
+.tlist.flat .trow:active { transform: scale(.985); }
+@keyframes checkPop { 0% { transform: scale(.7); } 55% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.chk.on { animation: checkPop .42s var(--spring); }
+.btn, .icon-btn, .qa-chip, .qa-go, .chip, .dock a { transition: transform .22s var(--spring), background .25s, border-color .25s, opacity .25s; }
+.btn:active, .icon-btn:active, .qa-chip:active, .qa-go:active, .chip:active { transform: scale(.94); }
+.qa-go:active { transform: scale(.88) rotate(90deg); }
+.layer .panel { will-change: transform; }
+.sgroup { animation: rise .5s var(--ease) both; }
+.sgroup:nth-of-type(2) { animation-delay: .05s; } .sgroup:nth-of-type(3) { animation-delay: .1s; } .sgroup:nth-of-type(4) { animation-delay: .15s; }
+/* مصرف باتری: وقتی برنامه در پس‌زمینه است، انیمیشن‌های بی‌پایان متوقف می‌شوند */
+.is-hidden *, .is-hidden *::before, .is-hidden *::after { animation-play-state: paused !important; }

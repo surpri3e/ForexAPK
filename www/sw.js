@@ -1,5 +1,5 @@
 /* Service Worker «دفترچه» — کار آفلاین کامل. فهرست فایل‌ها را scripts/gen-precache.mjs به‌روز می‌کند. */
-const VERSION = 'dft-mxxwdks0';
+const VERSION = 'dft-mxype5rs';
 // PRECACHE-START
 const PRECACHE = [
   "./",
@@ -19,9 +19,11 @@ const PRECACHE = [
   "./js/core/jalali.js",
   "./js/core/native.js",
   "./js/core/reminders.js",
+  "./js/core/sounds.js",
   "./js/core/store.js",
   "./js/core/sync.js",
   "./js/core/util.js",
+  "./js/core/weather.js",
   "./js/ui/components.js",
   "./js/ui/icons.js",
   "./js/ui/layers.js",
@@ -33,8 +35,15 @@ const PRECACHE = [
   "./js/views/overlays.js",
   "./js/views/reminders.js",
   "./js/views/settings.js",
+  "./js/views/sheets.js",
   "./js/views/stats.js",
-  "./manifest.webmanifest"
+  "./manifest.webmanifest",
+  "./sounds/snd_beep.wav",
+  "./sounds/snd_bell.wav",
+  "./sounds/snd_breeze.wav",
+  "./sounds/snd_drop.wav",
+  "./sounds/snd_piano.wav",
+  "./sounds/snd_star.wav"
 ];
 // PRECACHE-END
 

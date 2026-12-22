@@ -38,6 +38,7 @@ export function buildSnapshot() {
       title: t.title,
       text: `${t.priority === 'urgent' ? 'فوری · ' : ''}ساعت ${hm}${nb ? ' · ' + nb : ''}`,
       repeat: t.repeat,
+      sound: getNote(t.noteId)?.sound || state.settings.sound || 'default',
       last: t.repeat !== 'none' && lastOf[t.noteId] === t.key,
     };
   });

@@ -33,6 +33,7 @@ object WidgetUpdater {
         val big = mgr.getAppWidgetIds(ComponentName(c, LargeWidget::class.java))
         for (id in big) mgr.updateAppWidget(id, large(c, day, id))
         if (big.isNotEmpty()) mgr.notifyAppWidgetViewDataChanged(big, R.id.w_list)
+        Weather.renderAll(c)
     }
 
     fun updateSome(c: Context, mgr: AppWidgetManager, ids: IntArray, kind: String) {
