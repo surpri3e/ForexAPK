@@ -5,7 +5,7 @@ import { todayISO } from './jalali.js';
 
 export const DEFAULT_SETTINGS = {
   name: '',
-  theme: 'ice',
+  theme: 'aurora',
   intro: true,
   focusMin: 25,
   breakMin: 5,
@@ -104,7 +104,12 @@ export async function load() {
   state.notebooks = notebooks.sort((a, b) => a.order - b.order);
   state.notes = notes;
   state.settings = { ...DEFAULT_SETTINGS, ...(settings || {}) };
-  if (!['ice', 'deep', 'noir'].includes(state.settings.theme)) state.settings.theme = 'ice';
+  if (!['aurora', 'ice', 'deep', 'noir'].includes(state.settings.theme)) state.settings.theme = 'aurora';
+  // انتقال کاربرانی که هنوز روی تم پیش‌فرض قدیمی هستند به هویت بصری جدید
+  if (state.settings.theme === 'ice') {
+    state.settings.theme = 'aurora';
+    await metaSet('settings', state.settings);
+  }
   // بخش آرشیو حذف شده است؛ یادداشت‌های آرشیوشده به فهرست عادی برمی‌گردند
   const revive = state.notes.filter((n) => n.archived);
   if (revive.length) {
