@@ -11,7 +11,7 @@ import { cityById, EVERY } from '../core/weather.js';
 export const APP_VERSION = '۱٫۲٫۰';
 
 export const THEMES = [
-  { id: 'aurora', n: 'Midnight Aurora', c: ['#070B1B', '#7655F7', '#35DDF5'] },
+  { id: 'aurora', n: 'شفق نیمه‌شب', c: ['#070B1B', '#7655F7', '#35DDF5'] },
   { id: 'ice', n: 'یخی', c: ['#eef5ff', '#2f7df6', '#7dd3fc'] },
   { id: 'deep', n: 'شب یخی', c: ['#07101f', '#5aa9ff', '#a9d2ff'] },
   { id: 'noir', n: 'مشکی طلایی', c: ['#000000', '#e6b85c', '#f0c874'] },
