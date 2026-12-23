@@ -1,5 +1,5 @@
 /* ساخت «تصویر لحظه‌ای» داده‌ها برای ویجت‌ها و زمان‌بندی بومی اندروید + اعمال تغییرات ویجت */
-import { state, getNote, saveNote, getNotebook } from './store.js';
+import { state, getNote, saveNote, getNotebook, newNote } from './store.js';
 import { agendaRange, fireTimes, isDone, subProgress, setDone } from './agenda.js';
 import { addDays, todayISO } from './jalali.js';
 import { fa, debounce } from './util.js';
@@ -21,6 +21,8 @@ export function buildSnapshot() {
       pri: n.priority || 'normal',
       color: n.color || getNotebook(n.notebookId)?.color || '#2f7df6',
       sub: sp,
+      body: (n.body || '').slice(0, 1500),
+      ck: (n.checklist || []).slice(0, 40).map((c) => ({ t: c.text, d: !!n.occ?.[date]?.items?.[c.id] })),
     };
   });
   const times = fireTimes(notes, Date.now(), 45).slice(0, 150);
@@ -55,6 +57,15 @@ export async function applyWidgetOps() {
   const ops = await pullOps();
   let n = 0;
   for (const op of ops) {
+    if (op.add) {
+      const t = String(op.title || '').trim();
+      if (!t) continue;
+      const nn = newNote({ title: t, date: op.date || todayISO(), start: op.time || '' });
+      if (op.time) nn.reminder = { on: true, time: op.time, daysBefore: 0 };
+      await saveNote(nn, { silent: true });
+      n++;
+      continue;
+    }
     const [id, date] = String(op.k).split('@');
     const note = getNote(id);
     if (!note || !date) continue;

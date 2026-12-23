@@ -74,6 +74,12 @@ object WidgetUpdater {
 
     /* ---------- متوسط و بزرگ: کارت‌های دو‌ستونه (امروز یا هفته) ---------- */
     private fun tasks(c: Context, d: Day, widgetId: Int, big: Boolean): RemoteViews {
+        val ok = Store.openKey(c)
+        if (ok.isNotEmpty()) {
+            val it = Store.find(c, ok)
+            if (it != null) return detail(c, it, widgetId, big)
+            Store.setOpenKey(c, "")
+        }
         val v = RemoteViews(c.packageName, if (big) R.layout.widget_large else R.layout.widget_medium)
         val now = System.currentTimeMillis()
         val week = Store.range(c) == "week"
@@ -83,7 +89,7 @@ object WidgetUpdater {
         v.setTextViewText(R.id.w_pct, Fmt.fa("${d.pct}٪"))
         v.setProgressBar(R.id.w_progress, 100, d.pct, false)
         v.setOnClickPendingIntent(R.id.w_head, openApp(c, "home", if (big) 4 else 2))
-        v.setOnClickPendingIntent(R.id.w_add, openApp(c, "new", if (big) 5 else 3))
+        v.setOnClickPendingIntent(R.id.w_add, quickAdd(c, if (big) 5 else 3))
         v.setOnClickPendingIntent(R.id.w_range, rangeToggle(c, if (big) 7 else 6))
 
         val svc = Intent(c, WidgetListService::class.java).apply {
@@ -95,6 +101,30 @@ object WidgetUpdater {
         val tpl = Intent(c, WidgetActionReceiver::class.java).apply { action = WidgetActionReceiver.ACTION_TOGGLE }
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
         v.setPendingIntentTemplate(R.id.w_list, PendingIntent.getBroadcast(c, 9001, tpl, flags))
+        return v
+    }
+
+    private fun quickAdd(c: Context, code: Int): PendingIntent {
+        val i = Intent(c, QuickAddActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK
+        }
+        return PendingIntent.getActivity(c, 8200 + code, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
+    /** نمای تمام‌متن یک کار (یادداشت و چک‌لیست) داخل خود ویجت */
+    private fun detail(c: Context, it: Item, widgetId: Int, big: Boolean): RemoteViews {
+        val v = RemoteViews(c.packageName, if (big) R.layout.widget_detail_large else R.layout.widget_detail)
+        v.setTextViewText(R.id.d_title, it.title)
+        val close = Intent(c, WidgetActionReceiver::class.java).apply {
+            action = WidgetActionReceiver.ACTION_CLOSE
+            data = Uri.parse("daftarche://close/$widgetId")
+        }
+        v.setOnClickPendingIntent(R.id.d_close, PendingIntent.getBroadcast(c, 9300 + widgetId, close, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+        val svc = Intent(c, WidgetListService::class.java).apply {
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+            data = Uri.parse("daftarche://widget/$widgetId")
+        }
+        v.setRemoteAdapter(R.id.w_list, svc)
         return v
     }
 

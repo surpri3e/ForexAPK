@@ -158,6 +158,16 @@ class DaftarchePlugin : Plugin() {
         call.resolve()
     }
 
+    /** فاصله‌ی نوار وضعیت و ناوبری (به پیکسل CSS) برای تمام‌صفحه کردن برنامه */
+    @PluginMethod
+    fun getInsets(call: PluginCall) {
+        val a = activity as? MainActivity
+        val o = JSObject()
+        o.put("top", (a?.insetTop ?: 0f).toDouble())
+        o.put("bottom", (a?.insetBottom ?: 0f).toDouble())
+        call.resolve(o)
+    }
+
     /** داده‌ی هوا (که خود برنامه گرفته) را برای ویجت‌ها ذخیره می‌کند */
     @PluginMethod
     fun setWeatherData(call: PluginCall) {

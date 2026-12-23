@@ -18,6 +18,8 @@ data class Item(
     val subTotal: Int,
     val subDone: Int,
     val date: String = "",
+    val body: String = "",
+    val ck: List<String> = emptyList(),
 )
 
 data class Reminder(
@@ -64,6 +66,52 @@ object Store {
     /** کارهای «امروز» یا «۷ روز آینده» (بر اساس تنظیم ویجت) */
     fun widgetItems(c: Context): List<Item> = items(c, if (range(c) == "week") 7 else 1)
 
+    private fun ckLines(a: JSONArray?): List<String> {
+        if (a == null) return emptyList()
+        val out = ArrayList<String>()
+        for (i in 0 until a.length()) {
+            val o = a.optJSONObject(i) ?: continue
+            out.add((if (o.optBoolean("d")) "☑ " else "☐ ") + o.optString("t"))
+        }
+        return out
+    }
+
+    /** کلید کاری که در ویجت باز (تمام‌متن) شده؛ خالی = حالت عادی */
+    fun openKey(c: Context): String = p(c).getString("w_open", "") ?: ""
+    fun setOpenKey(c: Context, k: String) { p(c).edit().putString("w_open", k).apply() }
+    fun find(c: Context, key: String): Item? = items(c, 60).firstOrNull { it.key == key }
+
+    /** افزودن سریع از ویجت: هم در ویجت دیده می‌شود، هم در صف می‌ماند تا برنامه آن را بسازد */
+    @Synchronized
+    fun addTask(c: Context, title: String, date: String, time: String): Reminder? {
+        val snap = snapshot(c)
+        val arr = snap.optJSONArray("agenda") ?: JSONArray()
+        val k = "n" + System.currentTimeMillis() + "@" + date
+        val o = JSONObject()
+        o.put("k", k); o.put("id", k.substringBefore("@")); o.put("date", date)
+        o.put("start", time); o.put("end", ""); o.put("title", title); o.put("done", false)
+        o.put("pri", "normal"); o.put("color", "#7655f7"); o.put("body", ""); o.put("ck", JSONArray())
+        arr.put(o)
+        snap.put("agenda", arr)
+        var rem: Reminder? = null
+        if (time.isNotEmpty()) {
+            try {
+                val t = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).parse("$date $time")
+                if (t != null && t.time > System.currentTimeMillis()) {
+                    rem = Reminder(k + "|" + t.time, k.substringBefore("@"), date, t.time, title, "ساعت " + Fmt.faHm(time), "none", true, "")
+                }
+            } catch (e: Exception) { }
+        }
+        saveSnapshot(c, snap.toString())
+        if (rem != null) appendReminder(c, rem)
+        val ops = try { JSONArray(p(c).getString(K_OPS, "[]")) } catch (e: Exception) { JSONArray() }
+        val op = JSONObject()
+        op.put("add", true); op.put("title", title); op.put("date", date); op.put("time", time)
+        ops.put(op)
+        p(c).edit().putString(K_OPS, ops.toString()).apply()
+        return rem
+    }
+
     private fun items(c: Context, days: Int): List<Item> {
         val arr = snapshot(c).optJSONArray("agenda") ?: return emptyList()
         val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
@@ -87,6 +135,8 @@ object Store {
                     subTotal = sub?.optInt("total") ?: 0,
                     subDone = sub?.optInt("done") ?: 0,
                     date = o.optString("date"),
+                    body = o.optString("body"),
+                    ck = ckLines(o.optJSONArray("ck")),
                 )
             )
         }

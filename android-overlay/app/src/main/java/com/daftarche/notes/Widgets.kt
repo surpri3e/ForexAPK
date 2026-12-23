@@ -24,19 +24,35 @@ class WidgetListService : RemoteViewsService() {
 
     private class Factory(private val c: Context) : RemoteViewsService.RemoteViewsFactory {
         private var items: List<Item> = emptyList()
+        private var lines: List<String> = emptyList()
+        private var detail = false
 
         override fun onCreate() {}
         override fun onDataSetChanged() {
-            items = Store.widgetItems(c)
+            val ok = Store.openKey(c)
+            val it = if (ok.isEmpty()) null else Store.find(c, ok)
+            detail = it != null
+            if (it != null) {
+                lines = it.body.split("\n").map { l -> l.trim() }.filter { l -> l.isNotEmpty() } + it.ck
+                items = emptyList()
+            } else {
+                lines = emptyList()
+                items = Store.widgetItems(c)
+            }
         }
         override fun onDestroy() {}
-        override fun getCount(): Int = items.size
+        override fun getCount(): Int = if (detail) lines.size else items.size
         override fun getViewAt(position: Int): RemoteViews {
+            if (detail) {
+                val lv = RemoteViews(c.packageName, R.layout.widget_line)
+                lv.setTextViewText(R.id.l_text, Fmt.fa(lines.getOrElse(position) { "" }))
+                return lv
+            }
             val it = items[position]
             val v = RemoteViews(c.packageName, R.layout.widget_row)
             v.setImageViewResource(R.id.r_check, if (it.done) R.drawable.ic_check_on else R.drawable.ic_check_off)
             v.setTextViewText(R.id.r_title, WidgetUpdater.title(it))
-            v.setTextColor(R.id.r_title, if (it.done) 0xFF8FA4C4.toInt() else 0xFF0B2545.toInt())
+            v.setTextColor(R.id.r_title, if (it.done) 0xFF7F8BC0.toInt() else 0xFFF4F7FF.toInt())
             val clock = if (it.start.isEmpty()) "" else Fmt.faHm(it.start) + (if (it.end.isEmpty()) "" else " – " + Fmt.faHm(it.end))
             val time = if (Store.range(c) == "week" && it.date != Store.todayIso()) (Fmt.dayName(it.date) + (if (clock.isEmpty()) "" else " · $clock")) else clock
             v.setTextViewText(R.id.r_time, time)
@@ -44,10 +60,13 @@ class WidgetListService : RemoteViewsService() {
             v.setInt(R.id.r_bar, "setBackgroundColor", WidgetUpdater.parseColor(it.color))
             v.setViewVisibility(R.id.r_flag, if (it.pri == "urgent") android.view.View.VISIBLE else android.view.View.GONE)
             v.setOnClickFillInIntent(R.id.r_root, Intent().putExtra("key", it.key))
+            val hasNote = it.body.isNotEmpty() || it.ck.isNotEmpty()
+            v.setViewVisibility(R.id.r_note, if (hasNote) android.view.View.VISIBLE else android.view.View.GONE)
+            if (hasNote) v.setOnClickFillInIntent(R.id.r_note, Intent().putExtra("key", it.key).putExtra("open", true))
             return v
         }
         override fun getLoadingView(): RemoteViews? = null
-        override fun getViewTypeCount(): Int = 1
+        override fun getViewTypeCount(): Int = 2
         override fun getItemId(position: Int): Long = position.toLong()
         override fun hasStableIds(): Boolean = false
     }

@@ -5,7 +5,7 @@
 .btn.sm { min-height: 38px; padding: 0 14px; border-radius: 13px; font-size: 13.5px; }
 .btn.big { min-height: 54px; font-size: 16.5px; border-radius: 20px; }
 .btn.grow { flex: 1; }
-.btn.primary { color: #fff; border: 0; background: linear-gradient(135deg, #4f9bff, #1d4ed8); box-shadow: 0 10px 26px -8px rgba(124, 58, 237, .85), inset 0 1px 0 rgba(255, 255, 255, .4); }
+.btn.primary { color: #fff; border: 0; background: var(--grad); box-shadow: 0 10px 26px -8px color-mix(in srgb, var(--accent) 80%, transparent), inset 0 1px 0 rgba(255, 255, 255, .4); }
 [data-theme='noir'] .btn.primary { color: #1a1203; background: linear-gradient(135deg, #ffe3a1, #e6b85c); box-shadow: 0 10px 26px -8px rgba(230, 184, 92, .6), inset 0 1px 0 rgba(255, 255, 255, .6); }
 [data-theme='ruby'] .btn.primary { background: linear-gradient(135deg, #fb5b77, #be123c); box-shadow: 0 10px 26px -8px rgba(244, 63, 94, .7), inset 0 1px 0 rgba(255, 255, 255, .4); }
 .btn.ghost { background: transparent; }
@@ -69,7 +69,7 @@
 .paper::before { top: 7px; transform: rotate(-.7deg); opacity: .85; box-shadow: 0 10px 20px -12px rgba(0, 0, 0, .6); }
 .paper::after { top: 13px; transform: rotate(.9deg); opacity: .6; }
 .paper > * { position: relative; }
-.paper .ribbon { position: absolute; top: -4px; inset-inline-end: 24px; width: 24px; height: 46px; background: linear-gradient(180deg, #4f9bff, #1d4ed8); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); filter: drop-shadow(0 4px 4px rgba(60, 20, 120, .35)); }
+.paper .ribbon { position: absolute; top: -4px; inset-inline-end: 24px; width: 24px; height: 46px; background: var(--grad); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); filter: drop-shadow(0 4px 4px rgba(60, 20, 120, .35)); }
 .paper .ribbon::after { content: ''; position: absolute; top: 6px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--gold-2); box-shadow: 0 0 6px var(--gold); }
 .paper-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-inline-end: 46px; min-height: 52px; }
 .paper-head > div:first-child { flex: 1; min-width: 0; }

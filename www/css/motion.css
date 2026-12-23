@@ -25,7 +25,7 @@
 .cover { animation: rise .55s var(--ease) both; } .cover:nth-child(2n) { animation-delay: .06s; } .cover:nth-child(3n) { animation-delay: .12s; }
 
 /* ---------- باز شدن دفترچه (ورود) ---------- */
-#intro { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #2a1050, #07050d 70%); perspective: 1400px; transition: opacity .7s, transform .7s var(--ease); }
+#intro { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #2a1050, #0b1024 70%); perspective: 1400px; transition: opacity .7s, transform .7s var(--ease); }
 #intro:not(.play) .book { opacity: 0; }
 #intro.out { opacity: 0; transform: scale(1.12); pointer-events: none; }
 .book { position: relative; width: min(62vw, 270px); aspect-ratio: .74; transform-style: preserve-3d; animation: bookIn .9s var(--ease) both; }

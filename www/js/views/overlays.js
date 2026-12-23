@@ -24,7 +24,7 @@ export function openMenu({ canInstall, onTheme, onInstall }) {
   ];
   return openLayer({
     kind: 'drawer',
-    html: `<div class="dr-head"><img src="icons/icon.svg" width="64" height="64" alt=""/><div><b>دفترچه</b><small>همه‌چیز فقط روی دستگاه شما</small></div></div>
+    html: `<div class="dr-head"><img src="icons/logo.png" width="64" height="64" alt=""/><div><b>دفترچه</b><small>همه‌چیز فقط روی دستگاه شما</small></div></div>
       <nav class="dr-nav">${items
         .map(([go, t, ic, sub]) => `<button class="dr-item" data-go="${go}"><span class="dr-ic">${icon(ic)}</span><div><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</div></button>`)
         .join('')}

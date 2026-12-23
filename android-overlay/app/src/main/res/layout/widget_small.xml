@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:layoutDirection="rtl" android:orientation="vertical" android:padding="14dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-        <TextView style="@style/WTxt" android:id="@+id/w_date" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#0B2545" android:textSize="20sp" android:textStyle="bold" android:singleLine="true" />
+        <TextView style="@style/WTxt" android:id="@+id/w_date" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#F4F7FF" android:textSize="20sp" android:textStyle="bold" android:singleLine="true" />
         <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_quill" />
     </LinearLayout>
-    <TextView style="@style/WTxt" android:id="@+id/w_weekday" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#2F7DF6" android:textSize="12sp"  />
+    <TextView style="@style/WTxt" android:id="@+id/w_weekday" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#35DDF5" android:textSize="12sp"  />
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
         <ImageView android:layout_width="14dp" android:layout_height="14dp" android:src="@drawable/ic_bell" />
-        <TextView style="@style/WTxt" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="یادآور بعدی" android:textColor="#5B7399" android:textSize="10sp" />
+        <TextView style="@style/WTxt" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="یادآور بعدی" android:textColor="#A8B3E0" android:textSize="10sp" />
     </LinearLayout>
-    <TextView style="@style/WTxt" android:id="@+id/w_next_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#0B2545" android:textSize="13sp" android:textStyle="bold" android:ellipsize="end" android:maxLines="2" />
-    <TextView style="@style/WTxt" android:id="@+id/w_next_time" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#2F7DF6" android:textSize="11sp" android:singleLine="true" />
-    <TextView style="@style/WTxt" android:id="@+id/w_left" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#0B2545" android:textSize="11sp" android:layout_marginTop="8dp" android:background="@drawable/widget_chip" android:paddingStart="10dp" android:paddingTop="3dp" android:paddingEnd="10dp" android:paddingBottom="3dp" />
+    <TextView style="@style/WTxt" android:id="@+id/w_next_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#F4F7FF" android:textSize="13sp" android:textStyle="bold" android:ellipsize="end" android:maxLines="2" />
+    <TextView style="@style/WTxt" android:id="@+id/w_next_time" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#35DDF5" android:textSize="11sp" android:singleLine="true" />
+    <TextView style="@style/WTxt" android:id="@+id/w_left" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#F4F7FF" android:textSize="11sp" android:layout_marginTop="8dp" android:background="@drawable/widget_chip" android:paddingStart="10dp" android:paddingTop="3dp" android:paddingEnd="10dp" android:paddingBottom="3dp" />
 </LinearLayout>

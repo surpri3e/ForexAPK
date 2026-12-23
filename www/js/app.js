@@ -3,7 +3,7 @@ import { load, state, onChange, mutateNote, getNote, saveNote, trashNote, restor
 import { isDone, setDone, overdueNotes, agendaOn } from './core/agenda.js';
 import { todayISO, addDays } from './core/jalali.js';
 import { fa, downloadBlob, vibrate } from './core/util.js';
-import { isNative, setBars, appPlugin, testNative, requestNativePermissions, saveFileNative, openExactAlarmSettings } from './core/native.js';
+import { isNative, getInsets, setBars, appPlugin, testNative, requestNativePermissions, saveFileNative, openExactAlarmSettings } from './core/native.js';
 import { pushSnapshot, applyWidgetOps } from './core/sync.js';
 import { startWebReminders, requestPermission, permissionState } from './core/reminders.js';
 import { icon } from './ui/icons.js';
@@ -49,9 +49,10 @@ const route = () => {
 function applyTheme() {
   const t = state.settings.theme;
   document.documentElement.dataset.theme = t;
-  const c = { ice: '#eef5ff', deep: '#07101f', noir: '#000000' }[t] || '#eef5ff';
+  const c = { aurora: '#0b1024', ice: '#eef5ff', deep: '#07101f', noir: '#000000' }[t] || '#0b1024';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', c);
   setBars(c, t !== 'ice');
+  document.documentElement.style.colorScheme = t === 'ice' ? 'light' : 'dark';
 }
 
 function buildChrome() {
@@ -60,7 +61,7 @@ function buildChrome() {
       ? `<a class="dk" data-tab="${t[0]}" href="#/${t[0]}">${icon(t[2])}<span>${t[1]}</span></a>`
       : `<button class="dk-fab" data-act="new" aria-label="یادداشت جدید"><span class="fab-halo"></span>${icon('plus')}</button>`
   ).join('')}</div>`;
-  document.getElementById('rail').innerHTML = `<div class="rail-logo"><img src="icons/icon.svg" alt="" width="44" height="44"/></div>
+  document.getElementById('rail').innerHTML = `<div class="rail-logo"><img src="icons/logo.png" alt="" width="44" height="44"/></div>
     <button class="rail-new" data-act="new" aria-label="یادداشت جدید">${icon('plus')}</button>
     ${RAIL.map((t) => `<a class="rl" data-tab="${t[0]}" href="#/${t[0]}" title="${t[1]}">${icon(t[2])}<span>${t[1]}</span></a>`).join('')}
     <button class="rl" data-act="search" title="جست‌وجو">${icon('search')}<span>جست‌وجو</span></button>`;
@@ -351,6 +352,13 @@ async function boot() {
     return;
   }
   applyTheme();
+  if (isNative) {
+    window.__insets = (t, b) => {
+      document.documentElement.style.setProperty('--sat', t + 'px');
+      document.documentElement.style.setProperty('--sab', b + 'px');
+    };
+    getInsets().then((r) => r && window.__insets(r.top, r.bottom));
+  }
   setHijriShift(state.settings.hijriShift || 0);
   pushWidgetPrefs();
   buildChrome();

@@ -5,7 +5,7 @@ import { todayISO } from './jalali.js';
 
 export const DEFAULT_SETTINGS = {
   name: '',
-  theme: 'ice',
+  theme: 'aurora',
   intro: true,
   focusMin: 25,
   breakMin: 5,
@@ -104,7 +104,11 @@ export async function load() {
   state.notebooks = notebooks.sort((a, b) => a.order - b.order);
   state.notes = notes;
   state.settings = { ...DEFAULT_SETTINGS, ...(settings || {}) };
-  if (!['ice', 'deep', 'noir'].includes(state.settings.theme)) state.settings.theme = 'ice';
+  if (!['aurora', 'ice', 'deep', 'noir'].includes(state.settings.theme)) state.settings.theme = 'aurora';
+  if (!state.settings.themeV2) { state.settings.themeV2 = true; state.settings.theme = 'aurora'; metaSet('settings', state.settings); }
+  // یادداشت راهنمای قدیمی دیگر نمایش داده نمی‌شود
+  const old = state.notes.filter((n) => n.title === 'با دفترچه آشنا شوید ✦' && !n.deleted);
+  if (old.length) { old.forEach((n) => ((n.deleted = true), (n.deletedAt = 1))); dbPutMany('notes', old); }
   // بخش آرشیو حذف شده است؛ یادداشت‌های آرشیوشده به فهرست عادی برمی‌گردند
   const revive = state.notes.filter((n) => n.archived);
   if (revive.length) {
@@ -126,18 +130,7 @@ async function seed() {
   ];
   state.notebooks = defs.map(([name, color, icon, cover], i) => newNotebook({ name, color, icon, cover, order: i }));
   await dbPutMany('notebooks', state.notebooks);
-  const mk = (t) => ({ id: uid(), text: t });
-  const welcome = newNote({
-    notebookId: state.notebooks[0].id,
-    title: 'با دفترچه آشنا شوید ✦',
-    body: 'این یادداشت راهنما برای شروع است. هر وقت خواستید آن را آرشیو یا حذف کنید.',
-    pinned: true,
-    priority: 'important',
-    color: '#4f9bff',
-    checklist: [mk('اولین یادداشت خودتان را با دکمه‌ی + بسازید'), mk('برای یک کار، یادآور تنظیم کنید'), mk('تقویم شمسی را ببینید'), mk('حالت تمرکز را امتحان کنید')],
-  });
-  state.notes = [welcome];
-  await dbPut('notes', welcome);
+  state.notes = [];
   state.settings.seeded = true;
   await metaSet('settings', state.settings);
 }

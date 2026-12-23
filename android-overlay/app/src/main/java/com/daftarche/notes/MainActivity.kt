@@ -10,6 +10,17 @@ import androidx.core.view.WindowInsetsCompat
 import com.getcapacitor.BridgeActivity
 
 class MainActivity : BridgeActivity() {
+    var insetTop = 0f
+    var insetBottom = 0f
+
+    fun pushInsets() {
+        try {
+            bridge?.webView?.post {
+                bridge.webView.evaluateJavascript("window.__insets&&window.__insets(" + insetTop + "," + insetBottom + ")", null)
+            }
+        } catch (e: Exception) { }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         registerPlugin(DaftarchePlugin::class.java)
         super.onCreate(savedInstanceState)
@@ -17,15 +28,21 @@ class MainActivity : BridgeActivity() {
 
         // محتوا زیر نوار وضعیت/ناوبری نمی‌رود (سازگار با اندروید ۱۵ که لبه‌به‌لبه است)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.setBackgroundDrawable(ColorDrawable(Color.parseColor("#07050D")))
+        window.setBackgroundDrawable(ColorDrawable(Color.parseColor("#0B1024")))
         val root = findViewById<View>(android.R.id.content)
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
-            v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom))
+            val kb = ime.bottom > bars.bottom
+            // برنامه تمام‌صفحه است؛ فقط وقتی کیبورد بازه پایین جمع می‌شود
+            v.setPadding(bars.left, 0, bars.right, if (kb) ime.bottom else 0)
+            val d = resources.displayMetrics.density
+            insetTop = bars.top / d
+            insetBottom = if (kb) 0f else bars.bottom / d
+            pushInsets()
             WindowInsetsCompat.CONSUMED
         }
-        setBars("#07050D", true)
+        setBars("#0B1024", true)
     }
 
     fun setBars(hex: String, lightIcons: Boolean) {
@@ -34,8 +51,12 @@ class MainActivity : BridgeActivity() {
         } catch (e: Exception) {
             Color.parseColor("#07050D")
         }
-        window.statusBarColor = col
-        window.navigationBarColor = col
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            window.isNavigationBarContrastEnforced = false
+            window.isStatusBarContrastEnforced = false
+        }
         window.setBackgroundDrawable(ColorDrawable(col))
         val ctl = WindowCompat.getInsetsController(window, window.decorView)
         ctl.isAppearanceLightStatusBars = !lightIcons

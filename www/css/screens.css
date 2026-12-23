@@ -122,7 +122,7 @@
 
 /* ---------- منوی کناری ---------- */
 .dr-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
-.dr-head img { border-radius: 18px; box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 60%, transparent); } .dr-head b { font-size: 20px; display: block; } .dr-head small { color: var(--ink-3); font-size: 12px; }
+.dr-head img { border-radius: 50%; box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 60%, transparent); } .dr-head b { font-size: 20px; display: block; } .dr-head small { color: var(--ink-3); font-size: 12px; }
 .dr-nav, .menu-list { display: flex; flex-direction: column; gap: 4px; flex: 1; }
 .dr-item, .menu-list button { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 18px; text-align: start; transition: background .2s; } .dr-item:active, .menu-list button:active, .dr-item:hover { background: var(--glass-2); }
 .dr-item b, .menu-list b { display: block; font-size: 15px; } .dr-item small, .menu-list small { color: var(--ink-3); font-size: 12px; }
