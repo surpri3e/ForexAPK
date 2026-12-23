@@ -45,6 +45,11 @@ export const home = {
         }
       </div>
 
+      <div class="life-shortcuts">
+        <a href="#/command" class="life-shortcut"><span>✦</span><div><b>مرکز فرماندهی</b><small>نمای کلی روز و کارها</small></div><i>‹</i></a>
+        <a href="#/timeline" class="life-shortcut"><span>◷</span><div><b>خط زمان زندگی</b><small>مرور یادداشت‌ها و رویدادها</small></div><i>‹</i></a>
+      </div>
+
       <form class="quick-add" data-form="quick-today" data-day="0" data-time="">
         <input name="t" placeholder="کار تازه بنویسید…" autocomplete="off" maxlength="120" />
         <button type="button" class="qa-chip" data-act="qa-day">امروز</button>
