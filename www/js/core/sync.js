@@ -18,6 +18,7 @@ export function buildSnapshot() {
       start: n.start || '',
       end: n.end || '',
       title: n.title || 'بدون عنوان',
+      body: String(n.body || '').slice(0, 5000),
       done: isDone(n, date),
       pri: n.priority || 'normal',
       color: n.color || getNotebook(n.notebookId)?.color || '#2f7df6',
