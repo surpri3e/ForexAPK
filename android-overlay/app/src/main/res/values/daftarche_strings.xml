@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">دفترچه</string>
-    <string name="title_activity_main">دفترچه</string>
 
     <string name="widget_small_desc">تاریخ، یادآور بعدی و کارهای باقی‌مانده</string>
     <string name="widget_medium_desc">کارهای امروز یا هفته در دو ستون</string>
