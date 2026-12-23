@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/wx_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg_sunny" android:layoutDirection="rtl" android:padding="14dp">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/bgimg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/widget_bg_sunny" />
+<RelativeLayout android:id="@+id/wx_root" android:layout_width="match_parent" android:layout_height="match_parent" android:layoutDirection="rtl" android:padding="14dp">
     <TextView style="@style/WTxt" android:id="@+id/wx_city" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:singleLine="true" android:layout_toStartOf="@+id/wx_refresh" android:layout_alignParentStart="true" />
     <TextView style="@style/WTxt" android:id="@+id/wx_refresh" android:layout_width="28dp" android:layout_height="28dp" android:layout_alignParentEnd="true" android:gravity="center" android:text="⟳" android:textColor="#FFFFFF" android:textSize="20sp" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_centerVertical="true" android:orientation="vertical">
@@ -9,3 +11,4 @@
     </LinearLayout>
     <TextView style="@style/WTxt" android:id="@+id/wx_upd" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#DDEBFF" android:textSize="9sp" android:singleLine="true" android:layout_alignParentBottom="true" />
 </RelativeLayout>
+</FrameLayout>

@@ -1,7 +1,8 @@
 /* ساخت «تصویر لحظه‌ای» داده‌ها برای ویجت‌ها و زمان‌بندی بومی اندروید + اعمال تغییرات ویجت */
 import { state, getNote, saveNote, getNotebook, newNote } from './store.js';
 import { agendaRange, fireTimes, isDone, subProgress, setDone } from './agenda.js';
-import { addDays, todayISO } from './jalali.js';
+import { addDays, todayISO, jParts, MONTHS, WEEKDAYS, weekdayIdx } from './jalali.js';
+import { dayInfo, gregText } from './holidays.js';
 import { fa, debounce } from './util.js';
 import { isNative, syncNative, pullOps } from './native.js';
 
@@ -44,7 +45,14 @@ export function buildSnapshot() {
       last: t.repeat !== 'none' && lastOf[t.noteId] === t.key,
     };
   });
-  return { v: 1, generatedAt: Date.now(), agenda, reminders };
+  const cal = [];
+  for (let i = -1; i <= 30; i++) {
+    const d = addDays(today, i);
+    const j = jParts(d);
+    const di = dayInfo(d);
+    cal.push({ d, w: WEEKDAYS[weekdayIdx(d)], j: `${fa(j.jd)} ${MONTHS[j.jm - 1]} ${fa(j.jy)}`, g: gregText(d), h: fa(di.hijriText), hol: di.holidays.join('، '), ev: di.events.join('، '), off: di.off });
+  }
+  return { v: 1, generatedAt: Date.now(), agenda, reminders, cal };
 }
 
 export const pushSnapshot = debounce(() => {

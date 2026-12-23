@@ -26,6 +26,7 @@ object WidgetUpdater {
     }
 
     fun updateAll(c: Context) {
+        Weather.renderAll(c)
         val mgr = AppWidgetManager.getInstance(c)
         val day = load(c)
         for (id in mgr.getAppWidgetIds(ComponentName(c, SmallWidget::class.java))) mgr.updateAppWidget(id, small(c, day))
@@ -54,6 +55,7 @@ object WidgetUpdater {
     /* ---------- کوچک: تاریخ، یادآور بعدی، تعداد باقی‌مانده ---------- */
     private fun small(c: Context, d: Day): RemoteViews {
         val v = RemoteViews(c.packageName, R.layout.widget_small)
+        v.setInt(R.id.bgimg, "setImageAlpha", Store.glassAlpha(c))
         val now = System.currentTimeMillis()
         v.setTextViewText(R.id.w_date, Fmt.dayMonth(now))
         v.setTextViewText(R.id.w_weekday, Fmt.weekday(now))
@@ -81,6 +83,7 @@ object WidgetUpdater {
             Store.setOpenKey(c, "")
         }
         val v = RemoteViews(c.packageName, if (big) R.layout.widget_large else R.layout.widget_medium)
+        v.setInt(R.id.bgimg, "setImageAlpha", Store.glassAlpha(c))
         val now = System.currentTimeMillis()
         val week = Store.range(c) == "week"
         v.setTextViewText(R.id.w_date, Fmt.dayMonth(now))
@@ -114,6 +117,7 @@ object WidgetUpdater {
     /** نمای تمام‌متن یک کار (یادداشت و چک‌لیست) داخل خود ویجت */
     private fun detail(c: Context, it: Item, widgetId: Int, big: Boolean): RemoteViews {
         val v = RemoteViews(c.packageName, if (big) R.layout.widget_detail_large else R.layout.widget_detail)
+        v.setInt(R.id.bgimg, "setImageAlpha", Store.glassAlpha(c))
         v.setTextViewText(R.id.d_title, it.title)
         val close = Intent(c, WidgetActionReceiver::class.java).apply {
             action = WidgetActionReceiver.ACTION_CLOSE

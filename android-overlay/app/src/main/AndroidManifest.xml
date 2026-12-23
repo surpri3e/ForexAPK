@@ -85,7 +85,7 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_weather_info" />
         </receiver>
-        <receiver android:name=".WeatherWeekWidget" android:exported="true" android:label="دفترچه · هوای هفته">
+        <receiver android:name=".WeatherWeekWidget" android:exported="true" android:label="دفترچه · هوا و تقویم">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_weather_week_info" />
         </receiver>

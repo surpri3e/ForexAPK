@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:layoutDirection="rtl" android:orientation="vertical" android:padding="12dp">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/bgimg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/widget_bg" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layoutDirection="rtl" android:orientation="vertical" android:padding="12dp">
     <LinearLayout android:id="@+id/w_head" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
         <TextView style="@style/WTxt" android:id="@+id/w_date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#F4F7FF" android:textSize="17sp" android:textStyle="bold" android:singleLine="true" />
         <TextView style="@style/WTxt" android:id="@+id/w_weekday" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#35DDF5" android:textSize="12sp" android:layout_marginStart="8dp" android:singleLine="true" />
@@ -13,3 +15,4 @@
         <TextView style="@style/WTxt" android:id="@+id/w_empty" android:layout_width="match_parent" android:layout_height="match_parent" android:textColor="#A8B3E0" android:textSize="13sp" android:gravity="center" android:text="برنامه‌ای در این بازه نیست" android:visibility="gone" />
     </FrameLayout>
 </LinearLayout>
+</FrameLayout>

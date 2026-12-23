@@ -8,7 +8,7 @@ import { isNative } from '../core/native.js';
 import { soundName } from '../core/sounds.js';
 import { cityById, EVERY } from '../core/weather.js';
 
-export const APP_VERSION = '۱٫۳٫۰';
+export const APP_VERSION = '۱٫۳٫۱';
 
 export const THEMES = [
   { id: 'aurora', n: 'شفق نیمه‌شب', c: ['#0b1024', '#7655f7', '#35ddf5'] },

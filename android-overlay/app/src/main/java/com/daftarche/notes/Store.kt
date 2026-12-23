@@ -58,6 +58,22 @@ object Store {
 
     fun todayIso(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
 
+    /** شفافیت پس‌زمینه‌ی ویجت‌ها: ۰ تا ۱۰۰ (۱۰۰ = کاملاً پررنگ) */
+    fun glass(c: Context): Int = p(c).getInt("w_glass", 85)
+    fun setGlass(c: Context, v: Int) { p(c).edit().putInt("w_glass", v.coerceIn(0, 100)).apply() }
+    fun glassAlpha(c: Context): Int = glass(c) * 255 / 100
+
+    /** اطلاعات تقویم امروز که برنامه فرستاده (شمسی، میلادی، قمری، مناسبت) */
+    fun calToday(c: Context): JSONObject? {
+        val arr = snapshot(c).optJSONArray("cal") ?: return null
+        val t = todayIso()
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            if (o.optString("d") == t) return o
+        }
+        return null
+    }
+
     fun range(c: Context): String = p(c).getString("w_range", "today") ?: "today"
     fun setRange(c: Context, r: String) { p(c).edit().putString("w_range", if (r == "week") "week" else "today").apply() }
 

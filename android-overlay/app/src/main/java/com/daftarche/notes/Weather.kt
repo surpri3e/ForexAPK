@@ -191,8 +191,9 @@ object Weather {
             v.setTextViewText(R.id.wx_temp, deg(n.temp))
             v.setTextViewText(R.id.wx_cond, emoji(n.code) + " " + text(n.code))
             v.setTextViewText(R.id.wx_upd, updText(c, n))
-            v.setInt(R.id.wx_root, "setBackgroundResource", bg(n.code))
+            v.setImageViewResource(R.id.bgimg, bg(n.code))
         }
+        v.setInt(R.id.bgimg, "setImageAlpha", Store.glassAlpha(c))
         v.setOnClickPendingIntent(R.id.wx_root, openApp(c))
         v.setOnClickPendingIntent(R.id.wx_refresh, refreshIntent(c))
     }
@@ -235,8 +236,28 @@ object Weather {
                     v.setTextViewText(r[3], deg(d.min))
                 }
             }
+            fillCal(c, v)
             mgr.updateAppWidget(id, v)
         }
+    }
+
+    private fun fillCal(c: Context, v: RemoteViews) {
+        val o = Store.calToday(c)
+        val now = System.currentTimeMillis()
+        v.setTextViewText(R.id.cal_wd, o?.optString("w") ?: Fmt.weekday(now))
+        v.setTextViewText(R.id.cal_j, (o?.optString("j") ?: Fmt.dayMonth(now)) + " شمسی")
+        v.setTextViewText(R.id.cal_g, (o?.optString("g") ?: "") + if (o != null) " میلادی" else "")
+        v.setTextViewText(R.id.cal_h, (o?.optString("h") ?: "") + if (o != null) " قمری" else "")
+        val hol = o?.optString("hol") ?: ""
+        val ev = o?.optString("ev") ?: ""
+        val off = o?.optBoolean("off") ?: false
+        val txt = when {
+            hol.isNotEmpty() -> "🔴 تعطیل · $hol" + (if (ev.isNotEmpty()) " · $ev" else "")
+            off -> "🔴 جمعه · تعطیل" + (if (ev.isNotEmpty()) " · $ev" else "")
+            ev.isNotEmpty() -> "✦ $ev"
+            else -> "روز عادی"
+        }
+        v.setTextViewText(R.id.cal_ev, txt)
     }
 
     fun renderAll(c: Context) {

@@ -183,6 +183,7 @@ class DaftarchePlugin : Plugin() {
     @PluginMethod
     fun setWidgetPrefs(call: PluginCall) {
         call.getString("range")?.let { Store.setRange(context, it) }
+        call.getInt("glass")?.let { Store.setGlass(context, it) }
         call.getInt("weatherEvery")?.let { Weather.setEvery(context, it) }
         WidgetUpdater.updateAll(context)
         call.resolve()

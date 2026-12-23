@@ -8,5 +8,5 @@
     <string name="sc_new_long">افزودن یادداشت جدید</string>
     <string name="sc_quick">یادداشت سریع</string>
     <string name="sc_quick_long">ثبت یادداشت سریع</string>
-    <string name="widget_weather_week_desc">پیش‌بینی هوای پنج روز آینده</string>
+    <string name="widget_weather_week_desc">هوا، تاریخ، ساعت و مناسبت روز</string>
 </resources>

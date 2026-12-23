@@ -181,11 +181,11 @@ const WIDGETS = [
   ['medium', 'متوسط', '۴×۲ · کارها در دو ستون'],
   ['large', 'بزرگ', '۴×۴ · همه‌ی کارها، قابل ورق‌زدن'],
   ['weather', 'هوا', '۲×۲ · دمای لحظه‌ای'],
-  ['weekwx', 'هوای هفته', '۴×۲ · پیش‌بینی چند روز'],
+  ['weekwx', 'هوا و تقویم', '۴×۳ · هوا، ساعت، تاریخ و مناسبت روز'],
 ];
 
 export function pushWidgetPrefs() {
-  return setWidgetPrefs({ range: state.settings.widgetRange || 'today', weatherEvery: everyMin() });
+  return setWidgetPrefs({ range: state.settings.widgetRange || 'today', weatherEvery: everyMin(), glass: state.settings.widgetGlass ?? 85 });
 }
 
 export function openWidgets() {
@@ -198,7 +198,9 @@ export function openWidgets() {
       const draw = () => {
         const range = state.settings.widgetRange || 'today';
         const ev = everyMin();
+        const glass = state.settings.widgetGlass ?? 85;
         body.innerHTML = `<div class="pk-top"><h3>ویجت‌ها</h3></div>
+          <div class="wd-set"><b>شفافیت پس‌زمینه‌ی ویجت <span class="wd-val">${fa(100 - glass)}٪</span></b><input type="range" class="wd-range" min="0" max="100" step="5" value="${100 - glass}"/><small>هرچه بیشتر، تصویر پشت ویجت (والپیپر) بیشتر دیده می‌شود</small></div>
           <div class="wd-set"><b>کارها در ویجت</b><div class="chips">${[['today', 'فقط امروز'], ['week', '۷ روز آینده']].map(([k, n]) => `<button class="chip ${range === k ? 'on' : ''}" data-range="${k}">${n}</button>`).join('')}</div></div>
           <div class="wd-set"><b>به‌روزرسانی هوا</b><div class="chips">${EVERY.map(([m, n]) => `<button class="chip ${ev === m ? 'on' : ''}" data-ev="${m}">${n}</button>`).join('')}</div>
             <small>${ev ? 'به‌روزرسانی کم‌مصرف و بدون بیدار کردن گوشی' : 'فقط وقتی دکمه‌ی ⟳ یا «تازه‌سازی» را بزنید'}</small></div>
@@ -206,6 +208,17 @@ export function openWidgets() {
           ${isNative ? '' : '<p class="hint">ویجت فقط در نسخه‌ی اندروید برنامه کار می‌کند.</p>'}`;
       };
       draw();
+      l.el.addEventListener('input', (e) => {
+        const r = e.target.closest('.wd-range');
+        if (!r) return;
+        l.el.querySelector('.wd-val').textContent = fa(+r.value) + '٪';
+      });
+      l.el.addEventListener('change', async (e) => {
+        const r = e.target.closest('.wd-range');
+        if (!r) return;
+        await setSettings({ widgetGlass: 100 - +r.value });
+        await pushWidgetPrefs();
+      });
       l.el.addEventListener('click', async (e) => {
         const r = e.target.closest('[data-range]');
         const v = e.target.closest('[data-ev]');

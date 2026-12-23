@@ -280,3 +280,5 @@ button.cal-cell:active { transform: scale(.88); }
 .me-colors { display: flex; gap: 10px; padding: 10px 2px 4px; }
 .mc { width: 28px; height: 28px; border-radius: 50%; background: var(--c); border: 2px solid var(--line); }
 .mc.on { box-shadow: 0 0 0 3px var(--accent); }
+.wd-range { width: 100%; accent-color: var(--accent); height: 28px; }
+.wd-val { float: inline-end; color: var(--accent-2); }

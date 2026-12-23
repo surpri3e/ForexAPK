@@ -54,15 +54,17 @@ class QuickAddActivity : Activity() {
         super.onCreate(b)
         setFinishOnTouchOutside(true)
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        window.setGravity(Gravity.BOTTOM)
+        window.setGravity(Gravity.TOP)
         window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        window.attributes = window.attributes.apply { y = dp(70) }
 
+        val outer = LinearLayout(this).apply { setPadding(dp(12), 0, dp(12), 0) }
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(dp(18), dp(16), dp(18), dp(18))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#222B63"), Color.parseColor("#0E1431"))).apply {
-                cornerRadii = floatArrayOf(dp(26).toFloat(), dp(26).toFloat(), dp(26).toFloat(), dp(26).toFloat(), 0f, 0f, 0f, 0f)
+                cornerRadius = dp(26).toFloat()
                 setStroke(dp(1), Color.parseColor("#665D6BFF"))
             }
         }
@@ -114,7 +116,8 @@ class QuickAddActivity : Activity() {
 
         fun gap(h: Int) = View(this).apply { layoutParams = LinearLayout.LayoutParams(1, dp(h)) }
         card.addView(title); card.addView(gap(10)); card.addView(input); card.addView(gap(12)); card.addView(hs); card.addView(gap(12)); card.addView(row2)
-        setContentView(card)
+        outer.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        setContentView(outer)
 
         // فونت برنامه
         if (Build.VERSION.SDK_INT >= 26) {
