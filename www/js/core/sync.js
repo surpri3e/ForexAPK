@@ -7,7 +7,8 @@ import { isNative, syncNative, pullOps } from './native.js';
 
 export function buildSnapshot() {
   const today = todayISO();
-  const notes = state.notes;
+  // یادداشت راهنمای شروع فقط داخل برنامه دیده می‌شود و نباید به‌عنوان کار قابل تیک‌زدن در ویجت بیاید.
+  const notes = state.notes.filter((n) => !n.widgetHidden && n.title?.trim() !== 'با دفترچه آشنا شوید ✦');
   const agenda = agendaRange(notes, addDays(today, -1), addDays(today, 45)).map(({ note: n, date }) => {
     const sp = subProgress(n, date);
     return {
