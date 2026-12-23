@@ -18,6 +18,7 @@ data class Item(
     val subTotal: Int,
     val subDone: Int,
     val date: String = "",
+    val body: String = "",
 )
 
 data class Reminder(
@@ -87,6 +88,7 @@ object Store {
                     subTotal = sub?.optInt("total") ?: 0,
                     subDone = sub?.optInt("done") ?: 0,
                     date = o.optString("date"),
+                    body = o.optString("body"),
                 )
             )
         }
