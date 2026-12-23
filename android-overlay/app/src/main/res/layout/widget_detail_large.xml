@@ -6,7 +6,7 @@
         <TextView style="@style/WTxt" android:id="@+id/d_title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:maxLines="2" android:textColor="#F4F7FF" android:textSize="16sp" android:textStyle="bold" />
         <TextView style="@style/WTxt" android:id="@+id/d_close" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:background="@drawable/widget_chip" android:paddingStart="12dp" android:paddingTop="4dp" android:paddingEnd="12dp" android:paddingBottom="4dp" android:text="بستن ✕" android:textColor="#F4F7FF" android:textSize="12sp" />
     </LinearLayout>
-    <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="8dp" android:layout_marginBottom="6dp" android:background="#33FFFFFF" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="8dp" android:layout_marginBottom="6dp" android:background="#33FFFFFF" />
     <ListView android:id="@+id/w_list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:divider="@null" android:scrollbars="none" android:listSelector="@android:color/transparent" />
 </LinearLayout>
 </FrameLayout>

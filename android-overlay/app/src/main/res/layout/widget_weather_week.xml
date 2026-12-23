@@ -46,7 +46,7 @@
         <LinearLayout android:id="@+id/cal_box" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/widget_card" android:gravity="center_vertical" android:orientation="vertical" android:padding="10dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
                 <TextClock style="@style/WTxt" android:id="@+id/cal_clock" android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="HH:mm" android:format24Hour="HH:mm" android:textColor="#FFFFFF" android:textSize="36sp" android:textStyle="bold" />
-                <View android:layout_width="1dp" android:layout_height="40dp" android:layout_marginStart="12dp" android:layout_marginEnd="12dp" android:background="#44FFFFFF" />
+                <FrameLayout android:layout_width="1dp" android:layout_height="40dp" android:layout_marginStart="12dp" android:layout_marginEnd="12dp" android:background="#44FFFFFF" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
                     <TextView style="@style/WTxt" android:id="@+id/cal_wd" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" android:singleLine="true" />
                     <TextView style="@style/WTxt" android:id="@+id/cal_j" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#EAF0FF" android:textSize="12sp" android:singleLine="true" />
