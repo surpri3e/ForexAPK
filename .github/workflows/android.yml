@@ -35,27 +35,15 @@ jobs:
         id: ks
         env:
           B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KS_PASS: ${{ secrets.ANDROID_KS_PASS }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
         run: |
-          set -euo pipefail
-          missing=()
-          [ -n "$B64" ] || missing+=("ANDROID_KEYSTORE_BASE64")
-          [ -n "$KS_PASS" ] || missing+=("ANDROID_KS_PASS")
-          [ -n "$KEY_ALIAS" ] || missing+=("ANDROID_KEY_ALIAS")
-          [ -n "$KEY_PASS" ] || missing+=("ANDROID_KEY_PASS")
-          if [ "${#missing[@]}" -ne 0 ]; then
-            echo "::error::کلید امضای ثابت تنظیم نشده یا در دسترس نیست. Secretهای لازم: ${missing[*]}"
-            exit 1
+          if [ -n "$B64" ]; then
+            echo "$B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "DAFTARCHE_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::کلید release تنظیم نشده؛ APK با کلید debug ساخته می‌شود (برای آپدیت مناسب نیست)."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
           fi
-          echo "$B64" | base64 --decode > "$RUNNER_TEMP/release.jks"
-          if [ ! -s "$RUNNER_TEMP/release.jks" ]; then
-            echo "::error::فایل keystore خالی یا نامعتبر است."
-            exit 1
-          fi
-          echo "DAFTARCHE_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-          echo "signed=true" >> "$GITHUB_OUTPUT"
       - name: ساخت APK
         working-directory: android
         env:
