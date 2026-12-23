@@ -6,7 +6,7 @@ concurrency:
 
 on:
   push:
-    branches: [main, future-2040-mobile]
+    branches: [main, future-2040-mobile, daftarche-next-2040]
     tags: ['v*']
   workflow_dispatch:
 
