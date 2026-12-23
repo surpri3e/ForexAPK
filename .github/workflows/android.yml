@@ -2,7 +2,7 @@ name: ساخت اپ اندروید
 
 on:
   push:
-    branches: [main]
+    branches: [main, future-2040-mobile]
     tags: ['v*']
   workflow_dispatch:
 
@@ -58,10 +58,10 @@ jobs:
       - name: نام‌گذاری
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/release/*.apk out/Daftarche-1.0.${{ github.run_number }}.apk
+          cp android/app/build/outputs/apk/release/*.apk out/دفترچه-1.0.${{ github.run_number }}.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Daftarche-apk
+          name: دفترچه-apk
           path: out/*.apk
       - name: انتشار (Release)
         if: startsWith(github.ref, 'refs/tags/v')
