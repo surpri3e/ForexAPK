@@ -11,8 +11,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: daftarche
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -56,10 +54,10 @@ jobs:
       - name: نام‌گذاری
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/release/*.apk out/Daftarche-1.0.${{ github.run_number }}.apk
+          cp android/app/build/outputs/apk/release/*.apk out/دفترچه-1.0.${{ github.run_number }}.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Daftarche-apk
+          name: دفترچه-apk
           path: out/*.apk
       - name: انتشار (Release)
         if: startsWith(github.ref, 'refs/tags/v')

@@ -2,9 +2,10 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/r_root" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/widget_card" android:layoutDirection="rtl" android:gravity="center_vertical" android:minHeight="48dp" android:orientation="horizontal" android:padding="8dp">
     <ImageView android:id="@+id/r_check" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_check_off" />
     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:orientation="vertical">
-        <TextView style="@style/WTxt" android:id="@+id/r_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#0B2545" android:textSize="13sp" android:textStyle="bold" android:ellipsize="end" android:maxLines="2" />
-        <TextView style="@style/WTxt" android:id="@+id/r_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#2F7DF6" android:textSize="10sp" android:singleLine="true" />
+        <TextView style="@style/WTxt" android:id="@+id/r_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#F4F7FF" android:textSize="13sp" android:textStyle="bold" android:ellipsize="end" android:maxLines="2" />
+        <TextView style="@style/WTxt" android:id="@+id/r_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#35DDF5" android:textSize="10sp" android:singleLine="true" />
     </LinearLayout>
+    <ImageView android:id="@+id/r_note" android:layout_width="17dp" android:layout_height="17dp" android:layout_marginEnd="5dp" android:src="@drawable/ic_quill" android:contentDescription="نمایش یادداشت" android:visibility="gone" />
     <ImageView android:id="@+id/r_flag" android:layout_width="13dp" android:layout_height="13dp" android:layout_marginEnd="4dp" android:src="@drawable/ic_urgent" android:visibility="gone" />
-    <LinearLayout android:id="@+id/r_bar" android:layout_width="4dp" android:layout_height="26dp" android:background="#2F7DF6" android:orientation="vertical" />
+    <LinearLayout android:id="@+id/r_bar" android:layout_width="4dp" android:layout_height="26dp" android:background="#35DDF5" android:orientation="vertical" />
 </LinearLayout>

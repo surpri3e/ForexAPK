@@ -61,6 +61,8 @@ img { display: block; }
 .dk-fab .i { width: 32px; height: 32px; stroke-width: 2.2; }
 .dk-fab:active { transform: scale(.9) rotate(90deg); }
 .fab-halo { position: absolute; inset: -8px; border-radius: 50%; border: 2px solid var(--accent-2); opacity: 0; animation: halo 3.2s ease-out infinite; }
+[data-theme='aurora'] .dk-fab { background: radial-gradient(circle at 30% 25%, #B9F7FF, #7655F7 58%, #352080); color: #fff; box-shadow: 0 12px 34px -8px rgba(118, 85, 247, .9), 0 0 22px -8px #35DDF5, inset 0 2px 3px rgba(255,255,255,.55); }
+[data-theme='aurora'] .dk.on::after { background: linear-gradient(90deg, #35DDF5, #9B83FF); }
 [data-theme='noir'] .dk-fab { background: radial-gradient(circle at 30% 25%, #ffe3a1, #e6b85c 55%, #8a5a14); color: #1a1203; box-shadow: 0 12px 30px -6px rgba(230, 184, 92, .6), inset 0 2px 3px rgba(255, 255, 255, .6); }
 [data-theme='ruby'] .dk-fab { background: radial-gradient(circle at 30% 25%, #fda4b4, #f43f5e 55%, #9f1239); box-shadow: 0 12px 30px -6px rgba(244, 63, 94, .7), inset 0 2px 3px rgba(255, 255, 255, .5); }
 

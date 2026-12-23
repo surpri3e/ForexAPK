@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
     <string name="widget_small_desc">تاریخ، یادآور بعدی و کارهای باقی‌مانده</string>
     <string name="widget_medium_desc">کارهای امروز یا هفته در دو ستون</string>
     <string name="widget_large_desc">فهرست کامل کارها، تیک‌زدن و درصد پیشرفت</string>

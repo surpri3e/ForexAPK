@@ -18,6 +18,7 @@ data class Item(
     val subTotal: Int,
     val subDone: Int,
     val date: String = "",
+    val body: String = "",
 )
 
 data class Reminder(
@@ -87,6 +88,7 @@ object Store {
                     subTotal = sub?.optInt("total") ?: 0,
                     subDone = sub?.optInt("done") ?: 0,
                     date = o.optString("date"),
+                    body = o.optString("body"),
                 )
             )
         }
@@ -161,6 +163,36 @@ object Store {
         op.put("k", key)
         op.put("done", done)
         ops.put(op)
+        p(c).edit().putString(K_OPS, ops.toString()).apply()
+    }
+
+    /** افزودن سریع از ویجت؛ ابتدا در تصویر محلی دیده می‌شود و سپس وب‌اپ آن را در دیتابیس اصلی ثبت می‌کند. */
+    @Synchronized
+    fun queueQuickAdd(c: Context, title: String, date: String) {
+        val snap = snapshot(c)
+        val agenda = snap.optJSONArray("agenda") ?: JSONArray()
+        val key = "quick|" + System.currentTimeMillis().toString()
+        agenda.put(JSONObject().apply {
+            put("k", key)
+            put("id", "")
+            put("date", date)
+            put("start", "")
+            put("end", "")
+            put("title", title)
+            put("done", false)
+            put("pri", "normal")
+            put("color", "#7655F7")
+            put("sub", JSONObject().put("total", 0).put("done", 0))
+        })
+        snap.put("agenda", agenda)
+        saveSnapshot(c, snap.toString())
+
+        val ops = try { JSONArray(p(c).getString(K_OPS, "[]")) } catch (e: Exception) { JSONArray() }
+        ops.put(JSONObject().apply {
+            put("type", "quickAdd")
+            put("title", title)
+            put("date", date)
+        })
         p(c).edit().putString(K_OPS, ops.toString()).apply()
     }
 

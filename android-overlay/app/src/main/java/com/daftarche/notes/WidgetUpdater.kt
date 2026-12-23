@@ -83,7 +83,7 @@ object WidgetUpdater {
         v.setTextViewText(R.id.w_pct, Fmt.fa("${d.pct}٪"))
         v.setProgressBar(R.id.w_progress, 100, d.pct, false)
         v.setOnClickPendingIntent(R.id.w_head, openApp(c, "home", if (big) 4 else 2))
-        v.setOnClickPendingIntent(R.id.w_add, openApp(c, "new", if (big) 5 else 3))
+        v.setOnClickPendingIntent(R.id.w_add, quickAdd(c, if (big) 5 else 3))
         v.setOnClickPendingIntent(R.id.w_range, rangeToggle(c, if (big) 7 else 6))
 
         val svc = Intent(c, WidgetListService::class.java).apply {
@@ -96,6 +96,14 @@ object WidgetUpdater {
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
         v.setPendingIntentTemplate(R.id.w_list, PendingIntent.getBroadcast(c, 9001, tpl, flags))
         return v
+    }
+
+    private fun quickAdd(c: Context, code: Int): PendingIntent {
+        val i = Intent(c, QuickAddActivity::class.java).apply {
+            data = Uri.parse("daftarche://quick-add/$code")
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+        return PendingIntent.getActivity(c, 8200 + code, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
     private fun rangeToggle(c: Context, code: Int): PendingIntent {
@@ -117,7 +125,7 @@ object WidgetUpdater {
     fun parseColor(hex: String): Int = try {
         Color.parseColor(hex)
     } catch (e: Exception) {
-        Color.parseColor("#2F7DF6")
+        Color.parseColor("#7655F7")
     }
 
     private fun sameDay(a: Long, b: Long): Boolean {
