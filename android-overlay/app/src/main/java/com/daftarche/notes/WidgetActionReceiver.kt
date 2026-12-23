@@ -12,6 +12,15 @@ class WidgetActionReceiver : BroadcastReceiver() {
     }
 
     override fun onReceive(c: Context, i: Intent) {
+        if (i.getStringExtra("operation") == "preview") {
+            val preview = Intent(c, NotePreviewActivity::class.java).apply {
+                putExtra("title", i.getStringExtra("title") ?: "یادداشت")
+                putExtra("body", i.getStringExtra("body") ?: "")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            }
+            c.startActivity(preview)
+            return
+        }
         when (i.action) {
             ACTION_TOGGLE -> {
                 val key = i.getStringExtra("key") ?: return
