@@ -1,5 +1,9 @@
 name: ساخت اپ اندروید
 
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main, future-2040-mobile]
