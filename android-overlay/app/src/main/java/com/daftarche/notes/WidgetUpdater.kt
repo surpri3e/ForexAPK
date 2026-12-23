@@ -125,7 +125,7 @@ object WidgetUpdater {
     fun parseColor(hex: String): Int = try {
         Color.parseColor(hex)
     } catch (e: Exception) {
-        Color.parseColor("#2F7DF6")
+        Color.parseColor("#7655F7")
     }
 
     private fun sameDay(a: Long, b: Long): Boolean {
