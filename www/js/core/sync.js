@@ -58,7 +58,7 @@ export async function applyWidgetOps() {
     if (op?.type === 'quickAdd') {
       const title = String(op.title || '').trim();
       const date = String(op.date || '');
-      if (!title || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) continue;
+      if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
       await saveNote(newNote({ title, date, priority: 'normal' }), { silent: true });
       n++;
       continue;
