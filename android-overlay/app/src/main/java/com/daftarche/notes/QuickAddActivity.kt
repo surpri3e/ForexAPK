@@ -70,7 +70,7 @@ class QuickAddActivity : Activity() {
         input = EditText(this).apply {
             hint = "مثلاً: تماس با مشتری"
             textSize = 15f
-            singleLine = true
+            setSingleLine(true)
             setTextColor(Color.WHITE)
             setHintTextColor(Color.rgb(137, 151, 190))
             background = bg(Color.rgb(25, 34, 76), 14)
