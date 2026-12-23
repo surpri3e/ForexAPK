@@ -49,7 +49,7 @@ const route = () => {
 function applyTheme() {
   const t = state.settings.theme;
   document.documentElement.dataset.theme = t;
-  const c = { ice: '#eef5ff', deep: '#07101f', noir: '#000000' }[t] || '#eef5ff';
+  const c = { aurora: '#070B1B', ice: '#eef5ff', deep: '#07101f', noir: '#000000' }[t] || '#070B1B';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', c);
   setBars(c, t !== 'ice');
 }
