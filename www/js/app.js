@@ -9,6 +9,7 @@ import { startWebReminders, requestPermission, permissionState } from './core/re
 import { icon } from './ui/icons.js';
 import { openLayer, confirmDialog, toast, hasLayer } from './ui/layers.js';
 import { home } from './views/home.js';
+import { commandCenter, lifeTimeline } from './views/life.js';
 import { calendar, calNav, calToday, calState, jumpMonth } from './views/calendar.js';
 import { memosView, openMemo } from './views/memos.js';
 import { setHijriShift } from './core/holidays.js';
@@ -23,6 +24,8 @@ import { openMenu, openQuick, openSearch } from './views/overlays.js';
 const $view = document.getElementById('view');
 const ROUTES = {
   home: { v: home, tab: 'home' },
+  command: { v: commandCenter, tab: 'life' },
+  timeline: { v: lifeTimeline, tab: 'life' },
   calendar: { v: calendar, tab: 'calendar' },
   notebooks: { v: notebooksView, tab: 'notebooks' },
   notebook: { v: notebookDetail, tab: 'notebooks' },
@@ -32,7 +35,7 @@ const ROUTES = {
   trash: { v: trashView, tab: 'settings' },
 };
 const TABS = [['home', 'کارها', 'home'], ['calendar', 'تقویم', 'calendar'], null, ['notebooks', 'دفترچه‌ها', 'book'], ['notes', 'یادداشت‌ها', 'edit']];
-const RAIL = [['home', 'خانه', 'home'], ['calendar', 'تقویم', 'calendar'], ['notebooks', 'دفترچه‌ها', 'book'], ['notes', 'یادداشت‌ها', 'edit'], ['reminders', 'یادآورها', 'bell'], ['settings', 'تنظیمات', 'settings']];
+const RAIL = [['home', 'خانه', 'home'], ['command', 'مرکز فرماندهی', 'activity'], ['timeline', 'خط زمان زندگی', 'clock'], ['calendar', 'تقویم', 'calendar'], ['notebooks', 'دفترچه‌ها', 'book'], ['notes', 'یادداشت‌ها', 'edit'], ['reminders', 'یادآورها', 'bell'], ['settings', 'تنظیمات', 'settings']];
 
 let cleanup = null;
 let curKey = '';
