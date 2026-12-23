@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_small_desc">تاریخ، یادآور بعدی و کارهای باقی‌مانده</string>
-    <string name="widget_medium_desc">سه برنامه‌ی بعدی امروز با وضعیت انجام</string>
-    <string name="widget_large_desc">برنامه‌ی کامل امروز، چک‌لیست و درصد پیشرفت</string>
-    <string name="widget_weather_desc">دمای لحظه‌ای شهر انتخابی</string>
+    <string name="widget_medium_desc">کارهای امروز یا هفته در دو ستون</string>
+    <string name="widget_large_desc">فهرست کامل کارها، تیک‌زدن و درصد پیشرفت</string>
+    <string name="widget_weather_desc">دمای لحظه‌ای و وضعیت هوای شهر شما</string>
     <string name="sc_new">یادداشت جدید</string>
     <string name="sc_new_long">افزودن یادداشت جدید</string>
     <string name="sc_quick">یادداشت سریع</string>
     <string name="sc_quick_long">ثبت یادداشت سریع</string>
-    <string name="sc_focus">حالت تمرکز</string>
-    <string name="sc_focus_long">شروع حالت تمرکز</string>
+    <string name="widget_weather_week_desc">پیش‌بینی هوای پنج روز آینده</string>
 </resources>

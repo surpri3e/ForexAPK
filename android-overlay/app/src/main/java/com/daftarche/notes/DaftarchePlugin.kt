@@ -4,7 +4,6 @@ import android.Manifest
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
-import android.os.PowerManager
 import android.app.NotificationManager
 import android.content.ContentValues
 import android.content.Intent
@@ -37,8 +36,6 @@ class DaftarchePlugin : Plugin() {
         o.put("sdk", Build.VERSION.SDK_INT)
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         o.put("fullScreen", if (Build.VERSION.SDK_INT >= 34) nm.canUseFullScreenIntent() else true)
-        val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-        o.put("batteryFree", pm.isIgnoringBatteryOptimizations(context.packageName))
         o.put("manufacturer", Build.MANUFACTURER ?: "")
         return o
     }
@@ -108,11 +105,6 @@ class DaftarchePlugin : Plugin() {
     }
 
     @PluginMethod
-    fun requestIgnoreBattery(call: PluginCall) {
-        launch(call, Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + context.packageName)))
-    }
-
-    @PluginMethod
     fun openAppSettings(call: PluginCall) {
         launch(call, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + context.packageName)))
     }
@@ -137,6 +129,7 @@ class DaftarchePlugin : Plugin() {
             "medium" -> MediumWidget::class.java
             "large" -> LargeWidget::class.java
             "weather" -> WeatherWidget::class.java
+            "weekwx" -> WeatherWeekWidget::class.java
             else -> SmallWidget::class.java
         }
         val mgr = AppWidgetManager.getInstance(context)
@@ -162,6 +155,26 @@ class DaftarchePlugin : Plugin() {
         Weather.setCity(context, name, lat, lon)
         Weather.renderAll(context)
         Weather.refreshAsync(context, true)
+        call.resolve()
+    }
+
+    /** داده‌ی هوا (که خود برنامه گرفته) را برای ویجت‌ها ذخیره می‌کند */
+    @PluginMethod
+    fun setWeatherData(call: PluginCall) {
+        val json = call.getString("json")
+        if (json == null || !Weather.setData(context, json)) {
+            call.reject("bad data")
+            return
+        }
+        call.resolve()
+    }
+
+    /** تنظیمات ویجت‌ها: بازه‌ی کارها (today/week) و بازه‌ی به‌روزرسانی هوا (دقیقه، ۰ = دستی) */
+    @PluginMethod
+    fun setWidgetPrefs(call: PluginCall) {
+        call.getString("range")?.let { Store.setRange(context, it) }
+        call.getInt("weatherEvery")?.let { Weather.setEvery(context, it) }
+        WidgetUpdater.updateAll(context)
         call.resolve()
     }
 

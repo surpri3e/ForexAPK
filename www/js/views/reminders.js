@@ -27,7 +27,7 @@ export const remindersView = {
         ? 'زمان این یادآور گذشته است'
         : `ساعت ${faTime(time)}`;
       const nb = getNotebook(n.notebookId);
-      return `<li class="rrow ${on ? '' : 'off'}" data-note="${n.id}" style="--nc:${n.color || nb?.color || '#8b5cf6'}">
+      return `<li class="rrow ${on ? '' : 'off'}" data-note="${n.id}" style="--nc:${n.color || nb?.color || '#2f7df6'}">
         <i class="rr-bar"></i>
         <div class="rr-main" data-act="edit">
           <b>${esc(n.title || 'بدون عنوان')}</b>

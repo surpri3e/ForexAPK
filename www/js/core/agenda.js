@@ -25,7 +25,7 @@ export function occursOn(note, iso) {
   return false;
 }
 
-export const isLive = (n) => !n.deleted && !n.archived;
+export const isLive = (n) => !n.deleted && !n.archived && n.kind !== 'memo';
 
 const cmpOcc = (a, b) =>
   a.date.localeCompare(b.date) ||

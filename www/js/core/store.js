@@ -5,7 +5,7 @@ import { todayISO } from './jalali.js';
 
 export const DEFAULT_SETTINGS = {
   name: '',
-  theme: 'night',
+  theme: 'ice',
   intro: true,
   focusMin: 25,
   breakMin: 5,
@@ -33,7 +33,7 @@ export function emit(type = 'notes') {
   });
 }
 
-export const NB_COLORS = ['#8b5cf6', '#f59e0b', '#06b6d4', '#ec4899', '#10b981', '#f43f5e', '#3b82f6', '#e6b85c'];
+export const NB_COLORS = ['#2f7df6', '#f59e0b', '#06b6d4', '#ec4899', '#10b981', '#f43f5e', '#3b82f6', '#e6b85c'];
 export const NB_ICONS = [
   'bookmark', 'briefcase', 'cap', 'bulb', 'rocket', 'heart', 'home', 'dumbbell',
   'wallet', 'plane', 'music', 'code', 'leaf', 'coffee', 'camera', 'gift', 'globe', 'star',
@@ -48,7 +48,7 @@ export const NB_COVERS = {
 };
 export const NOTE_COLORS = [
   { v: '', n: 'بدون رنگ' },
-  { v: '#a855f7', n: 'بنفش' },
+  { v: '#4f9bff', n: 'آبی روشن' },
   { v: '#f59e0b', n: 'کهربایی' },
   { v: '#10b981', n: 'زمرد' },
   { v: '#06b6d4', n: 'فیروزه‌ای' },
@@ -104,6 +104,13 @@ export async function load() {
   state.notebooks = notebooks.sort((a, b) => a.order - b.order);
   state.notes = notes;
   state.settings = { ...DEFAULT_SETTINGS, ...(settings || {}) };
+  if (!['ice', 'deep', 'noir'].includes(state.settings.theme)) state.settings.theme = 'ice';
+  // بخش آرشیو حذف شده است؛ یادداشت‌های آرشیوشده به فهرست عادی برمی‌گردند
+  const revive = state.notes.filter((n) => n.archived);
+  if (revive.length) {
+    revive.forEach((n) => (n.archived = false));
+    await dbPutMany('notes', revive);
+  }
   if (!state.settings.seeded && !notebooks.length && !notes.length) await seed();
   await purgeOldTrash();
   state.ready = true;
@@ -111,7 +118,7 @@ export async function load() {
 
 async function seed() {
   const defs = [
-    ['شخصی', '#8b5cf6', 'bookmark', 'leather'],
+    ['شخصی', '#2f7df6', 'bookmark', 'leather'],
     ['کاری', '#f59e0b', 'briefcase', 'noir'],
     ['درسی', '#06b6d4', 'cap', 'ocean'],
     ['ایده‌ها', '#ec4899', 'bulb', 'ruby'],
@@ -126,7 +133,7 @@ async function seed() {
     body: 'این یادداشت راهنما برای شروع است. هر وقت خواستید آن را آرشیو یا حذف کنید.',
     pinned: true,
     priority: 'important',
-    color: '#a855f7',
+    color: '#4f9bff',
     checklist: [mk('اولین یادداشت خودتان را با دکمه‌ی + بسازید'), mk('برای یک کار، یادآور تنظیم کنید'), mk('تقویم شمسی را ببینید'), mk('حالت تمرکز را امتحان کنید')],
   });
   state.notes = [welcome];

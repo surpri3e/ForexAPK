@@ -7,6 +7,7 @@ import android.content.Intent
 class WidgetActionReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_TOGGLE = "com.daftarche.notes.TOGGLE"
+        const val ACTION_RANGE = "com.daftarche.notes.RANGE"
         const val ACTION_REFRESH = "com.daftarche.notes.REFRESH"
     }
 
@@ -15,6 +16,10 @@ class WidgetActionReceiver : BroadcastReceiver() {
             ACTION_TOGGLE -> {
                 val key = i.getStringExtra("key") ?: return
                 Store.setDone(c, key, !Store.isDone(c, key))
+                WidgetUpdater.updateAll(c)
+            }
+            ACTION_RANGE -> {
+                Store.setRange(c, if (Store.range(c) == "week") "today" else "week")
                 WidgetUpdater.updateAll(c)
             }
             ACTION_REFRESH -> {

@@ -19,7 +19,7 @@ object WidgetUpdater {
     private class Day(val items: List<Item>, val done: Int, val pct: Int, val next: Reminder?)
 
     private fun load(c: Context): Day {
-        val items = Store.today(c)
+        val items = Store.widgetItems(c)
         val done = items.count { it.done }
         val pct = if (items.isEmpty()) 0 else Math.round(done * 100f / items.size)
         return Day(items, done, pct, Store.nextReminder(c))
@@ -29,9 +29,11 @@ object WidgetUpdater {
         val mgr = AppWidgetManager.getInstance(c)
         val day = load(c)
         for (id in mgr.getAppWidgetIds(ComponentName(c, SmallWidget::class.java))) mgr.updateAppWidget(id, small(c, day))
-        for (id in mgr.getAppWidgetIds(ComponentName(c, MediumWidget::class.java))) mgr.updateAppWidget(id, medium(c, day))
+        val med = mgr.getAppWidgetIds(ComponentName(c, MediumWidget::class.java))
+        for (id in med) mgr.updateAppWidget(id, tasks(c, day, id, false))
+        if (med.isNotEmpty()) mgr.notifyAppWidgetViewDataChanged(med, R.id.w_list)
         val big = mgr.getAppWidgetIds(ComponentName(c, LargeWidget::class.java))
-        for (id in big) mgr.updateAppWidget(id, large(c, day, id))
+        for (id in big) mgr.updateAppWidget(id, tasks(c, day, id, true))
         if (big.isNotEmpty()) mgr.notifyAppWidgetViewDataChanged(big, R.id.w_list)
         Weather.renderAll(c)
     }
@@ -41,9 +43,8 @@ object WidgetUpdater {
         for (id in ids) {
             when (kind) {
                 "small" -> mgr.updateAppWidget(id, small(c, day))
-                "medium" -> mgr.updateAppWidget(id, medium(c, day))
                 else -> {
-                    mgr.updateAppWidget(id, large(c, day, id))
+                    mgr.updateAppWidget(id, tasks(c, day, id, kind == "large"))
                     mgr.notifyAppWidgetViewDataChanged(id, R.id.w_list)
                 }
             }
@@ -64,59 +65,26 @@ object WidgetUpdater {
             v.setTextViewText(R.id.w_next_title, "یادآوری ثبت نشده")
             v.setTextViewText(R.id.w_next_time, "")
         }
-        val left = d.items.size - d.done
-        v.setTextViewText(R.id.w_left, if (d.items.isEmpty()) "برنامه‌ای نیست" else if (left == 0) "همه انجام شد ✓" else Fmt.fa("$left کار باقی‌مانده"))
+        val td = Store.today(c)
+        val left = td.count { !it.done }
+        v.setTextViewText(R.id.w_left, if (td.isEmpty()) "برنامه‌ای نیست" else if (left == 0) "همه انجام شد ✓" else Fmt.fa("$left کار باقی‌مانده"))
         v.setOnClickPendingIntent(R.id.root, openApp(c, "home", 1))
         return v
     }
 
-    /* ---------- متوسط: سه برنامه‌ی بعدی ---------- */
-    private fun medium(c: Context, d: Day): RemoteViews {
-        val v = RemoteViews(c.packageName, R.layout.widget_medium)
+    /* ---------- متوسط و بزرگ: کارت‌های دو‌ستونه (امروز یا هفته) ---------- */
+    private fun tasks(c: Context, d: Day, widgetId: Int, big: Boolean): RemoteViews {
+        val v = RemoteViews(c.packageName, if (big) R.layout.widget_large else R.layout.widget_medium)
         val now = System.currentTimeMillis()
+        val week = Store.range(c) == "week"
         v.setTextViewText(R.id.w_date, Fmt.dayMonth(now))
         v.setTextViewText(R.id.w_weekday, Fmt.weekday(now))
+        v.setTextViewText(R.id.w_range, if (week) "هفته" else "امروز")
         v.setTextViewText(R.id.w_pct, Fmt.fa("${d.pct}٪"))
         v.setProgressBar(R.id.w_progress, 100, d.pct, false)
-        v.setOnClickPendingIntent(R.id.w_head, openApp(c, "home", 2))
-        v.setOnClickPendingIntent(R.id.w_add, openApp(c, "new", 3))
-
-        // ابتدا کارهای انجام‌نشده، سپس انجام‌شده‌ها
-        val ordered = d.items.filter { !it.done } + d.items.filter { it.done }
-        val rows = arrayOf(
-            intArrayOf(R.id.w_r1, R.id.w_ck1, R.id.w_t1, R.id.w_tm1),
-            intArrayOf(R.id.w_r2, R.id.w_ck2, R.id.w_t2, R.id.w_tm2),
-            intArrayOf(R.id.w_r3, R.id.w_ck3, R.id.w_t3, R.id.w_tm3),
-        )
-        for (k in rows.indices) {
-            val r = rows[k]
-            val it = ordered.getOrNull(k)
-            if (it == null) {
-                v.setViewVisibility(r[0], android.view.View.GONE)
-                continue
-            }
-            v.setViewVisibility(r[0], android.view.View.VISIBLE)
-            v.setImageViewResource(r[1], if (it.done) R.drawable.ic_check_on else R.drawable.ic_check_off)
-            v.setTextViewText(r[2], title(it))
-            v.setTextColor(r[2], if (it.done) Color.parseColor("#8B7FAE") else Color.WHITE)
-            v.setTextViewText(r[3], if (it.start.isEmpty()) "" else Fmt.faHm(it.start))
-            v.setOnClickPendingIntent(r[0], toggle(c, it.key))
-        }
-        v.setViewVisibility(R.id.w_empty, if (d.items.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE)
-        return v
-    }
-
-    /* ---------- بزرگ: برنامه‌ی کامل روز با چک‌لیست ---------- */
-    private fun large(c: Context, d: Day, widgetId: Int): RemoteViews {
-        val v = RemoteViews(c.packageName, R.layout.widget_large)
-        val now = System.currentTimeMillis()
-        v.setTextViewText(R.id.w_date, Fmt.dayMonth(now))
-        v.setTextViewText(R.id.w_weekday, Fmt.weekday(now))
-        v.setTextViewText(R.id.w_pct, Fmt.fa("${d.pct}٪"))
-        v.setTextViewText(R.id.w_count, Fmt.fa("${d.done} از ${d.items.size} انجام شد"))
-        v.setProgressBar(R.id.w_progress, 100, d.pct, false)
-        v.setOnClickPendingIntent(R.id.w_head, openApp(c, "home", 4))
-        v.setOnClickPendingIntent(R.id.w_add, openApp(c, "new", 5))
+        v.setOnClickPendingIntent(R.id.w_head, openApp(c, "home", if (big) 4 else 2))
+        v.setOnClickPendingIntent(R.id.w_add, openApp(c, "new", if (big) 5 else 3))
+        v.setOnClickPendingIntent(R.id.w_range, rangeToggle(c, if (big) 7 else 6))
 
         val svc = Intent(c, WidgetListService::class.java).apply {
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
@@ -130,6 +98,14 @@ object WidgetUpdater {
         return v
     }
 
+    private fun rangeToggle(c: Context, code: Int): PendingIntent {
+        val i = Intent(c, WidgetActionReceiver::class.java).apply {
+            action = WidgetActionReceiver.ACTION_RANGE
+            data = Uri.parse("daftarche://range/$code")
+        }
+        return PendingIntent.getBroadcast(c, 9100 + code, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
     fun title(it: Item): CharSequence {
         val t = it.title + if (it.subTotal > 0) Fmt.fa("  ${it.subDone}/${it.subTotal}") else ""
         if (!it.done) return t
@@ -141,7 +117,7 @@ object WidgetUpdater {
     fun parseColor(hex: String): Int = try {
         Color.parseColor(hex)
     } catch (e: Exception) {
-        Color.parseColor("#A855F7")
+        Color.parseColor("#2F7DF6")
     }
 
     private fun sameDay(a: Long, b: Long): Boolean {

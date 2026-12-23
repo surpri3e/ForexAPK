@@ -33,7 +33,7 @@ export function debounce(fn, ms = 300) {
 }
 
 export function hexA(hex, a = 1) {
-  const h = (hex || '#8b5cf6').replace('#', '');
+  const h = (hex || '#2f7df6').replace('#', '');
   const n = parseInt(h.length === 3 ? h.replace(/./g, (c) => c + c) : h, 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }

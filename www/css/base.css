@@ -54,7 +54,7 @@ img { display: block; }
 .dk:active { transform: scale(.92); }
 .dk-fab {
   position: relative; justify-self: center; width: 66px; height: 66px; margin-top: -30px; border-radius: 50%; display: grid; place-items: center; color: #fff;
-  background: radial-gradient(circle at 30% 25%, #c084fc, #7c3aed 55%, #4c1d95);
+  background: radial-gradient(circle at 30% 25%, #7db8ff, #2563eb 55%, #1e3a8a);
   box-shadow: 0 12px 30px -6px rgba(124, 58, 237, .85), inset 0 2px 3px rgba(255, 255, 255, .5), inset 0 -6px 10px rgba(40, 10, 90, .5);
   border: 2px solid rgba(255, 255, 255, .22); transition: transform .25s var(--spring);
 }
@@ -128,7 +128,7 @@ img { display: block; }
   }
   .rail-logo { margin-bottom: 8px; }
   .rail-logo img { border-radius: 13px; box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 60%, transparent); }
-  .rail-new { width: 52px; height: 52px; border-radius: 18px; display: grid; place-items: center; color: #fff; margin-bottom: 10px; background: linear-gradient(145deg, #a855f7, #6d28d9); box-shadow: 0 10px 24px -6px rgba(124, 58, 237, .8), inset 0 1px 1px rgba(255, 255, 255, .5); transition: transform .25s var(--spring); }
+  .rail-new { width: 52px; height: 52px; border-radius: 18px; display: grid; place-items: center; color: #fff; margin-bottom: 10px; background: linear-gradient(145deg, #4f9bff, #1d4ed8); box-shadow: 0 10px 24px -6px rgba(124, 58, 237, .8), inset 0 1px 1px rgba(255, 255, 255, .5); transition: transform .25s var(--spring); }
   .rail-new:hover { transform: scale(1.08) rotate(90deg); }
   .rl { width: 66px; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 9px 0; border-radius: 16px; font-size: 10.5px; color: var(--ink-3); transition: .2s; }
   .rl:hover { background: var(--glass-2); color: var(--ink); }

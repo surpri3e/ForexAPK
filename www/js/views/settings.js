@@ -3,18 +3,17 @@ import { icon } from '../ui/icons.js';
 import { switchEl, emptyState } from '../ui/components.js';
 import { esc, fa } from '../core/util.js';
 import { fmtDate, relDate } from '../core/jalali.js';
-import { state, getNotebook, listBackups } from '../core/store.js';
+import { state, getNotebook } from '../core/store.js';
 import { isNative } from '../core/native.js';
 import { soundName } from '../core/sounds.js';
-import { cityById } from '../core/weather.js';
+import { cityById, EVERY } from '../core/weather.js';
 
-export const APP_VERSION = '۱٫۰٫۰';
+export const APP_VERSION = '۱٫۲٫۰';
 
 export const THEMES = [
-  { id: 'night', n: 'شب بنفش', c: ['#07050d', '#8b5cf6', '#e6b85c'] },
-  { id: 'noir', n: 'مشکی طلایی', c: ['#000000', '#e6b85c', '#8b5cf6'] },
-  { id: 'paper', n: 'کاغذ روشن', c: ['#f6ecd9', '#6d28d9', '#b8862b'] },
-  { id: 'ruby', n: 'یاقوت', c: ['#0d0508', '#f43f5e', '#e6b85c'] },
+  { id: 'ice', n: 'یخی', c: ['#eef5ff', '#2f7df6', '#7dd3fc'] },
+  { id: 'deep', n: 'شب یخی', c: ['#07101f', '#5aa9ff', '#a9d2ff'] },
+  { id: 'noir', n: 'مشکی طلایی', c: ['#000000', '#e6b85c', '#f0c874'] },
 ];
 
 const fmtTime = (ms) => {
@@ -29,7 +28,6 @@ const stepper = (key, v, min, max, step) => `<div class="stepper" data-key="${ke
 export const settingsView = {
   async render({ canInstall = false } = {}) {
     const s = state.settings;
-    const backups = await listBackups();
     return `<section class="setv view-in">
       <header class="topbar">
         <button class="icon-btn glass-btn" data-act="menu" aria-label="منو">${icon('menu')}</button>
@@ -47,22 +45,14 @@ export const settingsView = {
         ${isNative ? row('دسترسی‌ها و باتری', 'اعلان، آلارم دقیق، قفل‌صفحه', `<button class="btn sm" data-act="perms">بررسی</button>`) : ''}
         ${isNative ? row('آزمایش اعلان', 'پس از ۵ ثانیه نمایش داده می‌شود', `<button class="btn sm" data-act="test-notif">آزمایش</button>`) : ''}`)}
 
-      ${group('هواشناسی', 'cloud', row('شهر شما', cityById(s.weatherCity)?.name || 'انتخاب نشده', `<button class="btn sm" data-act="weather">${s.weatherCity ? 'تغییر' : 'انتخاب'}</button>`))}
+      ${group('هواشناسی و ویجت', 'cloud', `
+        ${row('شهر شما', cityById(s.weatherCity)?.name || 'انتخاب نشده', `<button class="btn sm" data-act="weather">${s.weatherCity ? 'تغییر' : 'انتخاب'}</button>`)}
+        ${row('به‌روزرسانی هوا', (EVERY.find((e) => e[0] === (s.weatherEvery ?? 180)) || [0, ''])[1], `<button class="btn sm" data-act="widgets">تنظیم</button>`)}
+        ${row('ویجت‌ها', 'کارها، هوا و هوای هفته', `<button class="btn sm primary" data-act="widgets">مشاهده و افزودن</button>`)}`)}
 
-      ${isNative ? group('ویجت‌ها', 'widget', [['small', 'کوچک', 'تاریخ و یادآور بعدی'], ['medium', 'متوسط', 'سه کار بعدی امروز'], ['large', 'بزرگ', 'فهرست کامل کارهای امروز'], ['weather', 'هوا', 'دمای لحظه‌ای شهر شما']].map(([k, n, sub]) => row(n, sub, `<button class="btn sm primary" data-act="pin-widget" data-kind="${k}">افزودن</button>`)).join('')) : ''}
+      ${group('تقویم', 'calendar', row('تصحیح تاریخ قمری', 'اگر مناسبت‌های قمری یک روز جابه‌جا بود', `<div class="seg">${[[-1, '−۱'], [0, '۰'], [1, '+۱']].map(([v, n]) => `<button class="${(s.hijriShift || 0) === v ? 'on' : ''}" data-act="hijri" data-v="${v}">${n}</button>`).join('')}</div>`))}
 
-      ${group('حالت تمرکز', 'focus', `${row('مدت تمرکز', '', stepper('focusMin', s.focusMin, 10, 90, 5))}${row('مدت استراحت', '', stepper('breakMin', s.breakMin, 3, 30, 1))}`)}
-
-      ${group('پشتیبان‌گیری', 'download', `
-        ${row('خروجی گرفتن', 'همه‌ی دفترچه‌ها و یادداشت‌ها در یک فایل', `<button class="btn sm" data-act="export">${icon('download')}خروجی</button>`)}
-        ${row('بازیابی از فایل', 'فایل پشتیبان قبلی را وارد کنید', `<button class="btn sm" data-act="import">${icon('upload')}بازیابی</button>`)}
-        <input type="file" id="import-file" accept=".json,application/json" hidden />
-        ${row('پشتیبان خودکار روزانه', 'روی همین دستگاه نگه‌داری می‌شود', switchEl(s.autoBackup, 'data-act="sw" data-key="autoBackup"'))}
-        <div class="srow"><div><b>نسخه‌های پشتیبان محلی</b><small>${fa(backups.length)} نسخه (حداکثر ۷ نسخه‌ی آخر)</small></div><button class="btn sm" data-act="mk-backup">${icon('plus')}ساخت نسخه</button></div>
-        ${backups.length ? `<ul class="blist">${backups.map((b) => `<li data-id="${b.id}"><div><b>${fmtTime(b.createdAt)}</b><small>${b.kind === 'auto' ? 'خودکار' : 'دستی'} · ${fa(b.data.notes.length)} یادداشت</small></div><button class="btn sm" data-act="restore-backup">بازگردانی</button><button class="icon-btn sm" data-act="del-backup" aria-label="حذف نسخه">${icon('trash')}</button></li>`).join('')}</ul>` : ''}`)}
-
-      ${group('بخش‌های دیگر', 'archive', `
-        <a class="srow link" href="#/archive"><div><b>آرشیو</b><small>${fa(state.notes.filter((n) => n.archived && !n.deleted).length)} یادداشت</small></div>${icon('chevL', 'dim')}</a>
+      ${group('بیشتر', 'archive', `
         <a class="srow link" href="#/trash"><div><b>سطل زباله</b><small>${fa(state.notes.filter((n) => n.deleted).length)} یادداشت · پاک‌سازی خودکار پس از ۳۰ روز</small></div>${icon('chevL', 'dim')}</a>
         ${canInstall ? row('نصب برنامه', 'افزودن به صفحه‌ی اصلی گوشی', `<button class="btn primary sm" data-act="install">نصب</button>`) : ''}`)}
 
@@ -77,20 +67,10 @@ export const settingsView = {
 /* ---------- آرشیو و سطل زباله ---------- */
 function listRow(n, buttons) {
   const nb = getNotebook(n.notebookId);
-  return `<li class="arow" data-note="${n.id}" style="--nc:${n.color || nb?.color || '#8b5cf6'}"><i class="rr-bar"></i>
+  return `<li class="arow" data-note="${n.id}" style="--nc:${n.color || nb?.color || '#2f7df6'}"><i class="rr-bar"></i>
     <div class="rr-main" data-act="${n.deleted ? 'noop' : 'edit'}"><b>${esc(n.title || 'بدون عنوان')}</b><span>${nb ? esc(nb.name) : ''}${n.date ? `<i>·</i>${fmtDate(n.date, { weekday: false })}` : ''}</span></div>
     <div class="rr-acts">${buttons}</div></li>`;
 }
-
-export const archiveView = {
-  render() {
-    const list = state.notes.filter((n) => n.archived && !n.deleted).sort((a, b) => b.updatedAt - a.updatedAt);
-    return `<section class="arcv view-in">
-      <header class="topbar"><a class="icon-btn glass-btn" href="#/settings" aria-label="بازگشت">${icon('arrowR')}</a><h1 class="page-title">آرشیو</h1><span class="icon-btn ghost-i">${icon('archive')}</span></header>
-      ${list.length ? `<ul class="alist">${list.map((n) => listRow(n, `<button class="icon-btn sm" data-act="unarchive" aria-label="خروج از آرشیو">${icon('restore')}</button><button class="icon-btn sm" data-act="to-trash" aria-label="حذف">${icon('trash')}</button>`)).join('')}</ul>` : emptyState({ ic: 'archive', title: 'آرشیو خالی است', text: 'یادداشت‌هایی که دیگر لازم ندارید اما نمی‌خواهید حذف شوند، اینجا نگهداری می‌شوند' })}
-    </section>`;
-  },
-};
 
 export const trashView = {
   render() {

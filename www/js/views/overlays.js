@@ -1,4 +1,5 @@
 /* منو، جست‌وجو، یادداشت سریع و حالت تمرکز */
+import { openWidgets } from './sheets.js';
 import { openLayer, toast, closeAllLayers } from '../ui/layers.js';
 import { icon } from '../ui/icons.js';
 import { ring } from '../ui/components.js';
@@ -13,13 +14,12 @@ import { openEditor } from './editor.js';
 /* ---------- منوی کناری ---------- */
 export function openMenu({ canInstall, onTheme, onInstall }) {
   const items = [
-    ['focus', 'حالت تمرکز', 'focus', 'تمرکز عمیق روی یک کار'],
     ['quick', 'یادداشت سریع', 'bolt', 'ثبت فوری یک فکر'],
     ['search', 'جست‌وجو', 'search', 'در همه‌ی یادداشت‌ها'],
-    ['#/stats', 'آمار و پیشرفت', 'chart', 'هفتگی و ماهانه'],
-    ['#/archive', 'آرشیو', 'archive', ''],
+    ['widgets', 'ویجت‌ها', 'widget', 'کارها و هوا روی صفحه‌ی اصلی'],
+    ['#/reminders', 'یادآورها', 'bell', ''],
     ['#/trash', 'سطل زباله', 'trash', ''],
-    ['#/settings', 'تنظیمات و پشتیبان‌گیری', 'settings', ''],
+    ['#/settings', 'تنظیمات', 'settings', ''],
     ...(isNative ? [['test', 'آزمایش اعلان یادآور', 'bell', 'پس از ۵ ثانیه نمایش می‌دهد']] : []),
   ];
   return openLayer({
@@ -30,7 +30,7 @@ export function openMenu({ canInstall, onTheme, onInstall }) {
         .join('')}
         ${canInstall ? `<button class="dr-item" data-go="install"><span class="dr-ic">${icon('phone')}</span><div><b>نصب برنامه</b><small>افزودن به صفحه‌ی اصلی</small></div></button>` : ''}
       </nav>
-      <div class="dr-foot"><button class="btn ghost sm" data-go="theme">${icon(state.settings.theme === 'paper' ? 'moon' : 'sun')}تغییر تم</button></div>`,
+      <div class="dr-foot"><button class="btn ghost sm" data-go="theme">${icon(state.settings.theme === 'ice' ? 'moon' : 'sun')}تغییر تم</button></div>`,
     onMount: (l) =>
       l.el.addEventListener('click', (e) => {
         const go = e.target.closest('[data-go]')?.dataset.go;
@@ -38,11 +38,11 @@ export function openMenu({ canInstall, onTheme, onInstall }) {
         l.close();
         setTimeout(() => {
           if (go.startsWith('#')) location.hash = go;
-          else if (go === 'focus') openFocus();
           else if (go === 'quick') openQuick();
           else if (go === 'search') openSearch();
           else if (go === 'test') testNative().then(() => toast('تا ۵ ثانیه‌ی دیگر اعلان می‌آید'));
           else if (go === 'theme') onTheme();
+          else if (go === 'widgets') openWidgets();
           else if (go === 'install') onInstall();
         }, 120);
       }),
@@ -132,7 +132,7 @@ export function openSearch() {
         }
         const out = [];
         for (const n of state.notes) {
-          if (n.deleted) continue;
+          if (n.deleted || n.kind === 'memo') continue;
           const tt = normFa(n.title).includes(q);
           const bb = normFa(n.body).includes(q);
           const cc = n.checklist?.find((c) => normFa(c.text).includes(q));
@@ -147,7 +147,7 @@ export function openSearch() {
                 const nb = getNotebook(n.notebookId);
                 const i = Math.max(0, normFa(snip || '').indexOf(q) - 20);
                 const sn = (snip || '').slice(i, i + 90);
-                return `<article class="sr-item" data-note="${n.id}" style="--nc:${n.color || nb?.color || '#8b5cf6'}"><i class="ncard-bar"></i>
+                return `<article class="sr-item" data-note="${n.id}" style="--nc:${n.color || nb?.color || '#2f7df6'}"><i class="ncard-bar"></i>
                   <h4>${hl(n.title || 'بدون عنوان', q)}${n.archived ? '<em>آرشیو</em>' : ''}</h4>
                   ${sn ? `<p>${hl(sn, q)}</p>` : ''}
                   <div class="tr-meta">${n.date ? `<span class="mt">${icon('calendar')}${relDate(n.date)}</span>` : ''}${nb ? `<span class="mt nbtag" style="--c:${nb.color}">${esc(nb.name)}</span>` : ''}</div></article>`;
@@ -164,145 +164,6 @@ export function openSearch() {
           const id = it.dataset.note;
           l.close();
           setTimeout(() => openEditor({ id }), 200);
-        }
-      });
-    },
-  });
-}
-
-/* ---------- حالت تمرکز ---------- */
-export function openFocus(preset = {}) {
-  const today = todayISO();
-  const tasks = agendaOn(state.notes, today).filter((o) => !isDone(o.note, o.date));
-  let sel = preset.noteId ? `${preset.noteId}@${preset.date || today}` : tasks[0] ? `${tasks[0].note.id}@${tasks[0].date}` : '';
-  let mode = 'focus';
-  let total = state.settings.focusMin * 60;
-  let remain = total;
-  let running = false;
-  let endAt = 0;
-  let timer;
-  let elapsedLogged = 0;
-  let wake;
-  const logElapsed = () => {
-    if (mode !== 'focus') return;
-    const done = Math.floor((total - remain) / 60) - elapsedLogged;
-    if (done > 0) {
-      const log = { ...(state.settings.focusLog || {}) };
-      log[today] = (log[today] || 0) + done;
-      elapsedLogged += done;
-      setSettings({ focusLog: log });
-    }
-  };
-  const label = () => (mode === 'focus' ? 'تمرکز' : 'استراحت');
-  const mmss = (s) => fa(`${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`);
-
-  return openLayer({
-    kind: 'full',
-    cls: 'focusl',
-    html: `<div class="fc-bar"><button class="icon-btn" data-act="close" aria-label="بستن">${icon('x')}</button><h3>حالت تمرکز</h3><span style="width:44px"></span></div>
-      <div class="fc-body">
-        <div class="fc-modes"><button data-m="focus" class="on">تمرکز</button><button data-m="break">استراحت</button></div>
-        <div class="fc-ring" id="fc-ring"></div>
-        <div class="fc-task" id="fc-task"></div>
-        <div class="fc-ctrl">
-          <button class="icon-btn lg" data-fc="reset" aria-label="از اول">${icon('reset')}</button>
-          <button class="fc-play" data-fc="toggle" aria-label="شروع">${icon('play')}</button>
-          <button class="icon-btn lg" data-fc="minus" aria-label="کم کردن ۵ دقیقه">${icon('chevD')}</button>
-        </div>
-        <div class="fc-hint">با دکمه‌ی پایین می‌توانید مدت را ۵ دقیقه کم کنید</div>
-      </div>`,
-    onClose: () => {
-      clearInterval(timer);
-      logElapsed();
-      wake?.release?.();
-    },
-    onMount: (l) => {
-      const q = (s) => l.el.querySelector(s);
-      const paint = () => {
-        const pct = ((total - remain) / total) * 100;
-        q('#fc-ring').innerHTML = ring({ pct, size: 260, stroke: 14, center: `<b class="fc-time">${mmss(remain)}</b>`, sub: label(), cls: mode === 'break' ? 'brk' : '' });
-        q('[data-fc="toggle"]').innerHTML = icon(running ? 'pause' : 'play');
-        l.el.classList.toggle('running', running);
-        l.el.querySelectorAll('[data-m]').forEach((b) => b.classList.toggle('on', b.dataset.m === mode));
-      };
-      const paintTask = () => {
-        q('#fc-task').innerHTML = tasks.length
-          ? `<div class="chips scroll">${tasks.map((o) => `<button class="chip ${sel === `${o.note.id}@${o.date}` ? 'on' : ''}" data-t="${o.note.id}@${o.date}">${esc(o.note.title || 'بدون عنوان')}</button>`).join('')}</div>`
-          : '<div class="fc-free">کاری برای امروز ندارید؛ فقط تمرکز کنید</div>';
-      };
-      const tickFn = () => {
-        remain = Math.max(0, Math.round((endAt - Date.now()) / 1000));
-        if (remain <= 0) return finish();
-        paint();
-      };
-      const finish = () => {
-        clearInterval(timer);
-        running = false;
-        remain = 0;
-        logElapsed();
-        chime();
-        vibrate([200, 100, 200, 100, 300]);
-        paint();
-        const isFocus = mode === 'focus';
-        q('.fc-body').insertAdjacentHTML('beforeend', `<div class="fc-done glass"><b>${isFocus ? 'جلسه‌ی تمرکز تمام شد ✦' : 'استراحت تمام شد'}</b>
-          <div class="dlg-actions">${isFocus && sel ? '<button class="btn primary" data-fc="markdone">کار انجام شد</button>' : ''}<button class="btn ${isFocus && sel ? '' : 'primary'}" data-fc="next">${isFocus ? 'شروع استراحت' : 'دور تازه'}</button></div></div>`);
-      };
-      const setMode = (m) => {
-        mode = m;
-        total = (m === 'focus' ? state.settings.focusMin : state.settings.breakMin) * 60;
-        remain = total;
-        running = false;
-        elapsedLogged = 0;
-        clearInterval(timer);
-        q('.fc-done')?.remove();
-        paint();
-      };
-      paint();
-      paintTask();
-      l.el.addEventListener('click', async (e) => {
-        if (e.target.closest('[data-act="close"]')) return l.close();
-        const m = e.target.closest('[data-m]');
-        if (m) return setMode(m.dataset.m);
-        const t = e.target.closest('[data-t]');
-        if (t) {
-          sel = t.dataset.t;
-          return paintTask();
-        }
-        const fc = e.target.closest('[data-fc]')?.dataset.fc;
-        if (!fc) return;
-        if (fc === 'toggle') {
-          if (remain <= 0) return;
-          running = !running;
-          if (running) {
-            endAt = Date.now() + remain * 1000;
-            timer = setInterval(tickFn, 250);
-            try { wake = await navigator.wakeLock?.request('screen'); } catch {}
-          } else {
-            clearInterval(timer);
-            logElapsed();
-          }
-          paint();
-        }
-        if (fc === 'reset') setMode(mode);
-        if (fc === 'minus' && !running) {
-          total = Math.max(300, total - 300);
-          remain = total;
-          paint();
-        }
-        if (fc === 'next') setMode(mode === 'focus' ? 'break' : 'focus');
-        if (fc === 'markdone' && sel) {
-          const [id, date] = sel.split('@');
-          const n = getNote(id);
-          if (n) {
-            setDone(n, date, true);
-            await saveNote(n);
-            toast('کار انجام‌شده ثبت شد');
-          }
-          const i = tasks.findIndex((o) => o.note.id === id);
-          if (i >= 0) tasks.splice(i, 1);
-          sel = tasks[0] ? `${tasks[0].note.id}@${tasks[0].date}` : '';
-          paintTask();
-          q('.fc-done')?.remove();
         }
       });
     },

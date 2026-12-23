@@ -9,15 +9,16 @@ import { startWebReminders, requestPermission, permissionState } from './core/re
 import { icon } from './ui/icons.js';
 import { openLayer, confirmDialog, toast, hasLayer } from './ui/layers.js';
 import { home } from './views/home.js';
-import { calendar, calNav, calToday, calState } from './views/calendar.js';
+import { calendar, calNav, calToday, calState, jumpMonth } from './views/calendar.js';
+import { memosView, openMemo } from './views/memos.js';
+import { setHijriShift } from './core/holidays.js';
 import { notebooksView, notebookDetail, nbFilter, openNotebookEditor } from './views/notebooks.js';
 import { remindersView } from './views/reminders.js';
-import { statsView, statsState } from './views/stats.js';
-import { settingsView, archiveView, trashView, THEMES } from './views/settings.js';
+import { settingsView, trashView, THEMES } from './views/settings.js';
 import { openEditor } from './views/editor.js';
 import { pickTime } from './ui/pickers.js';
-import { pickSound, openWeather, openPermissions, addWidget } from './views/sheets.js';
-import { openMenu, openQuick, openSearch, openFocus } from './views/overlays.js';
+import { pickSound, openWeather, openPermissions, addWidget, openWidgets, pushWidgetPrefs } from './views/sheets.js';
+import { openMenu, openQuick, openSearch } from './views/overlays.js';
 
 const $view = document.getElementById('view');
 const ROUTES = {
@@ -25,14 +26,13 @@ const ROUTES = {
   calendar: { v: calendar, tab: 'calendar' },
   notebooks: { v: notebooksView, tab: 'notebooks' },
   notebook: { v: notebookDetail, tab: 'notebooks' },
-  reminders: { v: remindersView, tab: 'reminders' },
-  stats: { v: statsView, tab: 'stats' },
+  reminders: { v: remindersView, tab: 'settings' },
+  notes: { v: memosView, tab: 'notes' },
   settings: { v: settingsView, tab: 'settings' },
-  archive: { v: archiveView, tab: 'settings' },
   trash: { v: trashView, tab: 'settings' },
 };
-const TABS = [['home', 'کارها', 'home'], ['calendar', 'تقویم', 'calendar'], null, ['notebooks', 'دفترچه‌ها', 'book'], ['reminders', 'یادآورها', 'bell']];
-const RAIL = [['home', 'خانه', 'home'], ['calendar', 'تقویم', 'calendar'], ['notebooks', 'دفترچه‌ها', 'book'], ['reminders', 'یادآورها', 'bell'], ['stats', 'آمار', 'chart'], ['settings', 'تنظیمات', 'settings']];
+const TABS = [['home', 'کارها', 'home'], ['calendar', 'تقویم', 'calendar'], null, ['notebooks', 'دفترچه‌ها', 'book'], ['notes', 'یادداشت‌ها', 'edit']];
+const RAIL = [['home', 'خانه', 'home'], ['calendar', 'تقویم', 'calendar'], ['notebooks', 'دفترچه‌ها', 'book'], ['notes', 'یادداشت‌ها', 'edit'], ['reminders', 'یادآورها', 'bell'], ['settings', 'تنظیمات', 'settings']];
 
 let cleanup = null;
 let curKey = '';
@@ -49,9 +49,9 @@ const route = () => {
 function applyTheme() {
   const t = state.settings.theme;
   document.documentElement.dataset.theme = t;
-  const c = { night: '#07050d', noir: '#000000', paper: '#f6ecd9', ruby: '#0d0508' }[t] || '#07050d';
+  const c = { ice: '#eef5ff', deep: '#07101f', noir: '#000000' }[t] || '#eef5ff';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', c);
-  setBars(c, t !== 'paper');
+  setBars(c, t !== 'ice');
 }
 
 function buildChrome() {
@@ -89,7 +89,6 @@ function bindPage(name) {
   if (name === 'settings') {
     const nm = document.getElementById('set-name');
     nm?.addEventListener('change', () => setSettings({ name: nm.value.trim() }));
-    document.getElementById('import-file')?.addEventListener('change', onImportFile);
   }
 }
 
@@ -132,46 +131,6 @@ async function toggleTask(row) {
   }
 }
 
-async function exportBackup() {
-  const name = `daftarche-backup-${todayISO()}.json`;
-  const text = JSON.stringify(exportData(), null, 1);
-  if (isNative) {
-    const r = await saveFileNative(name, text);
-    toast(r?.path ? `فایل در «${r.path}» ذخیره شد` : 'ذخیره‌ی فایل ناموفق بود', { kind: r?.path ? 'info' : 'error', ms: 5000 });
-  } else {
-    downloadBlob(name, text);
-    toast('فایل پشتیبان آماده شد');
-  }
-}
-
-async function onImportFile(e) {
-  const f = e.target.files?.[0];
-  e.target.value = '';
-  if (!f) return;
-  try {
-    const data = JSON.parse(await f.text());
-    if (!validateBackup(data)) throw new Error();
-    const mode = await chooseImportMode(data);
-    if (!mode) return;
-    const r = await importData(data, { merge: mode === 'merge' });
-    toast(`بازیابی شد: ${fa(r.notes)} یادداشت`);
-  } catch {
-    toast('فایل پشتیبان معتبر نیست', { kind: 'error' });
-  }
-}
-
-function chooseImportMode(data) {
-  return new Promise((resolve) => {
-    let r = null;
-    openLayer({
-      kind: 'dialog',
-      html: `<div class="dlg"><h3>بازیابی پشتیبان</h3><p>این فایل شامل ${fa(data.notes.length)} یادداشت در ${fa(data.notebooks.length)} دفترچه است. چطور وارد شود؟</p>
-      <div class="dlg-actions col"><button class="btn primary" data-r="merge">ادغام با اطلاعات فعلی</button><button class="btn danger" data-r="replace">جایگزینی همه‌ی اطلاعات</button><button class="btn ghost" data-r="">انصراف</button></div></div>`,
-      onMount: (l) => l.el.addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (b) { r = b.dataset.r || null; l.close(); } }),
-      onClose: () => resolve(r),
-    });
-  });
-}
 
 function todayMenu() {
   openLayer({
@@ -179,7 +138,6 @@ function todayMenu() {
     html: `<div class="grab"></div><div class="pk-top"><h3>برنامه‌ی امروز</h3></div>
       <div class="menu-list">
         <button data-m="tomorrow"><span class="dr-ic">${icon('swap')}</span><div><b>انتقال انجام‌نشده‌ها به فردا</b><small>کارهای باقی‌مانده‌ی امروز</small></div></button>
-        <button data-m="focus"><span class="dr-ic">${icon('focus')}</span><div><b>حالت تمرکز</b><small>روی یک کار متمرکز شوید</small></div></button>
         <button data-m="calendar"><span class="dr-ic">${icon('calendar')}</span><div><b>دیدن تقویم</b></div></button>
       </div>`,
     onMount: (l) =>
@@ -194,7 +152,6 @@ function todayMenu() {
           await moveNotesTo(ids, addDays(today, 1));
           toast(`${fa(ids.length)} کار به فردا منتقل شد`);
         }
-        if (m === 'focus') setTimeout(() => openFocus(), 150);
         if (m === 'calendar') location.hash = '#/calendar';
       }),
   });
@@ -215,7 +172,9 @@ const actions = {
     const n = noteOf(el);
     if (n) openEditor({ id: n.id, occDate: n.date || undefined });
   },
-  new: () => openEditor({ date: route().name === 'calendar' ? calState.sel : undefined, notebookId: route().name === 'notebook' && route().param !== 'all' ? route().param : undefined }),
+  new: () => (route().name === 'notes' ? openMemo() : openEditor({ date: route().name === 'calendar' ? calState.sel : undefined, notebookId: route().name === 'notebook' && route().param !== 'all' ? route().param : undefined })),
+  'memo-new': () => openMemo(),
+  'memo-open': (el) => openMemo(el.dataset.id),
   'new-on-day': (el) => openEditor({ date: el.dataset.date }),
   'new-in-nb': (el) => openEditor({ notebookId: el.dataset.nb || undefined }),
   'new-reminder': () => openEditor({ reminder: true }),
@@ -238,6 +197,9 @@ const actions = {
   weather: () => openWeather(() => { if (route().name === 'settings') render({ keepScroll: true }); }),
   perms: () => openPermissions(),
   'pin-widget': (el) => addWidget(el.dataset.kind),
+  widgets: () => openWidgets(),
+  hijri: (el) => setSettings({ hijriShift: +el.dataset.v }).then(() => (setHijriShift(+el.dataset.v), render({ keepScroll: true }))),
+  'cal-jump': () => jumpMonth().then(() => render()),
   'test-notif': () => testNative().then(() => toast('تا ۵ ثانیه‌ی دیگر اعلان می‌آید')),
   'pick-sound': async () => {
     const v = await pickSound({ value: state.settings.sound, title: 'صدای پیش‌فرض یادآور' });
@@ -258,7 +220,6 @@ const actions = {
     calState.sel = el.dataset.iso;
     render({ keepScroll: true });
   },
-  'stat-tab': (el) => ((statsState.tab = el.dataset.v), render({ keepScroll: true })),
   overdue: moveOverdue,
   'today-menu': todayMenu,
   'rem-toggle': (el) => mutateNote(noteOf(el).id, (n) => (n.reminder.on = !n.reminder.on)),
@@ -275,18 +236,6 @@ const actions = {
   'exact-settings': () => openExactAlarmSettings(),
   theme: (el) => setSettings({ theme: el.dataset.v }).then(applyTheme),
   sw: (el) => setSettings({ [el.dataset.key]: !state.settings[el.dataset.key] }).then(() => render({ keepScroll: true })),
-  export: exportBackup,
-  import: () => document.getElementById('import-file')?.click(),
-  'mk-backup': async () => (await createLocalBackup('manual'), toast('نسخه‌ی پشتیبان ساخته شد'), render({ keepScroll: true })),
-  'restore-backup': async (el) => {
-    const id = el.closest('[data-id]').dataset.id;
-    const b = (await listBackups()).find((x) => x.id === id);
-    if (b && (await confirmDialog({ title: 'بازگردانی این نسخه؟', text: 'اطلاعات فعلی با این نسخه جایگزین می‌شود.', ok: 'بازگردانی', danger: true }))) {
-      await importData(b.data);
-      toast('نسخه‌ی پشتیبان بازگردانی شد');
-    }
-  },
-  'del-backup': async (el) => (await deleteLocalBackup(el.closest('[data-id]').dataset.id), render({ keepScroll: true })),
   install,
   wipe: async () => {
     if (!(await confirmDialog({ title: 'پاک‌سازی همه‌ی داده‌ها؟', text: 'این کار قابل بازگشت نیست. پیشنهاد می‌شود اول خروجی بگیرید.', ok: 'ادامه', danger: true }))) return;
@@ -295,7 +244,6 @@ const actions = {
     location.hash = '#/home';
     location.reload();
   },
-  unarchive: (el) => archiveNote(noteOf(el).id, false),
   'to-trash': (el) => trashNote(noteOf(el).id),
   restore: (el) => restoreNote(noteOf(el).id),
   purge: async (el) => (await confirmDialog({ title: 'حذف همیشگی؟', text: 'این یادداشت دیگر قابل بازیابی نیست.', ok: 'حذف', danger: true })) && purgeNote(noteOf(el).id),
@@ -374,7 +322,6 @@ function handleLaunch(raw) {
   setTimeout(() => {
     if (a === 'new') openEditor();
     else if (a === 'quick') openQuick();
-    else if (a === 'focus') openFocus();
     else if (a === 'weather') openWeather(() => rerender());
     else if (a === 'calendar') location.hash = '#/calendar';
     else if (a === 'reminders') location.hash = '#/reminders';
@@ -404,6 +351,8 @@ async function boot() {
     return;
   }
   applyTheme();
+  setHijriShift(state.settings.hijriShift || 0);
+  pushWidgetPrefs();
   buildChrome();
   if (!location.hash) history.replaceState(null, '', '#/home');
   await render();
@@ -425,7 +374,6 @@ async function boot() {
     }, 1800);
   }
   pushSnapshot();
-  autoBackupIfNeeded();
 
   let day = todayISO();
   setInterval(() => {

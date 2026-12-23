@@ -27,8 +27,7 @@ class WidgetListService : RemoteViewsService() {
 
         override fun onCreate() {}
         override fun onDataSetChanged() {
-            val all = Store.today(c)
-            items = all.filter { !it.done } + all.filter { it.done }
+            items = Store.widgetItems(c)
         }
         override fun onDestroy() {}
         override fun getCount(): Int = items.size
@@ -37,8 +36,9 @@ class WidgetListService : RemoteViewsService() {
             val v = RemoteViews(c.packageName, R.layout.widget_row)
             v.setImageViewResource(R.id.r_check, if (it.done) R.drawable.ic_check_on else R.drawable.ic_check_off)
             v.setTextViewText(R.id.r_title, WidgetUpdater.title(it))
-            v.setTextColor(R.id.r_title, if (it.done) 0xFF8B7FAE.toInt() else 0xFFFFFFFF.toInt())
-            val time = if (it.start.isEmpty()) "" else Fmt.faHm(it.start) + (if (it.end.isEmpty()) "" else " – " + Fmt.faHm(it.end))
+            v.setTextColor(R.id.r_title, if (it.done) 0xFF8FA4C4.toInt() else 0xFF0B2545.toInt())
+            val clock = if (it.start.isEmpty()) "" else Fmt.faHm(it.start) + (if (it.end.isEmpty()) "" else " – " + Fmt.faHm(it.end))
+            val time = if (Store.range(c) == "week" && it.date != Store.todayIso()) (Fmt.dayName(it.date) + (if (clock.isEmpty()) "" else " · $clock")) else clock
             v.setTextViewText(R.id.r_time, time)
             v.setViewVisibility(R.id.r_time, if (time.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE)
             v.setInt(R.id.r_bar, "setBackgroundColor", WidgetUpdater.parseColor(it.color))

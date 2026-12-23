@@ -1,5 +1,5 @@
 /* Service Worker «دفترچه» — کار آفلاین کامل. فهرست فایل‌ها را scripts/gen-precache.mjs به‌روز می‌کند. */
-const VERSION = 'dft-mxype5rs';
+const VERSION = 'dft-mxzlm66i';
 // PRECACHE-START
 const PRECACHE = [
   "./",
@@ -8,14 +8,21 @@ const PRECACHE = [
   "./css/motion.css",
   "./css/screens.css",
   "./css/tokens.css",
+  "./fonts/DigiSarvenaz.ttf",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
   "./icons/icon.svg",
+  "./img/wp_large.png",
+  "./img/wp_medium.png",
+  "./img/wp_small.png",
+  "./img/wp_weather.png",
+  "./img/wp_weekwx.png",
   "./index.html",
   "./js/app.js",
   "./js/core/agenda.js",
   "./js/core/db.js",
+  "./js/core/holidays.js",
   "./js/core/jalali.js",
   "./js/core/native.js",
   "./js/core/reminders.js",
@@ -31,12 +38,12 @@ const PRECACHE = [
   "./js/views/calendar.js",
   "./js/views/editor.js",
   "./js/views/home.js",
+  "./js/views/memos.js",
   "./js/views/notebooks.js",
   "./js/views/overlays.js",
   "./js/views/reminders.js",
   "./js/views/settings.js",
   "./js/views/sheets.js",
-  "./js/views/stats.js",
   "./manifest.webmanifest",
   "./sounds/snd_beep.wav",
   "./sounds/snd_bell.wav",

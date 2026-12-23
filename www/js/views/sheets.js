@@ -4,10 +4,10 @@ import { icon } from '../ui/icons.js';
 import { esc, fa, normFa } from '../core/util.js';
 import { state, setSettings } from '../core/store.js';
 import { SOUNDS, playSound, soundName } from '../core/sounds.js';
-import { CITIES, cityById, WX, cachedWeather, loadWeather, chooseCity } from '../core/weather.js';
+import { CITIES, cityById, WX, cachedWeather, loadWeather, chooseCity, EVERY, everyMin } from '../core/weather.js';
 import {
   isNative, nativeStatus, requestNativePermissions, openExactAlarmSettings, openNotificationSettings,
-  openFullScreenSettings, requestIgnoreBattery, openAutostart, pinWidget,
+  openFullScreenSettings, openAutostart, pinWidget, setWidgetPrefs,
 } from '../core/native.js';
 
 /* ---------- انتخاب صدا ---------- */
@@ -93,7 +93,7 @@ export function openWeather(onChange) {
         if (!city) return showCities();
         const draw = (w, loading) => {
           body.innerHTML = `<div class="wx-top"><div><small>${esc(city.province)}</small><h3>${esc(city.name)}</h3></div>
-              <button class="btn ghost sm" data-q="city">تغییر شهر</button></div>
+              <div style="display:flex;gap:6px"><button class="btn ghost sm" data-q="refresh">تازه‌سازی</button><button class="btn ghost sm" data-q="city">تغییر شهر</button></div></div>
             ${
               w
                 ? `<div class="wx-now">${wxIcon(w.code)}<div><b>${deg(w.temp)}</b><span>${WX(w.code).t}</span></div></div>
@@ -101,7 +101,7 @@ export function openWeather(onChange) {
                    <div class="wx-days">${w.days.slice(1).map((d) => `<div><small>${DAYS[new Date(d.date + 'T12:00:00').getDay()]}</small>${wxIcon(d.code)}<b>${deg(d.max)}</b><small>${deg(d.min)}</small></div>`).join('')}</div>`
                 : `<p class="hint">${loading ? 'در حال دریافت…' : 'اتصال اینترنت لازم است.'}</p>`
             }
-            ${isNative ? '<p class="hint">برای افزودن ویجت هوا: تنظیمات ▸ ویجت‌ها</p>' : ''}`;
+            ${isNative ? '<p class="hint">برای ویجت هوا: منو ▸ ویجت‌ها</p>' : ''}`;
         };
         draw(cachedWeather(), true);
         const w = await loadWeather({ force: false });
@@ -110,6 +110,7 @@ export function openWeather(onChange) {
       };
       body.addEventListener('click', (e) => {
         if (e.target.closest('[data-q="city"]')) showCities();
+        else if (e.target.closest('[data-q="refresh"]')) { loadWeather({ force: true }).then(() => { if (!l.closed) showWeather(); }); }
       });
       showWeather();
     },
@@ -132,7 +133,6 @@ export async function openPermissions() {
       ${item('exact', 'clock', 'آلارم دقیق', 'رسیدن یادآور سر ساعت مشخص', st.exactAlarms, 'فعال‌سازی', false)}
       ${item('full', 'lock', 'پنجره‌ی یادآور روی قفل‌صفحه', 'نمایش پنجره‌ی بازشو وقتی گوشی قفل است', st.fullScreen !== false, 'فعال‌سازی', false)}
       ${xiaomi ? item('auto', 'rocket', 'شروع خودکار (شیائومی)', 'برای اینکه سیستم یادآورها را نبندد', false, 'باز کردن', true) : ''}
-      ${item('battery', 'flame', 'بدون محدودیت باتری', 'فقط اگر یادآورها دیر می‌رسند. مصرف باتری دفترچه بسیار کم است.', !!st.batteryFree, 'فعال‌سازی', true)}
     </div>
     <div class="pk-actions"><button class="btn primary grow" data-q="done">تمام</button></div>`;
   return openLayer({
@@ -159,7 +159,6 @@ export async function openPermissions() {
         } else if (k === 'exact') await openExactAlarmSettings();
         else if (k === 'full') await openFullScreenSettings();
         else if (k === 'auto') await openAutostart();
-        else if (k === 'battery') await requestIgnoreBattery();
         refresh();
       });
       l.onClose = () => document.removeEventListener('visibilitychange', onVis);
@@ -175,3 +174,46 @@ export async function addWidget(kind) {
 }
 
 export { soundName, setSettings };
+
+/* ---------- ویجت‌ها ---------- */
+const WIDGETS = [
+  ['small', 'کوچک', '۲×۲ · تاریخ و یادآور بعدی'],
+  ['medium', 'متوسط', '۴×۲ · کارها در دو ستون'],
+  ['large', 'بزرگ', '۴×۴ · همه‌ی کارها، قابل ورق‌زدن'],
+  ['weather', 'هوا', '۲×۲ · دمای لحظه‌ای'],
+  ['weekwx', 'هوای هفته', '۴×۲ · پیش‌بینی چند روز'],
+];
+
+export function pushWidgetPrefs() {
+  return setWidgetPrefs({ range: state.settings.widgetRange || 'today', weatherEvery: everyMin() });
+}
+
+export function openWidgets() {
+  return openLayer({
+    kind: 'sheet',
+    cls: 'picker wd-sheet',
+    html: '<div class="grab"></div><div class="wd-body"></div>',
+    onMount: (l) => {
+      const body = l.el.querySelector('.wd-body');
+      const draw = () => {
+        const range = state.settings.widgetRange || 'today';
+        const ev = everyMin();
+        body.innerHTML = `<div class="pk-top"><h3>ویجت‌ها</h3></div>
+          <div class="wd-set"><b>کارها در ویجت</b><div class="chips">${[['today', 'فقط امروز'], ['week', '۷ روز آینده']].map(([k, n]) => `<button class="chip ${range === k ? 'on' : ''}" data-range="${k}">${n}</button>`).join('')}</div></div>
+          <div class="wd-set"><b>به‌روزرسانی هوا</b><div class="chips">${EVERY.map(([m, n]) => `<button class="chip ${ev === m ? 'on' : ''}" data-ev="${m}">${n}</button>`).join('')}</div>
+            <small>${ev ? 'به‌روزرسانی کم‌مصرف و بدون بیدار کردن گوشی' : 'فقط وقتی دکمه‌ی ⟳ یا «تازه‌سازی» را بزنید'}</small></div>
+          <div class="wd-list">${WIDGETS.map(([k, n, sub]) => `<div class="wd-card"><img src="img/wp_${k}.png" alt="" loading="lazy"/><div><b>${n}</b><small>${sub}</small></div>${isNative ? `<button class="btn sm primary" data-add="${k}">افزودن</button>` : ''}</div>`).join('')}</div>
+          ${isNative ? '' : '<p class="hint">ویجت فقط در نسخه‌ی اندروید برنامه کار می‌کند.</p>'}`;
+      };
+      draw();
+      l.el.addEventListener('click', async (e) => {
+        const r = e.target.closest('[data-range]');
+        const v = e.target.closest('[data-ev]');
+        const a = e.target.closest('[data-add]');
+        if (r) { await setSettings({ widgetRange: r.dataset.range }); await pushWidgetPrefs(); draw(); }
+        else if (v) { await setSettings({ weatherEvery: +v.dataset.ev }); await pushWidgetPrefs(); draw(); }
+        else if (a) addWidget(a.dataset.add);
+      });
+    },
+  });
+}

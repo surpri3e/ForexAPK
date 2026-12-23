@@ -1,46 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/wx_root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/widget_bg_sky"
-    android:gravity="center_vertical"
-    android:layoutDirection="rtl"
-    android:orientation="vertical"
-    android:padding="14dp">
-
-    <TextView
-        android:id="@+id/wx_city"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:singleLine="true"
-        android:textColor="#FFE3A1"
-        android:textSize="14sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/wx_temp"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:singleLine="true"
-        android:textColor="#FFFFFF"
-        android:textSize="44sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/wx_cond"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:singleLine="true"
-        android:textColor="#FFFFFF"
-        android:textSize="14sp" />
-
-    <TextView
-        android:id="@+id/wx_range"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:singleLine="true"
-        android:textColor="#C9D6FF"
-        android:textSize="12sp" />
-</LinearLayout>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/wx_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg_sunny" android:layoutDirection="rtl" android:padding="14dp">
+    <TextView style="@style/WTxt" android:id="@+id/wx_city" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:singleLine="true" android:layout_toStartOf="@+id/wx_refresh" android:layout_alignParentStart="true" />
+    <TextView style="@style/WTxt" android:id="@+id/wx_refresh" android:layout_width="28dp" android:layout_height="28dp" android:layout_alignParentEnd="true" android:gravity="center" android:text="⟳" android:textColor="#FFFFFF" android:textSize="20sp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_centerVertical="true" android:orientation="vertical">
+        <TextView style="@style/WTxt" android:id="@+id/wx_temp" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="42sp" android:textStyle="bold" android:singleLine="true" />
+        <TextView style="@style/WTxt" android:id="@+id/wx_cond" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="14sp" android:singleLine="true" />
+        <TextView style="@style/WTxt" android:id="@+id/wx_range" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#EAF4FF" android:textSize="12sp" android:singleLine="true" />
+    </LinearLayout>
+    <TextView style="@style/WTxt" android:id="@+id/wx_upd" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#DDEBFF" android:textSize="9sp" android:singleLine="true" android:layout_alignParentBottom="true" />
+</RelativeLayout>

@@ -151,7 +151,7 @@ export async function openEditor(opts = {}) {
       <button class="icon-btn ${draft.pinned ? 'gold' : ''}" data-act="pin" aria-label="سنجاق">${icon('pin')}</button>
     </div>`;
 
-  const html = `<div class="ed" style="--nc:${draft.color || '#8b5cf6'}">
+  const html = `<div class="ed" style="--nc:${draft.color || '#2f7df6'}">
     ${header()}
     <div class="ed-scroll">
       <input class="ed-title" name="title" placeholder="عنوان یادداشت" value="${esc(draft.title)}" maxlength="120" autocomplete="off" />
@@ -163,7 +163,7 @@ export async function openEditor(opts = {}) {
       <div class="ed-sec"><label>کارهای زیرمجموعه</label><div id="s-check">${secCheck()}</div></div>
       <div class="ed-sec glass-sec"><div id="s-rem">${secReminder()}</div></div>
       <div class="ed-sec"><label>تکرار</label><div id="s-rep">${secRepeat()}</div></div>
-      ${!isNew ? `<div class="ed-extra"><button class="btn ghost" data-act="archive">${icon('archive')}${existing?.archived ? 'خروج از آرشیو' : 'آرشیو'}</button><button class="btn ghost danger-t" data-act="delete">${icon('trash')}حذف</button></div>` : ''}
+      ${!isNew ? `<div class="ed-extra"><button class="btn ghost danger-t" data-act="delete">${icon('trash')}حذف</button></div>` : ''}
     </div>
     <div class="ed-foot"><button class="btn primary big" data-act="save">${icon('check')}${isNew ? 'ذخیره یادداشت' : 'تمام'}</button></div>
   </div>`;
@@ -188,7 +188,7 @@ export async function openEditor(opts = {}) {
     const el = l.el;
     const $ = (s) => el.querySelector(s);
     const setHTML = (id, h) => ($(id).innerHTML = h);
-    const accent = () => $('.ed').style.setProperty('--nc', draft.color || state.notebooks.find((n) => n.id === draft.notebookId)?.color || '#8b5cf6');
+    const accent = () => $('.ed').style.setProperty('--nc', draft.color || state.notebooks.find((n) => n.id === draft.notebookId)?.color || '#2f7df6');
     accent();
     const titleEl = $('.ed-title');
     const bodyEl = $('.ed-body');
@@ -258,12 +258,6 @@ export async function openEditor(opts = {}) {
         draft.pinned = !draft.pinned;
         t.closest('[data-act]').classList.toggle('gold', draft.pinned);
         return touch();
-      }
-      if (act === 'archive') {
-        closedByAction = true;
-        await archiveNote(draft.id, !existing.archived);
-        toast(existing.archived ? 'از آرشیو درآمد' : 'به آرشیو رفت');
-        return l.close();
       }
       if (act === 'delete') {
         if (!(await confirmDialog({ title: 'حذف یادداشت؟', text: 'یادداشت به سطل زباله می‌رود و تا ۳۰ روز قابل بازیابی است.', ok: 'حذف', danger: true }))) return;

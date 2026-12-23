@@ -10,5 +10,6 @@ class BootReceiver : BroadcastReceiver() {
         Notifier.ensureChannel(c)
         Scheduler.scheduleAll(c)
         WidgetUpdater.updateAll(c)
+        Weather.schedule(c)
     }
 }

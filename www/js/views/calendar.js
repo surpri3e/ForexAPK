@@ -5,7 +5,19 @@ import { taskRow, emptyState } from '../ui/components.js';
 import { fa } from '../core/util.js';
 import { MONTHS, jParts, isoFromJ, monthLenJ, todayISO, fmtDate, relDate } from '../core/jalali.js';
 import { state } from '../core/store.js';
+import { dayInfo, gregText, gregMonthRange } from '../core/holidays.js';
+import { WEEKDAYS, weekdayIdx } from '../core/jalali.js';
 import { agendaRange, agendaOn, dayStats } from '../core/agenda.js';
+
+function dayBlock(iso) {
+  const di = dayInfo(iso);
+  const j = jParts(iso);
+  const chips = [...di.holidays.map((h) => `<span class="dchip hol">${esc2(h)}</span>`), ...di.events.map((h) => `<span class="dchip">${esc2(h)}</span>`)];
+  if (di.fri && !di.holidays.length) chips.unshift('<span class="dchip hol">جمعه · تعطیل</span>');
+  else if (di.fri) chips.unshift('<span class="dchip hol">جمعه</span>');
+  if (!chips.length) chips.push('<span class="dchip">روز عادی</span>');
+  return `<div class="day-dates"><div><small>شمسی</small>${fa(j.jd)} ${MONTHS[j.jm - 1]} ${fa(j.jy)}</div><div><small>میلادی</small>${gregText(iso)}</div><div><small>قمری</small>${fa(di.hijriText || '—')}</div></div><div class="day-chips">${chips.join('')}</div>`;
+}
 
 export const calState = { jy: 0, jm: 0, sel: '' };
 
@@ -34,7 +46,7 @@ export const calendar = {
     const marks = {};
     const bells = {};
     for (const o of agendaRange(state.notes, from, to)) {
-      const c = o.note.color || state.notebooks.find((n) => n.id === o.note.notebookId)?.color || '#8b5cf6';
+      const c = o.note.color || state.notebooks.find((n) => n.id === o.note.notebookId)?.color || '#2f7df6';
       (marks[o.date] = marks[o.date] || []).includes(c) || marks[o.date].push(c);
       if (o.note.reminder?.on) bells[o.date] = true;
     }
@@ -50,11 +62,11 @@ export const calendar = {
       <div class="glass cal-card">
         <div class="cal-head">
           <button class="icon-btn" data-act="cal-nav" data-n="1" aria-label="ماه بعد">${icon('chevL')}</button>
-          <div class="cal-title"><b>${MONTHS[jm - 1]}</b><span>${fa(jy)}</span><small>${fa(monthCount)} روز دارای برنامه</small></div>
+          <div class="cal-title"><button class="jump" data-act="cal-jump" aria-label="پرش به ماه"><b>${MONTHS[jm - 1]} <span>${fa(jy)}</span></b></button><div class="cal-sub"><span>${gregMonthRange(from, to)}</span></div><small>${fa(monthCount)} روز دارای برنامه</small></div>
           <button class="icon-btn" data-act="cal-nav" data-n="-1" aria-label="ماه قبل">${icon('chevR')}</button>
         </div>
         <div id="cal-grid">${monthGrid(jy, jm, { selected: sel, marks, bells, act: 'pick-day' })}</div>
-        <div class="legend"><span><i class="ld"></i>روز دارای یادداشت</span><span>${icon('bell')}یادآور</span></div>
+        <div class="legend"><span><i class="ld"></i>برنامه</span><span>${icon('bell')}یادآور</span><span style="color:#e5484d">● تعطیل</span><span>عدد کوچک = میلادی</span></div>
       </div>
       <section class="paper day-panel">
         <i class="ribbon"></i>
@@ -62,6 +74,7 @@ export const calendar = {
           <div><h2>${esc2(relDate(sel))}</h2><small class="sub">${fmtDate(sel)}${st.total ? ` · ${fa(st.done)} از ${fa(st.total)} انجام شد` : ''}</small></div>
           <button class="btn primary sm" data-act="new-on-day" data-date="${sel}">${icon('plus')}یادداشت</button>
         </div>
+        ${dayBlock(sel)}
         ${occs.length ? `<ul class="tlist">${occs.map((o) => taskRow(o)).join('')}</ul>` : emptyState({ ic: 'calendar', title: 'برنامه‌ای برای این روز نیست', text: 'با دکمه‌ی «یادداشت» چیزی اضافه کنید' })}
       </section>
     </section>`;
@@ -82,3 +95,32 @@ export const calendar = {
 };
 
 const esc2 = (s) => String(s).replace(/[<>&]/g, '');
+
+/** پرش به ماه و سال دلخواه */
+import { openLayer } from '../ui/layers.js';
+export function jumpMonth() {
+  init();
+  return new Promise((resolve) => {
+    let { jy, jm } = calState;
+    openLayer({
+      kind: 'sheet',
+      cls: 'picker',
+      html: '<div class="grab"></div><div class="pk-top"><h3>رفتن به ماه</h3></div><div class="jm-body"></div>',
+      onMount: (l) => {
+        const body = l.el.querySelector('.jm-body');
+        const draw = () => {
+          body.innerHTML = `<div class="jm-year"><button class="icon-btn" data-y="1">${icon('chevL')}</button><b>${fa(jy)}</b><button class="icon-btn" data-y="-1">${icon('chevR')}</button></div>
+            <div class="jm-grid">${MONTHS.map((n, i) => `<button class="chip ${i + 1 === jm ? 'on' : ''}" data-m="${i + 1}">${n}</button>`).join('')}</div>`;
+        };
+        draw();
+        l.el.addEventListener('click', (e) => {
+          const y = e.target.closest('[data-y]');
+          const m = e.target.closest('[data-m]');
+          if (y) { jy += +y.dataset.y; draw(); }
+          else if (m) { Object.assign(calState, { jy, jm: +m.dataset.m }); l.close(); }
+        });
+      },
+      onClose: () => resolve(),
+    });
+  });
+}

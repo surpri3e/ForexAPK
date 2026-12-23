@@ -17,6 +17,7 @@ data class Item(
     val color: String,
     val subTotal: Int,
     val subDone: Int,
+    val date: String = "",
 )
 
 data class Reminder(
@@ -55,13 +56,24 @@ object Store {
 
     fun todayIso(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
 
-    fun today(c: Context): List<Item> {
+    fun range(c: Context): String = p(c).getString("w_range", "today") ?: "today"
+    fun setRange(c: Context, r: String) { p(c).edit().putString("w_range", if (r == "week") "week" else "today").apply() }
+
+    fun today(c: Context): List<Item> = items(c, 1)
+
+    /** کارهای «امروز» یا «۷ روز آینده» (بر اساس تنظیم ویجت) */
+    fun widgetItems(c: Context): List<Item> = items(c, if (range(c) == "week") 7 else 1)
+
+    private fun items(c: Context, days: Int): List<Item> {
         val arr = snapshot(c).optJSONArray("agenda") ?: return emptyList()
-        val t = todayIso()
+        val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        val cal = java.util.Calendar.getInstance()
+        val valid = HashSet<String>()
+        for (i in 0 until days) { valid.add(fmt.format(cal.time)); cal.add(java.util.Calendar.DAY_OF_YEAR, 1) }
         val out = ArrayList<Item>()
         for (i in 0 until arr.length()) {
             val o = arr.optJSONObject(i) ?: continue
-            if (o.optString("date") != t) continue
+            if (!valid.contains(o.optString("date"))) continue
             val sub = o.optJSONObject("sub")
             out.add(
                 Item(
@@ -71,13 +83,14 @@ object Store {
                     end = o.optString("end"),
                     done = o.optBoolean("done"),
                     pri = o.optString("pri", "normal"),
-                    color = o.optString("color", "#8b5cf6"),
+                    color = o.optString("color", "#2f7df6"),
                     subTotal = sub?.optInt("total") ?: 0,
                     subDone = sub?.optInt("done") ?: 0,
+                    date = o.optString("date"),
                 )
             )
         }
-        return out
+        return out.sortedWith(compareBy<Item>({ it.date }, { it.start.ifEmpty { "99:99" } }))
     }
 
     fun reminders(c: Context): List<Reminder> {
@@ -158,5 +171,5 @@ object Store {
         return s
     }
 
-    fun isDone(c: Context, key: String): Boolean = today(c).firstOrNull { it.key == key }?.done ?: false
+    fun isDone(c: Context, key: String): Boolean = widgetItems(c).firstOrNull { it.key == key }?.done ?: false
 }

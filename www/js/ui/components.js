@@ -15,7 +15,7 @@ export function ring({ pct = 0, size = 160, stroke = 12, center = '', sub = '', 
   return `<div class="ring ${cls}" style="--s:${size}px">
     <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true">
       <defs>
-        <linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c084fc"/><stop offset=".55" stop-color="#8b5cf6"/><stop offset="1" stop-color="#34d399"/></linearGradient>
+        <linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7db8ff"/><stop offset=".55" stop-color="#2f7df6"/><stop offset="1" stop-color="#34d399"/></linearGradient>
         <filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
       </defs>
       <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--ring-track)" stroke-width="${stroke}"/>
@@ -34,7 +34,7 @@ export function taskRow(o, { showDate = false, today } = {}) {
   const done = isDone(n, date);
   const sp = subProgress(n, date);
   const nb = getNotebook(n.notebookId);
-  const col = n.color || nb?.color || '#8b5cf6';
+  const col = n.color || nb?.color || '#2f7df6';
   const time = n.start ? `${faTime(n.start)}${n.end ? ' – ' + faTime(n.end) : ''}` : '';
   return `<li class="trow ${done ? 'done' : ''} p-${n.priority || 'normal'}" style="--nc:${col}" data-note="${n.id}" data-date="${date}">
     <button class="chk ${done ? 'on' : ''}" data-act="toggle" aria-label="${done ? 'برگرداندن به انجام‌نشده' : 'انجام شد'}">
@@ -75,7 +75,7 @@ export function segmented(name, options, value) {
 /** کارت یادداشت در فهرست دفترچه */
 export function noteCard(n, dateLabel = '') {
   const nb = getNotebook(n.notebookId);
-  const col = n.color || nb?.color || '#8b5cf6';
+  const col = n.color || nb?.color || '#2f7df6';
   const total = n.checklist?.length || 0;
   const doneN = total ? n.checklist.filter((c) => n.occ?.[n.date]?.items?.[c.id]).length : 0;
   const body = (n.body || '').trim().slice(0, 110);

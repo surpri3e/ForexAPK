@@ -1,23 +1,30 @@
 package com.daftarche.notes
 
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
 import android.widget.RemoteViews
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-/** دمای لحظه‌ای از Open-Meteo (رایگان، بدون کلید). فقط وقتی داده کهنه باشد و ویجت/برنامه نیاز داشته باشد دریافت می‌شود تا باتری کم مصرف شود. */
+/**
+ * هوای لحظه‌ای و پیش‌بینی از Open-Meteo (رایگان، بدون کلید).
+ * بازه‌ی به‌روزرسانی را کاربر تعیین می‌کند (۰ = فقط دستی). داده‌ها را خود برنامه هم می‌فرستد.
+ */
 object Weather {
     private const val PREFS = "daftarche"
-    private const val STALE_MS = 30L * 60 * 1000
 
-    class Now(val name: String, val temp: Int, val code: Int, val min: Int, val max: Int, val ts: Long)
+    class Day(val date: String, val code: Int, val min: Int, val max: Int)
+    class Data(val name: String, val temp: Int, val code: Int, val ts: Long, val days: List<Day>)
 
     private fun sp(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -32,12 +39,39 @@ object Weather {
 
     fun hasCity(c: Context): Boolean = sp(c).getString("w_name", null) != null
 
-    fun cached(c: Context): Now? {
+    /** بازه‌ی به‌روزرسانی به دقیقه؛ ۰ یعنی دستی */
+    fun every(c: Context): Int = sp(c).getInt("w_every", 180)
+
+    fun setEvery(c: Context, minutes: Int) {
+        sp(c).edit().putInt("w_every", minutes).apply()
+        schedule(c)
+    }
+
+    /** داده‌ای که برنامه‌ی وب دریافت کرده را برای ویجت ذخیره می‌کند */
+    fun setData(c: Context, json: String): Boolean {
+        return try {
+            val o = JSONObject(json)
+            o.getInt("t"); o.getJSONArray("days")
+            sp(c).edit().putString("w_json", json).apply()
+            renderAll(c)
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    fun cached(c: Context): Data? {
         val name = sp(c).getString("w_name", null) ?: return null
         val raw = sp(c).getString("w_json", null) ?: return null
         return try {
             val o = JSONObject(raw)
-            Now(name, o.getInt("t"), o.getInt("c"), o.getInt("mn"), o.getInt("mx"), o.getLong("ts"))
+            val arr = o.getJSONArray("days")
+            val days = ArrayList<Day>()
+            for (i in 0 until arr.length()) {
+                val d = arr.getJSONObject(i)
+                days.add(Day(d.getString("d"), d.getInt("c"), d.getInt("mn"), d.getInt("mx")))
+            }
+            Data(name, o.getInt("t"), o.getInt("c"), o.optLong("ts", 0L), days)
         } catch (e: Exception) {
             null
         }
@@ -45,17 +79,19 @@ object Weather {
 
     fun isStale(c: Context): Boolean {
         val n = cached(c) ?: return true
-        return System.currentTimeMillis() - n.ts > STALE_MS
+        val e = every(c)
+        if (e <= 0) return false
+        return System.currentTimeMillis() - n.ts > e * 60_000L
     }
 
-    /** دریافت همزمان؛ فقط در ترد پس‌زمینه صدا بزنید */
+    /** دریافت همزمان؛ فقط در ترد پس‌زمینه */
     fun fetch(c: Context): Boolean {
         val lat = sp(c).getString("w_lat", null) ?: return false
         val lon = sp(c).getString("w_lon", null) ?: return false
         var con: HttpURLConnection? = null
         return try {
             val u = "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
-                "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1"
+                "&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=6"
             con = URL(u).openConnection() as HttpURLConnection
             con.connectTimeout = 8000
             con.readTimeout = 8000
@@ -63,12 +99,21 @@ object Weather {
             val o = JSONObject(body)
             val cur = o.getJSONObject("current")
             val daily = o.getJSONObject("daily")
+            val times = daily.getJSONArray("time")
+            val days = JSONArray()
+            for (i in 0 until times.length()) {
+                val d = JSONObject()
+                d.put("d", times.getString(i))
+                d.put("c", daily.getJSONArray("weather_code").getInt(i))
+                d.put("mn", Math.round(daily.getJSONArray("temperature_2m_min").getDouble(i)).toInt())
+                d.put("mx", Math.round(daily.getJSONArray("temperature_2m_max").getDouble(i)).toInt())
+                days.put(d)
+            }
             val out = JSONObject()
             out.put("t", Math.round(cur.getDouble("temperature_2m")).toInt())
             out.put("c", cur.getInt("weather_code"))
-            out.put("mn", Math.round(daily.getJSONArray("temperature_2m_min").getDouble(0)).toInt())
-            out.put("mx", Math.round(daily.getJSONArray("temperature_2m_max").getDouble(0)).toInt())
             out.put("ts", System.currentTimeMillis())
+            out.put("days", days)
             sp(c).edit().putString("w_json", out.toString()).apply()
             true
         } catch (e: Exception) {
@@ -103,59 +148,170 @@ object Weather {
         else -> "🌡️"
     }
 
+    private fun bg(code: Int): Int = when (code) {
+        0, 1 -> R.drawable.widget_bg_sunny
+        2, 3, 45, 48 -> R.drawable.widget_bg_cloudy
+        51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82 -> R.drawable.widget_bg_rain
+        71, 73, 75, 77, 85, 86 -> R.drawable.widget_bg_snow
+        95, 96, 99 -> R.drawable.widget_bg_storm
+        else -> R.drawable.widget_bg_sunny
+    }
+
     private fun deg(n: Int): String = Fmt.fa(n.toString()).replace("-", "−") + "°"
+
+    private fun openApp(c: Context): PendingIntent = PendingIntent.getActivity(
+        c, 9101,
+        Intent(c, MainActivity::class.java).apply {
+            action = Intent.ACTION_VIEW
+            data = Uri.parse("daftarche://weather")
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        },
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+    )
+
+    private fun refreshIntent(c: Context): PendingIntent = PendingIntent.getBroadcast(
+        c, 9102,
+        Intent(c, WeatherReceiver::class.java).apply { action = WeatherReceiver.ACTION_REFRESH },
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+    )
+
+    private fun updText(c: Context, n: Data?): String {
+        if (n == null || n.ts == 0L) return ""
+        return "به‌روزرسانی " + Fmt.hm(n.ts)
+    }
+
+    private fun fill(c: Context, v: RemoteViews, n: Data?) {
+        if (n == null) {
+            v.setTextViewText(R.id.wx_city, if (hasCity(c)) "در حال دریافت…" else "شهر انتخاب نشده")
+            v.setTextViewText(R.id.wx_temp, "—")
+            v.setTextViewText(R.id.wx_cond, if (hasCity(c)) "برای دریافت ⟳ را بزنید" else "برای انتخاب شهر بزنید")
+            v.setTextViewText(R.id.wx_upd, "")
+        } else {
+            v.setTextViewText(R.id.wx_city, n.name)
+            v.setTextViewText(R.id.wx_temp, deg(n.temp))
+            v.setTextViewText(R.id.wx_cond, emoji(n.code) + " " + text(n.code))
+            v.setTextViewText(R.id.wx_upd, updText(c, n))
+            v.setInt(R.id.wx_root, "setBackgroundResource", bg(n.code))
+        }
+        v.setOnClickPendingIntent(R.id.wx_root, openApp(c))
+        v.setOnClickPendingIntent(R.id.wx_refresh, refreshIntent(c))
+    }
 
     fun render(c: Context, mgr: AppWidgetManager, ids: IntArray) {
         val n = cached(c)
-        val open = PendingIntent.getActivity(
-            c, 9101,
-            Intent(c, MainActivity::class.java).apply {
-                action = Intent.ACTION_VIEW
-                data = Uri.parse("daftarche://weather")
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            },
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
         for (id in ids) {
             val v = RemoteViews(c.packageName, R.layout.widget_weather)
-            if (n == null) {
-                v.setTextViewText(R.id.wx_city, if (hasCity(c)) "در حال دریافت…" else "شهر انتخاب نشده")
-                v.setTextViewText(R.id.wx_temp, "—")
-                v.setTextViewText(R.id.wx_cond, if (hasCity(c)) "" else "برای انتخاب شهر بزنید")
-                v.setTextViewText(R.id.wx_range, "")
-            } else {
-                v.setTextViewText(R.id.wx_city, n.name)
-                v.setTextViewText(R.id.wx_temp, deg(n.temp))
-                v.setTextViewText(R.id.wx_cond, emoji(n.code) + " " + text(n.code))
-                v.setTextViewText(R.id.wx_range, "↓ " + deg(n.min) + "   ↑ " + deg(n.max))
+            fill(c, v, n)
+            if (n != null) {
+                val t = n.days.firstOrNull()
+                v.setTextViewText(R.id.wx_range, if (t == null) "" else "↓ " + deg(t.min) + "   ↑ " + deg(t.max))
+            } else v.setTextViewText(R.id.wx_range, "")
+            mgr.updateAppWidget(id, v)
+        }
+    }
+
+    private val NAMES = arrayOf(
+        intArrayOf(R.id.d1_n, R.id.d1_e, R.id.d1_x, R.id.d1_m),
+        intArrayOf(R.id.d2_n, R.id.d2_e, R.id.d2_x, R.id.d2_m),
+        intArrayOf(R.id.d3_n, R.id.d3_e, R.id.d3_x, R.id.d3_m),
+        intArrayOf(R.id.d4_n, R.id.d4_e, R.id.d4_x, R.id.d4_m),
+        intArrayOf(R.id.d5_n, R.id.d5_e, R.id.d5_x, R.id.d5_m),
+    )
+
+    fun renderWeek(c: Context, mgr: AppWidgetManager, ids: IntArray) {
+        val n = cached(c)
+        for (id in ids) {
+            val v = RemoteViews(c.packageName, R.layout.widget_weather_week)
+            fill(c, v, n)
+            for (k in NAMES.indices) {
+                val r = NAMES[k]
+                val d = n?.days?.getOrNull(k + 1)
+                if (d == null) {
+                    v.setTextViewText(r[0], ""); v.setTextViewText(r[1], ""); v.setTextViewText(r[2], ""); v.setTextViewText(r[3], "")
+                } else {
+                    v.setTextViewText(r[0], if (k == 0) "فردا" else Fmt.dayName(d.date))
+                    v.setTextViewText(r[1], emoji(d.code))
+                    v.setTextViewText(r[2], deg(d.max))
+                    v.setTextViewText(r[3], deg(d.min))
+                }
             }
-            v.setOnClickPendingIntent(R.id.wx_root, open)
             mgr.updateAppWidget(id, v)
         }
     }
 
     fun renderAll(c: Context) {
         val mgr = AppWidgetManager.getInstance(c)
-        val ids = mgr.getAppWidgetIds(ComponentName(c, WeatherWidget::class.java))
-        if (ids.isNotEmpty()) render(c, mgr, ids)
+        val a = mgr.getAppWidgetIds(ComponentName(c, WeatherWidget::class.java))
+        if (a.isNotEmpty()) render(c, mgr, a)
+        val b = mgr.getAppWidgetIds(ComponentName(c, WeatherWeekWidget::class.java))
+        if (b.isNotEmpty()) renderWeek(c, mgr, b)
     }
 
-    /** دریافت در پس‌زمینه (در صورت کهنه‌بودن) و سپس به‌روزرسانی ویجت */
+    private fun hasWidgets(c: Context): Boolean {
+        val mgr = AppWidgetManager.getInstance(c)
+        return mgr.getAppWidgetIds(ComponentName(c, WeatherWidget::class.java)).isNotEmpty() ||
+            mgr.getAppWidgetIds(ComponentName(c, WeatherWeekWidget::class.java)).isNotEmpty()
+    }
+
+    /** دریافت در پس‌زمینه (اجباری یا در صورت کهنه‌بودن) و سپس به‌روزرسانی ویجت‌ها */
     fun refreshAsync(c: Context, force: Boolean, done: (() -> Unit)? = null) {
         Thread {
             try {
-                if (hasCity(c) && (force || isStale(c))) fetch(c)
+                if (hasCity(c) && (force || cached(c) == null || isStale(c))) fetch(c)
                 renderAll(c)
             } finally {
                 done?.invoke()
             }
         }.start()
     }
+
+    private fun alarmIntent(c: Context): PendingIntent = PendingIntent.getBroadcast(
+        c, 9103,
+        Intent(c, WeatherReceiver::class.java).apply { action = WeatherReceiver.ACTION_ALARM },
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+    )
+
+    /** آلارم غیر‌دقیق و بدون بیدار کردن گوشی (کم‌مصرف). فقط وقتی ویجت هوا روی صفحه است و بازه دستی نیست */
+    fun schedule(c: Context) {
+        val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val pi = alarmIntent(c)
+        am.cancel(pi)
+        val e = every(c)
+        if (e <= 0 || !hasCity(c) || !hasWidgets(c)) return
+        am.set(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + e * 60_000L, pi)
+    }
+}
+
+class WeatherReceiver : BroadcastReceiver() {
+    companion object {
+        const val ACTION_REFRESH = "com.daftarche.notes.WX_REFRESH"
+        const val ACTION_ALARM = "com.daftarche.notes.WX_ALARM"
+    }
+
+    override fun onReceive(c: Context, i: Intent) {
+        val manual = i.action == ACTION_REFRESH
+        val pr = goAsync()
+        Weather.refreshAsync(c, true) {
+            Weather.schedule(c)
+            pr.finish()
+        }
+        if (manual) android.widget.Toast.makeText(c, "در حال دریافت هوا…", android.widget.Toast.LENGTH_SHORT).show()
+    }
 }
 
 class WeatherWidget : AppWidgetProvider() {
     override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) {
         Weather.render(c, m, ids)
+        Weather.schedule(c)
+        val pr = goAsync()
+        Weather.refreshAsync(c, false) { pr.finish() }
+    }
+}
+
+class WeatherWeekWidget : AppWidgetProvider() {
+    override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) {
+        Weather.renderWeek(c, m, ids)
+        Weather.schedule(c)
         val pr = goAsync()
         Weather.refreshAsync(c, false) { pr.finish() }
     }

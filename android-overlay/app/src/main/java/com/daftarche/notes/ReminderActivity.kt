@@ -45,18 +45,18 @@ class ReminderActivity : Activity() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            background = box(Color.parseColor("#262228"), 32)
+            background = box(Color.parseColor("#F4F9FF"), 32)
             setPadding(dp(24), dp(28), dp(24), dp(20))
         }
         card.addView(TextView(this).apply {
             text = "یادآور کار"
-            setTextColor(Color.parseColor("#E6B85C"))
+            setTextColor(Color.parseColor("#2F7DF6"))
             textSize = 14f
             gravity = Gravity.CENTER
         })
         card.addView(TextView(this).apply {
             text = r.title
-            setTextColor(Color.WHITE)
+            setTextColor(Color.parseColor("#0B2545"))
             textSize = 22f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
@@ -64,7 +64,7 @@ class ReminderActivity : Activity() {
         })
         if (r.text.isNotEmpty()) card.addView(TextView(this).apply {
             text = r.text
-            setTextColor(Color.parseColor("#B6A9D6"))
+            setTextColor(Color.parseColor("#5B7399"))
             textSize = 14f
             gravity = Gravity.CENTER
         })
@@ -79,18 +79,29 @@ class ReminderActivity : Activity() {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(52)).apply { topMargin = dp(12) }
         }
 
-        card.addView(btn("باشه", "#3B82F6", "#FFFFFF") {
+        card.addView(btn("باشه", "#2F7DF6", "#FFFFFF") {
             Notifier.cancel(this, notifId)
             finish()
         }.also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(22) })
-        card.addView(btn("۱۰ دقیقه دیگر یادآوری کن", "#3A343F", "#FFFFFF") {
+        card.addView(btn("۱۰ دقیقه دیگر یادآوری کن", "#DDEBFF", "#1D4ED8") {
             AlarmReceiver.snooze(this, r, notifId)
             finish()
         })
-        if (r.occ.isNotEmpty()) card.addView(btn("انجام شد ✓", "#2E5B49", "#9FF0C8") {
+        if (r.occ.isNotEmpty()) card.addView(btn("انجام شد ✓", "#D9F5E8", "#0F7A55") {
             AlarmReceiver.done(this, r, notifId)
             finish()
         })
+
+        if (Build.VERSION.SDK_INT >= 26) {
+            try {
+                val f = resources.getFont(R.font.digi_sarvenaz)
+                fun apply(v: View) {
+                    if (v is TextView) v.typeface = f
+                    if (v is android.view.ViewGroup) for (i in 0 until v.childCount) apply(v.getChildAt(i))
+                }
+                apply(card)
+            } catch (e: Exception) { }
+        }
 
         val root = LinearLayout(this).apply {
             gravity = Gravity.BOTTOM

@@ -25,6 +25,16 @@ object Fmt {
     fun dayMonth(ms: Long): String = persian("d MMMM", ms)
     fun weekday(ms: Long): String = persian("EEEE", ms)
 
+    private val DAYS = arrayOf("یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه")
+
+    /** نام روز هفته از رشته‌ی yyyy-MM-dd */
+    fun dayName(iso: String): String = try {
+        val p = iso.split("-")
+        val c = Calendar.getInstance()
+        c.set(p[0].toInt(), p[1].toInt() - 1, p[2].toInt(), 12, 0, 0)
+        DAYS[c.get(Calendar.DAY_OF_WEEK) - 1]
+    } catch (e: Exception) { "" }
+
     fun hm(ms: Long): String {
         val c = Calendar.getInstance()
         c.timeInMillis = ms

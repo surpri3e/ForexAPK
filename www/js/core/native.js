@@ -19,9 +19,10 @@ export const nativeStatus = () => safe(() => plug.status(), { notifications: fal
 export const requestNativePermissions = () => safe(() => plug.askPermissions(), null);
 export const testNative = () => (plug ? safe(() => plug.testNotification(), null) : null);
 export const setWeatherCity = (name, lat, lon) => (plug ? safe(() => plug.setWeatherCity({ name, lat, lon }), null) : null);
+export const setWeatherData = (json) => (plug ? safe(() => plug.setWeatherData({ json }), null) : null);
+export const setWidgetPrefs = (p) => (plug ? safe(() => plug.setWidgetPrefs(p), null) : null);
 export const pinWidget = (kind) => (plug ? safe(() => plug.pinWidget({ kind }), { ok: false }) : Promise.resolve({ ok: false }));
 export const openFullScreenSettings = () => safe(() => plug.openFullScreenSettings(), null);
-export const requestIgnoreBattery = () => safe(() => plug.requestIgnoreBattery(), null);
 export const openAutostart = () => safe(() => plug.openAutostart(), null);
 export const openAppSettings = () => safe(() => plug.openAppSettings(), null);
 export const openExactAlarmSettings = () => safe(() => plug.openExactAlarmSettings(), null);

@@ -19,7 +19,7 @@ export function buildSnapshot() {
       title: n.title || 'بدون عنوان',
       done: isDone(n, date),
       pri: n.priority || 'normal',
-      color: n.color || getNotebook(n.notebookId)?.color || '#8b5cf6',
+      color: n.color || getNotebook(n.notebookId)?.color || '#2f7df6',
       sub: sp,
     };
   });

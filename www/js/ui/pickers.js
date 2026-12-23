@@ -1,4 +1,5 @@
 /* انتخابگر تاریخ شمسی و ساعت (کاملاً فارسی) */
+import { dayInfo } from '../core/holidays.js';
 import { openLayer } from './layers.js';
 import { icon } from './icons.js';
 import { fa, esc } from '../core/util.js';
@@ -15,8 +16,9 @@ export function monthGrid(jy, jm, { selected = '', marks = {}, bells = {}, today
     const iso = isoFromJ(jy, jm, d);
     const wd = (lead + d - 1) % 7;
     const dots = (marks[iso] || []).slice(0, 3).map((c) => `<s style="background:${c}"></s>`).join('');
-    cells += `<button type="button" class="cal-cell ${iso === today ? 'today' : ''} ${iso === selected ? 'sel' : ''} ${wd === 6 ? 'fri' : ''} ${marks[iso] ? 'has' : ''}" data-iso="${iso}" data-act="${act}">
-      <span class="cd">${fa(d)}</span>${bells[iso] ? `<em class="cbell">${icon('bell')}</em>` : ''}<span class="cdots">${dots}</span></button>`;
+    const di = dayInfo(iso);
+    cells += `<button type="button" class="cal-cell ${iso === today ? 'today' : ''} ${iso === selected ? 'sel' : ''} ${wd === 6 ? 'fri' : ''} ${di.holiday ? 'hol' : ''} ${di.events.length ? 'evt' : ''} ${marks[iso] ? 'has' : ''}" data-iso="${iso}" data-act="${act}">
+      <span class="cd">${fa(d)}</span><span class="cg">${di.greg.d}</span>${bells[iso] ? `<em class="cbell">${icon('bell')}</em>` : ''}<span class="cdots">${dots}</span></button>`;
   }
   return `<div class="cal-week">${WD_SHORT.map((w, i) => `<span class="${i === 6 ? 'fri' : ''}">${w}</span>`).join('')}</div><div class="cal-grid">${cells}</div>`;
 }
