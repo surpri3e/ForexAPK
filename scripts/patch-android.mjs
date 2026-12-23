@@ -11,6 +11,20 @@ const MAIN = join(A, 'app/src/main');
 
 // 1) overlay
 cpSync('android-overlay/app/src/main', MAIN, { recursive: true });
+// نام نمایشی برنامه در منابع تولیدشده‌ی کَپَسیتور، فقط «دفترچه» باشد.
+const stringsPath = join(MAIN, 'res/values/strings.xml');
+if (existsSync(stringsPath)) {
+  let strings = read(stringsPath);
+  for (const key of ['app_name', 'title_activity_main']) {
+    const value = '<string name="' + key + '">دفترچه</string>';
+    const pattern = new RegExp('<string\\s+name="' + key + '"[^>]*>[\\s\\S]*?<\\/string>');
+    if (pattern.test(strings)) strings = strings.replace(pattern, value);
+    else strings = strings.replace('</resources>', '    ' + value + '\\n</resources>');
+  }
+  writeFileSync(stringsPath, strings);
+} else {
+  warn('strings.xml پیدا نشد؛ نام نمایشی برنامه را بررسی کنید.');
+}
 const javaDir = join(MAIN, 'java/com/daftarche/notes');
 for (const f of ['MainActivity.java']) rmSync(join(javaDir, f), { force: true });
 // آیکن/اسپلش پیش‌فرض قالب
