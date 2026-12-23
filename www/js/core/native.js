@@ -38,6 +38,9 @@ export const pullOps = async () => {
   }
 };
 export const getInsets = () => (plug ? safe(() => plug.getInsets(), null) : null);
+export const appVersion = () => (plug ? safe(() => plug.appVersion(), null) : Promise.resolve(null));
+export const installApk = (url) => plug.installApk({ url });
+export const onUpdateProgress = (fn) => plug?.addListener?.('updateProgress', (e) => fn(e.pct));
 export const setBars = (hex, lightIcons) => (plug ? safe(() => plug.setBars({ color: hex, light: lightIcons }), null) : null);
 /** ذخیره‌ی فایل در پوشه‌ی «دانلودها» (در وب‌ویو اندروید دانلود Blob کار نمی‌کند) */
 export const saveFileNative = (name, text, mime = 'application/json') => (plug ? safe(() => plug.saveFile({ name, data: text, mime }), null) : null);

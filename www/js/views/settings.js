@@ -8,7 +8,7 @@ import { isNative } from '../core/native.js';
 import { soundName } from '../core/sounds.js';
 import { cityById, EVERY } from '../core/weather.js';
 
-export const APP_VERSION = '۱٫۳٫۱';
+export const APP_VERSION = '۱٫۴٫۰';
 
 export const THEMES = [
   { id: 'aurora', n: 'شفق نیمه‌شب', c: ['#0b1024', '#7655f7', '#35ddf5'] },
@@ -50,6 +50,8 @@ export const settingsView = {
         ${row('شهر شما', cityById(s.weatherCity)?.name || 'انتخاب نشده', `<button class="btn sm" data-act="weather">${s.weatherCity ? 'تغییر' : 'انتخاب'}</button>`)}
         ${row('به‌روزرسانی هوا', (EVERY.find((e) => e[0] === (s.weatherEvery ?? 180)) || [0, ''])[1], `<button class="btn sm" data-act="widgets">تنظیم</button>`)}
         ${row('ویجت‌ها', 'کارها، هوا و هوای هفته', `<button class="btn sm primary" data-act="widgets">مشاهده و افزودن</button>`)}`)}
+
+      ${isNative ? group('به‌روزرسانی', 'cloud', row('نسخه‌ی برنامه', APP_VERSION, `<button class="btn sm primary" data-act="update">بررسی و نصب</button>`)) : ''}
 
       ${group('تقویم', 'calendar', row('تصحیح تاریخ قمری', 'اگر مناسبت‌های قمری یک روز جابه‌جا بود', `<div class="seg">${[[-1, '−۱'], [0, '۰'], [1, '+۱']].map(([v, n]) => `<button class="${(s.hijriShift || 0) === v ? 'on' : ''}" data-act="hijri" data-v="${v}">${n}</button>`).join('')}</div>`))}
 

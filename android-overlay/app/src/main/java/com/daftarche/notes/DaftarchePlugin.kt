@@ -158,6 +158,80 @@ class DaftarchePlugin : Plugin() {
         call.resolve()
     }
 
+    /** نسخه‌ی نصب‌شده */
+    @PluginMethod
+    fun appVersion(call: PluginCall) {
+        val o = JSObject()
+        try {
+            val i = context.packageManager.getPackageInfo(context.packageName, 0)
+            o.put("name", i.versionName ?: "")
+            o.put("code", if (Build.VERSION.SDK_INT >= 28) i.longVersionCode else i.versionCode.toLong())
+        } catch (e: Exception) {
+            o.put("name", ""); o.put("code", 0)
+        }
+        call.resolve(o)
+    }
+
+    /** دانلود APK نسخه‌ی جدید و باز کردن نصب‌کننده‌ی سیستم */
+    @PluginMethod
+    fun installApk(call: PluginCall) {
+        val url = call.getString("url")
+        if (url == null || !url.startsWith("https://")) {
+            call.reject("bad url")
+            return
+        }
+        if (Build.VERSION.SDK_INT >= 26 && !context.packageManager.canRequestPackageInstalls()) {
+            try {
+                val i = Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:" + context.packageName))
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(i)
+            } catch (e: Exception) { }
+            call.reject("need_permission")
+            return
+        }
+        Thread {
+            try {
+                val dir = java.io.File(context.cacheDir, "updates")
+                dir.mkdirs()
+                dir.listFiles()?.forEach { it.delete() }
+                val f = java.io.File(dir, "daftarche-update.apk")
+                val con = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                con.connectTimeout = 15000
+                con.readTimeout = 30000
+                val total = con.contentLength.toLong()
+                var done = 0L
+                var last = -1
+                con.inputStream.use { ins ->
+                    f.outputStream().use { out ->
+                        val buf = ByteArray(32 * 1024)
+                        while (true) {
+                            val n = ins.read(buf)
+                            if (n < 0) break
+                            out.write(buf, 0, n)
+                            done += n
+                            if (total > 0) {
+                                val pct = (done * 100 / total).toInt()
+                                if (pct != last) {
+                                    last = pct
+                                    val e = JSObject(); e.put("pct", pct)
+                                    notifyListeners("updateProgress", e)
+                                }
+                            }
+                        }
+                    }
+                }
+                val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".fileprovider", f)
+                val i = Intent(Intent.ACTION_VIEW)
+                i.setDataAndType(uri, "application/vnd.android.package-archive")
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(i)
+                call.resolve()
+            } catch (e: Exception) {
+                call.reject("download failed: " + (e.message ?: ""))
+            }
+        }.start()
+    }
+
     /** فاصله‌ی نوار وضعیت و ناوبری (به پیکسل CSS) برای تمام‌صفحه کردن برنامه */
     @PluginMethod
     fun getInsets(call: PluginCall) {

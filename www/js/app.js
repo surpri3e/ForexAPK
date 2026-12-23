@@ -10,6 +10,7 @@ import { icon } from './ui/icons.js';
 import { openLayer, confirmDialog, toast, hasLayer } from './ui/layers.js';
 import { home } from './views/home.js';
 import { calendar, calNav, calToday, calState, jumpMonth } from './views/calendar.js';
+import { checkUpdate } from './core/update.js';
 import { memosView, openMemo } from './views/memos.js';
 import { setHijriShift } from './core/holidays.js';
 import { notebooksView, notebookDetail, nbFilter, openNotebookEditor } from './views/notebooks.js';
@@ -17,7 +18,7 @@ import { remindersView } from './views/reminders.js';
 import { settingsView, trashView, THEMES } from './views/settings.js';
 import { openEditor } from './views/editor.js';
 import { pickTime } from './ui/pickers.js';
-import { pickSound, openWeather, openPermissions, addWidget, openWidgets, pushWidgetPrefs } from './views/sheets.js';
+import { pickSound, openWeather, openPermissions, addWidget, openWidgets, pushWidgetPrefs, openUpdate } from './views/sheets.js';
 import { openMenu, openQuick, openSearch } from './views/overlays.js';
 
 const $view = document.getElementById('view');
@@ -199,6 +200,7 @@ const actions = {
   perms: () => openPermissions(),
   'pin-widget': (el) => addWidget(el.dataset.kind),
   widgets: () => openWidgets(),
+  update: () => openUpdate(),
   hijri: (el) => setSettings({ hijriShift: +el.dataset.v }).then(() => (setHijriShift(+el.dataset.v), render({ keepScroll: true }))),
   'cal-jump': () => jumpMonth().then(() => render()),
   'test-notif': () => testNative().then(() => toast('تا ۵ ثانیه‌ی دیگر اعلان می‌آید')),
@@ -405,6 +407,16 @@ async function boot() {
   App?.addListener?.('appUrlOpen', (d) => handleLaunch(d.url));
   const launch = await Promise.resolve(App?.getLaunchUrl?.()).catch(() => null);
   handleLaunch(launch?.url || location.search);
+  // بررسی خودکار نسخه‌ی جدید (حداکثر هر ۱۲ ساعت)
+  if (isNative && Date.now() - (state.settings.updChecked || 0) > 12 * 3600 * 1000) {
+    setTimeout(async () => {
+      try {
+        const u = await checkUpdate();
+        await setSettings({ updChecked: Date.now() });
+        if (u.hasNew) { toast('نسخه‌ی جدید آماده است'); openUpdate(); }
+      } catch { /* آفلاین */ }
+    }, 4000);
+  }
   resume();
 
   if (!isNative && 'serviceWorker' in navigator && /^(https:|http:\/\/localhost)/.test(location.href.replace(/^http:\/\/127\.0\.0\.1/, 'http://localhost'))) {

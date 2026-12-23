@@ -282,3 +282,5 @@ button.cal-cell:active { transform: scale(.88); }
 .mc.on { box-shadow: 0 0 0 3px var(--accent); }
 .wd-range { width: 100%; accent-color: var(--accent); height: 28px; }
 .wd-val { float: inline-end; color: var(--accent-2); }
+.up-notes { white-space: pre-wrap; font: inherit; font-size: 13px; background: var(--glass-2); border-radius: 14px; padding: 10px 12px; margin: 8px 0 12px; max-height: 30vh; overflow: auto; }
+.up-bar { height: 8px; border-radius: 4px; background: var(--ring-track); overflow: hidden; margin: 10px 0; } .up-bar i { display: block; height: 100%; width: 0; background: var(--grad); transition: width .2s; }

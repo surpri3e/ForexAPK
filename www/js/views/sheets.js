@@ -3,11 +3,12 @@ import { openLayer, toast } from '../ui/layers.js';
 import { icon } from '../ui/icons.js';
 import { esc, fa, normFa } from '../core/util.js';
 import { state, setSettings } from '../core/store.js';
+import { checkUpdate } from '../core/update.js';
 import { SOUNDS, playSound, soundName } from '../core/sounds.js';
 import { CITIES, cityById, WX, cachedWeather, loadWeather, chooseCity, EVERY, everyMin } from '../core/weather.js';
 import {
   isNative, nativeStatus, requestNativePermissions, openExactAlarmSettings, openNotificationSettings,
-  openFullScreenSettings, openAutostart, pinWidget, setWidgetPrefs,
+  openFullScreenSettings, openAutostart, pinWidget, setWidgetPrefs, installApk, onUpdateProgress,
 } from '../core/native.js';
 
 /* ---------- انتخاب صدا ---------- */
@@ -226,6 +227,59 @@ export function openWidgets() {
         if (r) { await setSettings({ widgetRange: r.dataset.range }); await pushWidgetPrefs(); draw(); }
         else if (v) { await setSettings({ weatherEvery: +v.dataset.ev }); await pushWidgetPrefs(); draw(); }
         else if (a) addWidget(a.dataset.add);
+      });
+    },
+  });
+}
+
+/* ---------- به‌روزرسانی برنامه ---------- */
+export function openUpdate() {
+  return openLayer({
+    kind: 'sheet',
+    cls: 'picker up-sheet',
+    html: '<div class="grab"></div><div class="up-body"></div>',
+    onMount: (l) => {
+      const body = l.el.querySelector('.up-body');
+      let info = null;
+      const show = (html) => (body.innerHTML = `<div class="pk-top"><h3>به‌روزرسانی برنامه</h3></div>${html}`);
+      const run = async () => {
+        show('<p class="hint">در حال بررسی…</p>');
+        try {
+          info = await checkUpdate();
+        } catch {
+          show('<p class="hint">اتصال به اینترنت لازم است. دوباره تلاش کنید.</p><button class="btn primary" data-u="check">بررسی دوباره</button>');
+          return;
+        }
+        await setSettings({ updChecked: Date.now() });
+        if (!info.hasNew) {
+          show(`<p class="hint">نسخه‌ی شما (${fa(info.name || '')}) آخرین نسخه است ✓</p><button class="btn ghost" data-u="check">بررسی دوباره</button>`);
+          return;
+        }
+        show(`<p><b>نسخه‌ی جدید آماده است</b><br><small>${fa(info.tag || '')}</small></p>${info.notes ? `<pre class="up-notes">${esc(info.notes)}</pre>` : ''}<button class="btn primary" data-u="go">دانلود و نصب</button>
+          <p class="hint">بعد از دانلود، پنجره‌ی نصب اندروید باز می‌شود. اطلاعات شما حفظ می‌شود.</p>`);
+      };
+      run();
+      l.el.addEventListener('click', async (e) => {
+        const u = e.target.closest('[data-u]')?.dataset.u;
+        if (u === 'check') run();
+        else if (u === 'go' && info) {
+          show('<p class="hint up-p">در حال دانلود… ۰٪</p><div class="up-bar"><i></i></div>');
+          onUpdateProgress((p) => {
+            const t = body.querySelector('.up-p');
+            if (t) t.textContent = `در حال دانلود… ${fa(p)}٪`;
+            const b = body.querySelector('.up-bar i');
+            if (b) b.style.width = p + '%';
+          });
+          try {
+            await installApk(info.url);
+            show('<p class="hint">پنجره‌ی نصب باز شد. «به‌روزرسانی» را بزنید.</p>');
+          } catch (err) {
+            const m = String(err?.message || err);
+            show(m.includes('need_permission')
+              ? '<p class="hint">اجازه‌ی «نصب برنامه‌های ناشناس» را برای دفترچه روشن کنید و برگردید، سپس دوباره بزنید.</p><button class="btn primary" data-u="go">دوباره</button>'
+              : '<p class="hint">دانلود انجام نشد. دوباره تلاش کنید.</p><button class="btn primary" data-u="go">تلاش دوباره</button>');
+          }
+        }
       });
     },
   });
