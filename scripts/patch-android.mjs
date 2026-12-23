@@ -80,7 +80,7 @@ if (existsSync(stylesPath)) {
   if (!s.includes('windowSplashScreenBackground')) {
     s = s.replace(/(<style name="AppTheme\.NoActionBarLaunch"[^>]*>)[\s\S]*?(<\/style>)/,
       `<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#07050D</item>
+        <item name="windowSplashScreenBackground">#070B1B</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
         <item name="android:windowBackground">@drawable/splash</item>
