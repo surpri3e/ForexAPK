@@ -70,13 +70,18 @@ object WidgetUpdater {
         val td = Store.today(c)
         val left = td.count { !it.done }
         v.setTextViewText(R.id.w_left, if (td.isEmpty()) "برنامه‌ای نیست" else if (left == 0) "همه انجام شد ✓" else Fmt.fa("$left کار باقی‌مانده"))
+        if (Store.hidden(c)) {
+            v.setTextViewText(R.id.w_next_title, "• • • • • •")
+            v.setTextViewText(R.id.w_left, "🔒 مخفی")
+        }
         v.setOnClickPendingIntent(R.id.root, openApp(c, "home", 1))
         return v
     }
 
     /* ---------- متوسط و بزرگ: کارت‌های دو‌ستونه (امروز یا هفته) ---------- */
     private fun tasks(c: Context, d: Day, widgetId: Int, big: Boolean): RemoteViews {
-        val ok = Store.openKey(c)
+        val hidden = Store.hidden(c)
+        val ok = if (hidden) "" else Store.openKey(c)
         if (ok.isNotEmpty()) {
             val it = Store.find(c, ok)
             if (it != null) return detail(c, it, widgetId, big)
@@ -93,6 +98,9 @@ object WidgetUpdater {
         v.setProgressBar(R.id.w_progress, 100, d.pct, false)
         v.setOnClickPendingIntent(R.id.w_head, openApp(c, "home", if (big) 4 else 2))
         v.setOnClickPendingIntent(R.id.w_add, quickAdd(c, if (big) 5 else 3))
+        v.setOnClickPendingIntent(R.id.w_edit, quickEdit(c, if (big) 5 else 3))
+        v.setOnClickPendingIntent(R.id.w_eye, hideToggle(c, if (big) 5 else 3))
+        v.setImageViewResource(R.id.w_eye, if (hidden) R.drawable.ic_eye_off else R.drawable.ic_eye)
         v.setOnClickPendingIntent(R.id.w_range, rangeToggle(c, if (big) 7 else 6))
 
         val svc = Intent(c, WidgetListService::class.java).apply {
@@ -105,6 +113,23 @@ object WidgetUpdater {
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
         v.setPendingIntentTemplate(R.id.w_list, PendingIntent.getBroadcast(c, 9001, tpl, flags))
         return v
+    }
+
+    private fun quickEdit(c: Context, code: Int): PendingIntent {
+        val i = Intent(c, QuickAddActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK
+            putExtra("mode", "edit")
+            data = Uri.parse("daftarche://edit/$code")
+        }
+        return PendingIntent.getActivity(c, 8300 + code, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
+    private fun hideToggle(c: Context, code: Int): PendingIntent {
+        val i = Intent(c, WidgetActionReceiver::class.java).apply {
+            action = WidgetActionReceiver.ACTION_HIDE
+            data = Uri.parse("daftarche://hide/$code")
+        }
+        return PendingIntent.getBroadcast(c, 9500 + code, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
     private fun quickAdd(c: Context, code: Int): PendingIntent {

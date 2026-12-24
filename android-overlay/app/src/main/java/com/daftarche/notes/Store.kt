@@ -93,6 +93,10 @@ object Store {
     }
 
     /** کلید کاری که در ویجت باز (تمام‌متن) شده؛ خالی = حالت عادی */
+    /** حالت مخفی: عنوان کارها در ویجت پنهان می‌شود */
+    fun hidden(c: Context): Boolean = p(c).getBoolean("w_hide", false)
+    fun setHidden(c: Context, v: Boolean) { p(c).edit().putBoolean("w_hide", v).apply() }
+
     fun openKey(c: Context): String = p(c).getString("w_open", "") ?: ""
     fun setOpenKey(c: Context, k: String) { p(c).edit().putString("w_open", k).apply() }
     fun find(c: Context, key: String): Item? = items(c, 60).firstOrNull { it.key == key }
@@ -110,7 +114,7 @@ object Store {
         arr.put(o)
         snap.put("agenda", arr)
         var rem: Reminder? = null
-        if (time.isNotEmpty()) {
+        if (date.isNotEmpty() && time.isNotEmpty()) {
             try {
                 val t = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).parse("$date $time")
                 if (t != null && t.time > System.currentTimeMillis()) {
@@ -128,6 +132,56 @@ object Store {
         return rem
     }
 
+    /** ویرایش یک کار از ویجت (عنوان، تاریخ، ساعت). تغییر در صف می‌ماند تا برنامه آن را اعمال کند. */
+    @Synchronized
+    fun editTask(c: Context, key: String, title: String, date: String, time: String): Reminder? {
+        val snap = snapshot(c)
+        val arr = snap.optJSONArray("agenda") ?: JSONArray()
+        val id = key.substringBefore("@")
+        val newKey = "$id@$date"
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            if (o.optString("k") == key) {
+                o.put("k", newKey); o.put("title", title); o.put("date", date)
+                o.put("start", if (date.isEmpty()) "" else time)
+            }
+        }
+        snap.put("agenda", arr)
+        saveSnapshot(c, snap.toString())
+        var rem: Reminder? = null
+        if (date.isNotEmpty() && time.isNotEmpty()) {
+            try {
+                val t = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).parse("$date $time")
+                if (t != null && t.time > System.currentTimeMillis()) {
+                    rem = Reminder("$newKey|" + t.time, id, date, t.time, title, "ساعت " + Fmt.faHm(time), "none", true, "")
+                }
+            } catch (e: Exception) { }
+        }
+        if (rem != null) appendReminder(c, rem)
+        pushOp(c, JSONObject().apply { put("edit", true); put("k", key); put("title", title); put("date", date); put("time", time) })
+        return rem
+    }
+
+    @Synchronized
+    fun deleteTask(c: Context, key: String) {
+        val snap = snapshot(c)
+        val arr = snap.optJSONArray("agenda") ?: return
+        val out = JSONArray()
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            if (o.optString("k") != key) out.put(o)
+        }
+        snap.put("agenda", out)
+        saveSnapshot(c, snap.toString())
+        pushOp(c, JSONObject().apply { put("del", true); put("k", key) })
+    }
+
+    private fun pushOp(c: Context, op: JSONObject) {
+        val ops = try { JSONArray(p(c).getString(K_OPS, "[]")) } catch (e: Exception) { JSONArray() }
+        ops.put(op)
+        p(c).edit().putString(K_OPS, ops.toString()).apply()
+    }
+
     private fun items(c: Context, days: Int): List<Item> {
         val arr = snapshot(c).optJSONArray("agenda") ?: return emptyList()
         val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
@@ -137,7 +191,8 @@ object Store {
         val out = ArrayList<Item>()
         for (i in 0 until arr.length()) {
             val o = arr.optJSONObject(i) ?: continue
-            if (!valid.contains(o.optString("date"))) continue
+            val dt = o.optString("date")
+            if (dt.isNotEmpty() && !valid.contains(dt)) continue
             val sub = o.optJSONObject("sub")
             out.add(
                 Item(
@@ -156,7 +211,7 @@ object Store {
                 )
             )
         }
-        return out.sortedWith(compareBy<Item>({ it.date }, { it.start.ifEmpty { "99:99" } }))
+        return out.sortedWith(compareBy<Item>({ it.date.ifEmpty { "9999-99-99" } }, { it.start.ifEmpty { "99:99" } }))
     }
 
     fun reminders(c: Context): List<Reminder> {

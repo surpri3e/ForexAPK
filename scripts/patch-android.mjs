@@ -2,6 +2,7 @@
 // کارها: کپی کدهای Kotlin و منابع، فعال‌سازی Kotlin، امضای release، نسخه، تم Splash.
 import { readFileSync, writeFileSync, existsSync, cpSync, rmSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { nativeHash } from './native-hash.mjs';
 
 const A = 'android';
 if (!existsSync(A)) { console.error('پوشه‌ی android وجود ندارد. ابتدا: npx cap add android'); process.exit(1); }
@@ -22,6 +23,9 @@ for (const d of readdirSync(join(MAIN, 'res'))) {
     for (const f of ['ic_launcher_foreground.png']) { /* نگه می‌داریم؛ مال ماست */ }
   }
 }
+// هش کدهای بومی (برای تشخیص اینکه به‌روزرسانی سبک کافی است یا نصب کامل لازم است)
+writeFileSync(join(MAIN, 'res/values/native_hash.xml'), `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="native_hash" translatable="false">${nativeHash()}</string>\n</resources>\n`);
+
 // ic_launcher.xml قالب (adaptive قدیمی) را ما با نسخه‌ی خودمان جایگزین کرده‌ایم (anydpi-v26)
 rmSync(join(MAIN, 'res/drawable-v24/ic_launcher_foreground.xml'), { force: true });
 rmSync(join(MAIN, 'res/drawable/ic_launcher_background.xml'), { force: true });

@@ -50,7 +50,7 @@
 .all-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin: 6px 0 16px; }
 .all-card > div { flex: 1; } .all-card b { display: block; } .all-card small { color: var(--ink-3); font-size: 12.5px; }
 .ac-ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; color: var(--accent-3); background: color-mix(in srgb, var(--accent) 16%, transparent); }
-.shelf { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 16px; padding: 4px 6px 10px; }
+.shelf { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 4px 0 10px; }
 @media (min-width: 560px) { .shelf { grid-template-columns: repeat(3, 1fr); } }
 .filt { margin-bottom: 14px; }
 .grp { margin-bottom: 18px; }

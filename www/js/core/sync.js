@@ -1,6 +1,6 @@
 /* ساخت «تصویر لحظه‌ای» داده‌ها برای ویجت‌ها و زمان‌بندی بومی اندروید + اعمال تغییرات ویجت */
 import { state, getNote, saveNote, getNotebook, newNote } from './store.js';
-import { agendaRange, fireTimes, isDone, subProgress, setDone } from './agenda.js';
+import { agendaRange, fireTimes, isDone, subProgress, setDone, isLive } from './agenda.js';
 import { addDays, todayISO, jParts, MONTHS, WEEKDAYS, weekdayIdx } from './jalali.js';
 import { dayInfo, gregText } from './holidays.js';
 import { fa, debounce } from './util.js';
@@ -9,7 +9,10 @@ import { isNative, syncNative, pullOps } from './native.js';
 export function buildSnapshot() {
   const today = todayISO();
   const notes = state.notes;
-  const agenda = agendaRange(notes, addDays(today, -1), addDays(today, 45)).map(({ note: n, date }) => {
+  const dated = agendaRange(notes, addDays(today, -1), addDays(today, 45));
+  /* کارهای بدون تاریخ هم در ویجت دیده می‌شوند (تاریخ خالی) */
+  const undated = notes.filter((n) => isLive(n) && !n.date).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 40).map((n) => ({ note: n, date: '' }));
+  const agenda = [...dated, ...undated].map(({ note: n, date }) => {
     const sp = subProgress(n, date);
     return {
       k: `${n.id}@${date}`,
@@ -68,15 +71,37 @@ export async function applyWidgetOps() {
     if (op.add) {
       const t = String(op.title || '').trim();
       if (!t) continue;
-      const nn = newNote({ title: t, date: op.date || todayISO(), start: op.time || '' });
-      if (op.time) nn.reminder = { on: true, time: op.time, daysBefore: 0 };
+      const nn = newNote({ title: t, date: op.date || '', start: op.date ? op.time || '' : '' });
+      if (op.date && op.time) nn.reminder = { on: true, time: op.time, daysBefore: 0 };
       await saveNote(nn, { silent: true });
       n++;
       continue;
     }
-    const [id, date] = String(op.k).split('@');
+    const [id, date = ''] = String(op.k).split('@');
     const note = getNote(id);
-    if (!note || !date) continue;
+    if (!note) continue;
+    if (op.del) {
+      note.deleted = true;
+      note.deletedAt = Date.now();
+      await saveNote(note, { silent: true });
+      n++;
+      continue;
+    }
+    if (op.edit) {
+      const t = String(op.title || '').trim();
+      if (t) note.title = t;
+      if ('date' in op) {
+        note.date = op.date || '';
+        if (!note.date) note.repeat = { type: 'none', until: '' };
+      }
+      if ('time' in op) {
+        note.start = note.date ? op.time || '' : '';
+        note.reminder = { ...(note.reminder || { daysBefore: 0 }), on: !!(note.date && op.time), time: note.date ? op.time || '' : '' };
+      }
+      await saveNote(note, { silent: true });
+      n++;
+      continue;
+    }
     setDone(note, date, !!op.done);
     await saveNote(note, { silent: true });
     n++;

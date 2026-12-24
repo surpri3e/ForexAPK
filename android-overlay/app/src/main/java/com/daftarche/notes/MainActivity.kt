@@ -22,6 +22,7 @@ class MainActivity : BridgeActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        WebUpdater.beforeStart(this)
         registerPlugin(DaftarchePlugin::class.java)
         super.onCreate(savedInstanceState)
         Notifier.ensureChannel(this)

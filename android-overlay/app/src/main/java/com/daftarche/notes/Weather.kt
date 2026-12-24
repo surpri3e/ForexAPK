@@ -258,6 +258,7 @@ object Weather {
             else -> "روز عادی"
         }
         v.setTextViewText(R.id.cal_ev, txt)
+        v.setViewVisibility(R.id.cal_ev, if (txt == "روز عادی") android.view.View.GONE else android.view.View.VISIBLE)
     }
 
     fun renderAll(c: Context) {

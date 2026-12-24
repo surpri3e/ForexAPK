@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- در CI با هش واقعی کدهای بومی جایگزین می‌شود (scripts/patch-android.mjs) -->
+    <string name="native_hash" translatable="false">dev</string>
+</resources>

@@ -40,6 +40,11 @@ export const pullOps = async () => {
 export const getInsets = () => (plug ? safe(() => plug.getInsets(), null) : null);
 export const appVersion = () => (plug ? safe(() => plug.appVersion(), null) : Promise.resolve(null));
 export const installApk = (url) => plug.installApk({ url });
+/** به‌روزرسانی سبک: فقط فایل‌های وبِ تغییرکرده */
+export const webCheck = () => plug.webCheck();
+export const webApply = () => plug.webApply();
+export const webReload = () => plug.webReload();
+export const webOk = () => (plug ? safe(() => plug.webOk(), null) : null);
 export const onUpdateProgress = (fn) => plug?.addListener?.('updateProgress', (e) => fn(e.pct));
 export const setBars = (hex, lightIcons) => (plug ? safe(() => plug.setBars({ color: hex, light: lightIcons }), null) : null);
 /** ذخیره‌ی فایل در پوشه‌ی «دانلودها» (در وب‌ویو اندروید دانلود Blob کار نمی‌کند) */

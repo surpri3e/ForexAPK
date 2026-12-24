@@ -109,8 +109,7 @@ export function openNotebookEditor(id) {
     <div class="nbe-prev" id="nbe-prev">${preview()}</div>
     <div class="ed-sec"><label>نام</label><input class="field" name="name" value="${esc(d.name)}" maxlength="40" placeholder="نام دفترچه" autocomplete="off"/></div>
     <div class="ed-sec"><label>رنگ</label><div class="swatches">${NB_COLORS.map((c) => `<button type="button" class="sw-c ${c === d.color ? 'on' : ''}" data-color="${c}" style="--c:${c}"></button>`).join('')}</div></div>
-    <div class="ed-sec"><label>آیکون</label><div class="icon-grid">${NB_ICONS.map((i) => `<button type="button" class="ig ${i === d.icon ? 'on' : ''}" data-icon="${i}">${icon(i)}</button>`).join('')}</div></div>
-    <div class="ed-sec"><label>جلد</label><div class="chips scroll">${Object.entries(NB_COVERS).map(([k, l]) => `<button type="button" class="chip ${k === d.cover ? 'on' : ''}" data-cover="${k}">${l}</button>`).join('')}</div></div>`;
+    <div class="ed-sec"><label>آیکون</label><div class="icon-grid">${NB_ICONS.map((i) => `<button type="button" class="ig ${i === d.icon ? 'on' : ''}" data-icon="${i}">${icon(i)}</button>`).join('')}</div></div>`;
   openLayer({
     kind: 'sheet',
     cls: 'nbe',

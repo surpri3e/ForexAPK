@@ -169,7 +169,62 @@ class DaftarchePlugin : Plugin() {
         } catch (e: Exception) {
             o.put("name", ""); o.put("code", 0)
         }
+        o.put("web", WebUpdater.webBuild(context))
+        o.put("native", WebUpdater.nativeHash(context))
         call.resolve(o)
+    }
+
+    /** بررسی نسخه‌ی تازه: kind = none | web (به‌روزرسانی سبک) | apk (نصب کامل) */
+    @PluginMethod
+    fun webCheck(call: PluginCall) {
+        Thread {
+            try {
+                val r = WebUpdater.check(context)
+                val o = JSObject(r.toString())
+                call.resolve(o)
+            } catch (e: Exception) {
+                call.reject("check failed: " + (e.message ?: ""))
+            }
+        }.start()
+    }
+
+    /** دانلود فقط فایل‌های تغییرکرده و آماده‌سازی نسخه‌ی تازه‌ی وب */
+    @PluginMethod
+    fun webApply(call: PluginCall) {
+        Thread {
+            try {
+                var last = -1
+                val b = WebUpdater.apply(context) { pct ->
+                    if (pct != last) {
+                        last = pct
+                        val e = JSObject(); e.put("pct", pct)
+                        notifyListeners("updateProgress", e)
+                    }
+                }
+                val o = JSObject(); o.put("build", b)
+                call.resolve(o)
+            } catch (e: Exception) {
+                call.reject("apply failed: " + (e.message ?: ""))
+            }
+        }.start()
+    }
+
+    /** بارگذاری دوباره‌ی صفحه از نسخه‌ی تازه */
+    @PluginMethod
+    fun webReload(call: PluginCall) {
+        val dir = WebUpdater.activeDir(context)
+        if (dir.isEmpty()) { call.reject("no bundle"); return }
+        activity.runOnUiThread {
+            try { bridge.setServerBasePath(dir) } catch (e: Exception) { }
+        }
+        call.resolve()
+    }
+
+    /** نسخه‌ی وب با موفقیت بالا آمد (جلوی بازگشت خودکار را می‌گیرد) */
+    @PluginMethod
+    fun webOk(call: PluginCall) {
+        WebUpdater.confirm(context)
+        call.resolve()
     }
 
     /** دانلود APK نسخه‌ی جدید و باز کردن نصب‌کننده‌ی سیستم */

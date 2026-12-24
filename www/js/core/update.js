@@ -1,16 +1,28 @@
-/* به‌روزرسانی داخل برنامه: آخرین نسخه را از GitHub Releases می‌خواند */
-import { appVersion } from './native.js';
+/* به‌روزرسانی داخل برنامه (اندروید).
+ * دو نوع:
+ *  - web: فقط فایل‌های تغییرکرده‌ی وب دانلود می‌شود (چند کیلوبایت) و بدون نصب دوباره اعمال می‌شود؛
+ *  - apk: وقتی کد بومی (ویجت‌ها، مجوزها و …) عوض شده، APK کامل روی نسخه‌ی قبلی نصب می‌شود (اطلاعات حفظ می‌شود). */
+import { appVersion, webCheck } from './native.js';
 
 export const REPO = 'surpri3e/forexapk';
 
-/** {current, latest, hasNew, url, name, notes} یا null اگر بررسی نشد */
+/** {kind:'none'|'web'|'apk', hasNew, tag, notes, files, bytes, apkUrl, apkSize, name} */
 export async function checkUpdate() {
   const v = await appVersion();
-  const current = v?.code || 0;
-  const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' });
-  if (!r.ok) throw new Error('http ' + r.status);
-  const j = await r.json();
-  const latest = parseInt(String(j.tag_name || '').split('.').pop(), 10) || 0;
-  const apk = (j.assets || []).find((a) => /\.apk$/i.test(a.name));
-  return { current, name: v?.name || '', latest, hasNew: !!apk && latest > current, url: apk?.browser_download_url || '', notes: (j.body || '').trim(), tag: j.tag_name };
+  const r = await webCheck();
+  const kind = r?.kind || 'none';
+  return {
+    kind,
+    hasNew: kind === 'web' || kind === 'apk',
+    name: v?.name || '',
+    tag: r?.tag || '',
+    notes: String(r?.notes || '').trim(),
+    files: r?.files || 0,
+    bytes: r?.bytes || 0,
+    apkUrl: r?.apkUrl || '',
+    apkSize: r?.apkSize || 0,
+    url: r?.apkUrl || '',
+  };
 }
+
+export const sizeText = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1) + ' مگابایت' : Math.max(1, Math.round(b / 1024)) + ' کیلوبایت');

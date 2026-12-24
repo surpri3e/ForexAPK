@@ -6,7 +6,7 @@ import { fmtDate, todayISO, addDays, WEEKDAYS, weekdayIdx, jParts, MONTHS } from
 import { state } from '../core/store.js';
 import { weatherChipHtml } from './sheets.js';
 import { loadWeather } from '../core/weather.js';
-import { agendaOn, agendaRange, dayStats, overdueNotes, isDone } from '../core/agenda.js';
+import { agendaOn, agendaRange, dayStats, overdueNotes, isDone, isLive } from '../core/agenda.js';
 
 export function clockText() {
   const d = new Date();
@@ -26,6 +26,11 @@ export const home = {
       .filter((o) => !isDone(o.note, o.date))
       .slice(0, 12);
     const name = state.settings.name?.trim();
+    const undated = state.notes
+      .filter((n) => isLive(n) && !n.date && !isDone(n, ''))
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+      .slice(0, 30)
+      .map((n) => ({ note: n, date: '' }));
 
     return `<section class="home simple view-in">
       <header class="topbar">
@@ -46,10 +51,10 @@ export const home = {
       </div>
 
       <form class="quick-add" data-form="quick-today" data-day="0" data-time="">
-        <input name="t" placeholder="کار تازه بنویسید…" autocomplete="off" maxlength="120" />
+        <input name="t" placeholder="کار تازه بنویسید…" autocomplete="off" maxlength="120" enterkeyhint="done" />
         <button type="button" class="qa-chip" data-act="qa-day">امروز</button>
         <button type="button" class="qa-chip" data-act="qa-time">${icon('clock')}<span>ساعت</span></button>
-        <button class="qa-go" aria-label="افزودن">${icon('plus')}</button>
+        <button type="submit" class="qa-go" aria-label="افزودن">${icon('plus')}</button>
       </form>
 
       ${
@@ -65,6 +70,13 @@ export const home = {
         open.length || done.length
           ? `<ul class="tlist flat">${[...open, ...done].map((o) => taskRow(o)).join('')}</ul>`
           : emptyState({ ic: 'quill', title: 'امروز کاری ندارید', text: 'اولین کار را بالا بنویسید' })
+      }
+
+      ${
+        undated.length
+          ? `<h3 class="s-sec">بدون تاریخ</h3>
+             <ul class="tlist flat">${undated.map((o) => taskRow(o)).join('')}</ul>`
+          : ''
       }
 
       ${

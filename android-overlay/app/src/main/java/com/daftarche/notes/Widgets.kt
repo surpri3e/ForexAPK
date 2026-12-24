@@ -26,10 +26,12 @@ class WidgetListService : RemoteViewsService() {
         private var items: List<Item> = emptyList()
         private var lines: List<String> = emptyList()
         private var detail = false
+        private var hide = false
 
         override fun onCreate() {}
         override fun onDataSetChanged() {
-            val ok = Store.openKey(c)
+            hide = Store.hidden(c)
+            val ok = if (hide) "" else Store.openKey(c)
             val it = if (ok.isEmpty()) null else Store.find(c, ok)
             detail = it != null
             if (it != null) {
@@ -50,11 +52,22 @@ class WidgetListService : RemoteViewsService() {
             }
             val it = items[position]
             val v = RemoteViews(c.packageName, R.layout.widget_row)
+            if (hide) {
+                v.setImageViewResource(R.id.r_check, R.drawable.ic_check_off)
+                v.setTextViewText(R.id.r_title, "• • • • • • •".substring(0, 6 + (it.title.length % 4) * 2))
+                v.setTextColor(R.id.r_title, 0xFF7F8BC0.toInt())
+                v.setViewVisibility(R.id.r_time, android.view.View.GONE)
+                v.setViewVisibility(R.id.r_note, android.view.View.GONE)
+                v.setViewVisibility(R.id.r_flag, android.view.View.GONE)
+                v.setInt(R.id.r_bar, "setBackgroundColor", 0xFF4A5599.toInt())
+                v.setOnClickFillInIntent(R.id.r_root, Intent().putExtra("key", "").putExtra("hidden", true))
+                return v
+            }
             v.setImageViewResource(R.id.r_check, if (it.done) R.drawable.ic_check_on else R.drawable.ic_check_off)
             v.setTextViewText(R.id.r_title, WidgetUpdater.title(it))
             v.setTextColor(R.id.r_title, if (it.done) 0xFF7F8BC0.toInt() else 0xFFF4F7FF.toInt())
             val clock = if (it.start.isEmpty()) "" else Fmt.faHm(it.start) + (if (it.end.isEmpty()) "" else " – " + Fmt.faHm(it.end))
-            val time = if (Store.range(c) == "week" && it.date != Store.todayIso()) (Fmt.dayName(it.date) + (if (clock.isEmpty()) "" else " · $clock")) else clock
+            val time = if (it.date.isEmpty()) "بدون تاریخ" else if (Store.range(c) == "week" && it.date != Store.todayIso()) (Fmt.dayName(it.date) + (if (clock.isEmpty()) "" else " · $clock")) else clock
             v.setTextViewText(R.id.r_time, time)
             v.setViewVisibility(R.id.r_time, if (time.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE)
             v.setInt(R.id.r_bar, "setBackgroundColor", WidgetUpdater.parseColor(it.color))

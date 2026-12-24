@@ -3,7 +3,7 @@ import { load, state, onChange, mutateNote, getNote, saveNote, trashNote, restor
 import { isDone, setDone, overdueNotes, agendaOn } from './core/agenda.js';
 import { todayISO, addDays } from './core/jalali.js';
 import { fa, downloadBlob, vibrate } from './core/util.js';
-import { isNative, getInsets, setBars, appPlugin, testNative, requestNativePermissions, saveFileNative, openExactAlarmSettings } from './core/native.js';
+import { isNative, getInsets, setBars, appPlugin, testNative, requestNativePermissions, saveFileNative, openExactAlarmSettings, webOk } from './core/native.js';
 import { pushSnapshot, applyWidgetOps } from './core/sync.js';
 import { startWebReminders, requestPermission, permissionState } from './core/reminders.js';
 import { icon } from './ui/icons.js';
@@ -183,9 +183,9 @@ const actions = {
   'edit-next': (el) => openEditor({ id: el.dataset.note, occDate: el.dataset.date }),
   'qa-day': (el) => {
     const f = el.closest('form');
-    f.dataset.day = f.dataset.day === '0' ? '1' : '0';
-    el.textContent = f.dataset.day === '0' ? 'امروز' : 'فردا';
-    el.classList.toggle('on', f.dataset.day === '1');
+    f.dataset.day = { 0: '1', 1: 'n', n: '0' }[f.dataset.day] || '0';
+    el.textContent = { 0: 'امروز', 1: 'فردا', n: 'بدون تاریخ' }[f.dataset.day];
+    el.classList.toggle('on', f.dataset.day !== '0');
   },
   'qa-time': async (el) => {
     const f = el.closest('form');
@@ -264,6 +264,14 @@ document.addEventListener('click', (e) => {
   }
 });
 
+/* با کیبورد باز، لمس دکمه نباید فوکوس ورودی را بگیرد (در اندروید چیدمان می‌پرد و کلیک گم می‌شود) */
+$view.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.quick-add button')) e.preventDefault();
+});
+$view.addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'mouse' && e.target.closest('.quick-add button') && document.activeElement?.closest?.('.quick-add')) e.preventDefault();
+});
+
 $view.addEventListener('submit', async (e) => {
   const f = e.target.closest('[data-form="quick-today"]');
   if (!f) return;
@@ -272,8 +280,8 @@ $view.addEventListener('submit', async (e) => {
   if (!t) return;
   f.t.value = '';
   const time = f.dataset.time || '';
-  const date = f.dataset.day === '1' ? addDays(todayISO(), 1) : todayISO();
-  await saveNote(newNote({ title: t, date, start: time, reminder: { on: !!time, time, daysBefore: 0 } }));
+  const date = f.dataset.day === 'n' ? '' : f.dataset.day === '1' ? addDays(todayISO(), 1) : todayISO();
+  await saveNote(newNote({ title: t, date, start: date ? time : '', reminder: { on: !!(date && time), time: date ? time : '', daysBefore: 0 } }));
   f.dataset.time = '';
   f.dataset.day = '0';
   vibrate(8);
@@ -339,9 +347,9 @@ async function playIntro() {
   if (skip) return el.remove();
   sessionStorage.setItem('dft-intro', '1');
   el.classList.add('play');
-  await new Promise((r) => setTimeout(r, 1900));
+  await new Promise((r) => setTimeout(r, 650));
   el.classList.add('out');
-  setTimeout(() => el.remove(), 700);
+  setTimeout(() => el.remove(), 320);
 }
 
 async function boot() {
@@ -413,11 +421,12 @@ async function boot() {
       try {
         const u = await checkUpdate();
         await setSettings({ updChecked: Date.now() });
-        if (u.hasNew) { toast('نسخه‌ی جدید آماده است'); openUpdate(); }
+        if (u.hasNew) { toast(u.kind === 'web' ? 'به‌روزرسانی سبک آماده است' : 'نسخه‌ی جدید آماده است'); openUpdate(); }
       } catch { /* آفلاین */ }
     }, 4000);
   }
   resume();
+  webOk(); // نسخه‌ی وب بالا آمد؛ جلوی بازگشت خودکار به نسخه‌ی قبل را می‌گیرد
 
   if (!isNative && 'serviceWorker' in navigator && /^(https:|http:\/\/localhost)/.test(location.href.replace(/^http:\/\/127\.0\.0\.1/, 'http://localhost'))) {
     navigator.serviceWorker.register('sw.js').catch(() => {});

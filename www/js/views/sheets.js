@@ -3,12 +3,12 @@ import { openLayer, toast } from '../ui/layers.js';
 import { icon } from '../ui/icons.js';
 import { esc, fa, normFa } from '../core/util.js';
 import { state, setSettings } from '../core/store.js';
-import { checkUpdate } from '../core/update.js';
+import { checkUpdate, sizeText } from '../core/update.js';
 import { SOUNDS, playSound, soundName } from '../core/sounds.js';
 import { CITIES, cityById, WX, cachedWeather, loadWeather, chooseCity, EVERY, everyMin } from '../core/weather.js';
 import {
   isNative, nativeStatus, requestNativePermissions, openExactAlarmSettings, openNotificationSettings,
-  openFullScreenSettings, openAutostart, pinWidget, setWidgetPrefs, installApk, onUpdateProgress,
+  openFullScreenSettings, openAutostart, pinWidget, setWidgetPrefs, installApk, onUpdateProgress, webApply, webReload,
 } from '../core/native.js';
 
 /* ---------- انتخاب صدا ---------- */
@@ -242,6 +242,16 @@ export function openUpdate() {
       const body = l.el.querySelector('.up-body');
       let info = null;
       const show = (html) => (body.innerHTML = `<div class="pk-top"><h3>به‌روزرسانی برنامه</h3></div>${html}`);
+      const progress = (label) => {
+        show(`<p class="hint up-p">${label} ۰٪</p><div class="up-bar"><i></i></div>`);
+        onUpdateProgress((p) => {
+          const t = body.querySelector('.up-p');
+          if (t) t.textContent = `${label} ${fa(p)}٪`;
+          const b = body.querySelector('.up-bar i');
+          if (b) b.style.width = p + '%';
+        });
+      };
+      const apkBtn = () => (info?.apkUrl ? `<button class="btn ghost" data-u="apk">نصب کامل (${fa(sizeText(info.apkSize || 0))})</button>` : '');
       const run = async () => {
         show('<p class="hint">در حال بررسی…</p>');
         try {
@@ -252,34 +262,49 @@ export function openUpdate() {
         }
         await setSettings({ updChecked: Date.now() });
         if (!info.hasNew) {
-          show(`<p class="hint">نسخه‌ی شما (${fa(info.name || '')}) آخرین نسخه است ✓</p><button class="btn ghost" data-u="check">بررسی دوباره</button>`);
+          show(`<p class="hint">نسخه‌ی شما آخرین نسخه است ✓</p><button class="btn ghost" data-u="check">بررسی دوباره</button>`);
           return;
         }
-        show(`<p><b>نسخه‌ی جدید آماده است</b><br><small>${fa(info.tag || '')}</small></p>${info.notes ? `<pre class="up-notes">${esc(info.notes)}</pre>` : ''}<button class="btn primary" data-u="go">دانلود و نصب</button>
-          <p class="hint">بعد از دانلود، پنجره‌ی نصب اندروید باز می‌شود. اطلاعات شما حفظ می‌شود.</p>`);
+        const notes = info.notes ? `<pre class="up-notes">${esc(info.notes)}</pre>` : '';
+        if (info.kind === 'web') {
+          show(`<p><b>نسخه‌ی جدید آماده است</b><br><small>به‌روزرسانی سبک · فقط ${fa(sizeText(info.bytes || 1024))} دانلود می‌شود</small></p>${notes}
+            <button class="btn primary" data-u="web">بروزرسانی</button>
+            <p class="hint">برنامه نیازی به نصب دوباره ندارد و اطلاعات شما حفظ می‌شود.</p>`);
+        } else {
+          show(`<p><b>نسخه‌ی جدید آماده است</b><br><small>این نسخه قابلیت‌های تازه‌ی سیستمی دارد (مثل ویجت‌ها) و باید کامل نصب شود</small></p>${notes}
+            <button class="btn primary" data-u="apk">دانلود و نصب (${fa(sizeText(info.apkSize || 0))})</button>
+            <p class="hint">روی نسخه‌ی فعلی نصب می‌شود و اطلاعات شما حفظ می‌شود.</p>`);
+        }
+      };
+      const doApk = async () => {
+        progress('در حال دانلود…');
+        try {
+          await installApk(info.apkUrl);
+          show('<p class="hint">پنجره‌ی نصب باز شد. «به‌روزرسانی» را بزنید.</p>');
+        } catch (err) {
+          const m = String(err?.message || err);
+          show(m.includes('need_permission')
+            ? '<p class="hint">اجازه‌ی «نصب برنامه‌های ناشناس» را برای دفترچه روشن کنید و برگردید، سپس دوباره بزنید.</p><button class="btn primary" data-u="apk">دوباره</button>'
+            : '<p class="hint">دانلود انجام نشد. دوباره تلاش کنید.</p><button class="btn primary" data-u="apk">تلاش دوباره</button>');
+        }
+      };
+      const doWeb = async () => {
+        progress('در حال دریافت…');
+        try {
+          await webApply();
+          show('<p class="hint">آماده شد؛ برنامه دوباره باز می‌شود…</p>');
+          setTimeout(() => webReload().catch(() => {}), 350);
+        } catch {
+          show(`<p class="hint">به‌روزرسانی سبک انجام نشد. می‌توانید دوباره تلاش کنید یا نسخه‌ی کامل را روی برنامه‌ی فعلی نصب کنید.</p>
+            <button class="btn primary" data-u="web">تلاش دوباره</button>${apkBtn()}`);
+        }
       };
       run();
-      l.el.addEventListener('click', async (e) => {
+      l.el.addEventListener('click', (e) => {
         const u = e.target.closest('[data-u]')?.dataset.u;
         if (u === 'check') run();
-        else if (u === 'go' && info) {
-          show('<p class="hint up-p">در حال دانلود… ۰٪</p><div class="up-bar"><i></i></div>');
-          onUpdateProgress((p) => {
-            const t = body.querySelector('.up-p');
-            if (t) t.textContent = `در حال دانلود… ${fa(p)}٪`;
-            const b = body.querySelector('.up-bar i');
-            if (b) b.style.width = p + '%';
-          });
-          try {
-            await installApk(info.url);
-            show('<p class="hint">پنجره‌ی نصب باز شد. «به‌روزرسانی» را بزنید.</p>');
-          } catch (err) {
-            const m = String(err?.message || err);
-            show(m.includes('need_permission')
-              ? '<p class="hint">اجازه‌ی «نصب برنامه‌های ناشناس» را برای دفترچه روشن کنید و برگردید، سپس دوباره بزنید.</p><button class="btn primary" data-u="go">دوباره</button>'
-              : '<p class="hint">دانلود انجام نشد. دوباره تلاش کنید.</p><button class="btn primary" data-u="go">تلاش دوباره</button>');
-          }
-        }
+        else if (u === 'web' && info) doWeb();
+        else if (u === 'apk' && info) doApk();
       });
     },
   });

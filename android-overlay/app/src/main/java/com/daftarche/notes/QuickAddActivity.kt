@@ -1,6 +1,7 @@
 package com.daftarche.notes
 
 import android.app.Activity
+import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.graphics.Color
 import android.graphics.Typeface
@@ -16,18 +17,26 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-/** پنجره‌ی کوچک «افزودن سریع» از روی ویجت؛ بدون باز شدن برنامه */
+/**
+ * پنجره‌ی کوچک روی ویجت (بدون باز شدن برنامه):
+ *  - حالت افزودن: عنوان + روز (یا «بدون تاریخ») + ساعت
+ *  - حالت ویرایش (دکمه‌ی مداد): انتخاب یک کار، سپس اصلاح عنوان، تاریخ و ساعت یا حذف
+ */
 class QuickAddActivity : Activity() {
-    private var dayOffset = 0
+    private var selDate = ""          // خالی = بدون تاریخ
     private var time = ""
+    private var editKey = ""
     private val dayChips = ArrayList<TextView>()
     private lateinit var timeChip: TextView
+    private lateinit var card: LinearLayout
+    private val iso = SimpleDateFormat("yyyy-MM-dd", Locale.US)
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
@@ -50,6 +59,42 @@ class QuickAddActivity : Activity() {
         t.background = if (on) bg("#35DDF5", 14) else bg("#2C3677", 14, "#4435DDF5")
     }
 
+    private fun gap(h: Int) = View(this).apply { layoutParams = LinearLayout.LayoutParams(1, dp(h)) }
+
+    private fun heading(t: String) = TextView(this).apply {
+        text = t
+        setTextColor(Color.parseColor("#F4F7FF"))
+        textSize = 17f
+        setTypeface(typeface, Typeface.BOLD)
+    }
+
+    private fun dateAfter(days: Int): String {
+        val c = Calendar.getInstance()
+        c.add(Calendar.DAY_OF_YEAR, days)
+        return iso.format(c.time)
+    }
+
+    private fun dateLabel(d: String): String {
+        if (d.isEmpty()) return "بدون تاریخ"
+        return try {
+            val t = iso.parse(d)
+            if (t == null) d else if (d == iso.format(Calendar.getInstance().time)) "امروز" else Fmt.dayMonth(t.time)
+        } catch (e: Exception) { d }
+    }
+
+    private fun applyFont() {
+        if (Build.VERSION.SDK_INT >= 26) {
+            try {
+                val f = resources.getFont(R.font.digi_sarvenaz)
+                fun apply(v: View) {
+                    if (v is TextView) v.typeface = f
+                    if (v is ViewGroup) for (i in 0 until v.childCount) apply(v.getChildAt(i))
+                }
+                apply(card)
+            } catch (e: Exception) { }
+        }
+    }
+
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         setFinishOnTouchOutside(true)
@@ -59,7 +104,7 @@ class QuickAddActivity : Activity() {
         window.attributes = window.attributes.apply { y = dp(70) }
 
         val outer = LinearLayout(this).apply { setPadding(dp(12), 0, dp(12), 0) }
-        val card = LinearLayout(this).apply {
+        card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(dp(18), dp(16), dp(18), dp(18))
@@ -68,12 +113,84 @@ class QuickAddActivity : Activity() {
                 setStroke(dp(1), Color.parseColor("#665D6BFF"))
             }
         }
-        val title = TextView(this).apply {
-            text = "کار تازه"
-            setTextColor(Color.parseColor("#F4F7FF"))
-            textSize = 17f
-            setTypeface(typeface, Typeface.BOLD)
+        outer.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        setContentView(outer)
+
+        if (intent.getStringExtra("mode") == "edit") {
+            if (Store.hidden(this)) {
+                Toast.makeText(this, "ابتدا حالت مخفی را بردارید", Toast.LENGTH_SHORT).show()
+                finish()
+                return
+            }
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            showPicker()
+        } else {
+            selDate = dateAfter(0)
+            showForm(null)
         }
+    }
+
+    /* ---------- انتخاب کاری که باید ویرایش شود ---------- */
+    private fun showPicker() {
+        card.removeAllViews()
+        card.addView(heading("ویرایش کدام کار؟"))
+        card.addView(gap(10))
+        val items = Store.widgetItems(this)
+        if (items.isEmpty()) {
+            card.addView(TextView(this).apply {
+                text = "کاری برای ویرایش نیست"
+                setTextColor(Color.parseColor("#A8B3E0"))
+                textSize = 14f
+                setPadding(0, dp(12), 0, dp(12))
+            })
+        } else {
+            val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            for (task in items) {
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = bg("#1A2255", 14, "#3335DDF5")
+                    setPadding(dp(14), dp(10), dp(14), dp(10))
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(8) }
+                }
+                row.addView(TextView(this).apply {
+                    text = task.title
+                    setTextColor(Color.parseColor("#F4F7FF"))
+                    textSize = 14f
+                    setTypeface(typeface, Typeface.BOLD)
+                    maxLines = 2
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                })
+                val sub = dateLabel(task.date) + (if (task.start.isEmpty()) "" else " · " + Fmt.faHm(task.start))
+                row.addView(TextView(this).apply {
+                    text = sub
+                    setTextColor(Color.parseColor("#35DDF5"))
+                    textSize = 11f
+                })
+                row.setOnClickListener { showForm(task) }
+                list.addView(row)
+            }
+            val sv = ScrollView(this).apply {
+                addView(list)
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(300))
+            }
+            card.addView(sv)
+        }
+        applyFont()
+    }
+
+    /* ---------- فرم افزودن/ویرایش ---------- */
+    private fun showForm(item: Item?) {
+        card.removeAllViews()
+        dayChips.clear()
+        editKey = item?.key ?: ""
+        if (item != null) {
+            selDate = item.date
+            time = item.start
+        } else {
+            time = ""
+        }
+        card.addView(heading(if (item == null) "کار تازه" else "ویرایش کار"))
+        card.addView(gap(10))
         val input = EditText(this).apply {
             hint = "چه کاری دارید؟"
             setHintTextColor(Color.parseColor("#8790B8"))
@@ -85,25 +202,69 @@ class QuickAddActivity : Activity() {
             setPadding(dp(14), dp(12), dp(14), dp(12))
             gravity = Gravity.START or Gravity.CENTER_VERTICAL
             textDirection = View.TEXT_DIRECTION_RTL
+            if (item != null) { setText(item.title); setSelection(item.title.length) }
         }
-        val days = arrayOf("امروز", "فردا", "پس‌فردا", "۳ روز بعد", "هفته‌ی بعد")
-        val offs = intArrayOf(0, 1, 2, 3, 7)
+        card.addView(input)
+        card.addView(gap(12))
+
+        val names = ArrayList<String>()
+        val dates = ArrayList<String>()
+        names.add("امروز"); dates.add(dateAfter(0))
+        names.add("فردا"); dates.add(dateAfter(1))
+        names.add("پس‌فردا"); dates.add(dateAfter(2))
+        names.add("۳ روز بعد"); dates.add(dateAfter(3))
+        names.add("هفته‌ی بعد"); dates.add(dateAfter(7))
+        names.add("بدون تاریخ"); dates.add("")
+        // در ویرایش: اگر تاریخ فعلی جزو گزینه‌ها نیست، آن را هم نشان بده
+        if (item != null && item.date.isNotEmpty() && !dates.contains(item.date)) {
+            names.add(0, dateLabel(item.date)); dates.add(0, item.date)
+        }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
-        for (i in days.indices) {
-            val c = chip(days[i], i == 0)
-            c.setOnClickListener { dayOffset = offs[i]; dayChips.forEachIndexed { j, t -> applySel(t, j == i) } }
+        for (i in names.indices) {
+            val c = chip(names[i], dates[i] == selDate)
+            c.setOnClickListener {
+                selDate = dates[i]
+                dayChips.forEach { t -> applySel(t, t === c) }
+                if (selDate.isEmpty()) { time = ""; timeChip.text = "ساعت (اختیاری)"; applySel(timeChip, false) }
+            }
             dayChips.add(c); row.addView(c)
         }
-        timeChip = chip("ساعت (اختیاری)", false)
+        // تاریخ دلخواه
+        val pick = chip("📅 تاریخ دیگر", false)
+        pick.setOnClickListener {
+            val cal = Calendar.getInstance()
+            try { if (selDate.isNotEmpty()) iso.parse(selDate)?.let { cal.time = it } } catch (e: Exception) { }
+            DatePickerDialog(this, { _, y, m, d ->
+                val cc = Calendar.getInstance(); cc.set(y, m, d)
+                selDate = iso.format(cc.time)
+                dayChips.forEach { t -> applySel(t, false) }
+                pick.text = "📅 " + dateLabel(selDate)
+                applySel(pick, true)
+            }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show()
+        }
+        row.addView(pick)
+        val hs = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row); layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        card.addView(hs)
+        card.addView(gap(12))
+
+        timeChip = chip(if (time.isEmpty()) "ساعت (اختیاری)" else "⏰ " + Fmt.faHm(time), time.isNotEmpty())
         timeChip.setOnClickListener {
             val cal = Calendar.getInstance()
-            TimePickerDialog(this, { _, h, m -> time = String.format(Locale.US, "%02d:%02d", h, m); timeChip.text = "⏰ " + Fmt.faHm(time); applySel(timeChip, true) }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), true).show()
+            TimePickerDialog(this, { _, h, m ->
+                time = String.format(Locale.US, "%02d:%02d", h, m)
+                timeChip.text = "⏰ " + Fmt.faHm(time)
+                applySel(timeChip, true)
+                if (selDate.isEmpty()) {
+                    selDate = dateAfter(0)
+                    dayChips.forEachIndexed { j, t -> applySel(t, dates.getOrNull(j) == selDate) }
+                }
+            }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), true).show()
         }
         timeChip.setOnLongClickListener { time = ""; timeChip.text = "ساعت (اختیاری)"; applySel(timeChip, false); true }
-        val hs = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row); layoutDirection = View.LAYOUT_DIRECTION_RTL }
+
         val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; gravity = Gravity.CENTER_VERTICAL }
         val save = TextView(this).apply {
-            text = "افزودن ✓"
+            text = if (item == null) "افزودن ✓" else "ذخیره ✓"
             setTextColor(Color.WHITE)
             textSize = 15f
             setTypeface(typeface, Typeface.BOLD)
@@ -113,42 +274,59 @@ class QuickAddActivity : Activity() {
         }
         row2.addView(timeChip)
         row2.addView(save)
+        card.addView(row2)
 
-        fun gap(h: Int) = View(this).apply { layoutParams = LinearLayout.LayoutParams(1, dp(h)) }
-        card.addView(title); card.addView(gap(10)); card.addView(input); card.addView(gap(12)); card.addView(hs); card.addView(gap(12)); card.addView(row2)
-        outer.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        setContentView(outer)
-
-        // فونت برنامه
-        if (Build.VERSION.SDK_INT >= 26) {
-            try {
-                val f = resources.getFont(R.font.digi_sarvenaz)
-                fun apply(v: View) {
-                    if (v is TextView) v.typeface = f
-                    if (v is ViewGroup) for (i in 0 until v.childCount) apply(v.getChildAt(i))
+        if (item != null) {
+            card.addView(gap(10))
+            var armed = false
+            val del = TextView(this).apply {
+                text = "حذف این کار"
+                setTextColor(Color.parseColor("#FF8A8F"))
+                textSize = 13f
+                gravity = Gravity.CENTER
+                background = bg("#2A1B3A", 14, "#55FF6B73")
+                setPadding(dp(14), dp(10), dp(14), dp(10))
+            }
+            del.setOnClickListener {
+                if (!armed) {
+                    armed = true
+                    del.text = "برای حذف، دوباره بزنید"
+                } else {
+                    Store.deleteTask(this, item.key)
+                    Scheduler.scheduleAll(this)
+                    WidgetUpdater.updateAll(this)
+                    Toast.makeText(this, "حذف شد", Toast.LENGTH_SHORT).show()
+                    finish()
                 }
-                apply(card)
-            } catch (e: Exception) { }
+            }
+            card.addView(del, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
+
+        applyFont()
 
         val submit = {
             val t = input.text.toString().trim()
             if (t.isEmpty()) {
                 Toast.makeText(this, "عنوان را بنویسید", Toast.LENGTH_SHORT).show()
             } else {
-                val cal = Calendar.getInstance()
-                cal.add(Calendar.DAY_OF_YEAR, dayOffset)
-                val date = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cal.time)
-                Store.addTask(this, t, date, time)
+                val tm = if (selDate.isEmpty()) "" else time
+                if (item == null) {
+                    Store.addTask(this, t, selDate, tm)
+                    Toast.makeText(this, "اضافه شد", Toast.LENGTH_SHORT).show()
+                } else {
+                    Store.editTask(this, item.key, t, selDate, tm)
+                    Toast.makeText(this, "ذخیره شد", Toast.LENGTH_SHORT).show()
+                }
                 Scheduler.scheduleAll(this)
                 WidgetUpdater.updateAll(this)
-                Toast.makeText(this, "اضافه شد", Toast.LENGTH_SHORT).show()
                 finish()
             }
         }
         save.setOnClickListener { submit() }
         input.setOnEditorActionListener { _, _, _ -> submit(); true }
-        input.requestFocus()
-        input.postDelayed({ (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(input, 0) }, 250)
+        if (item == null) {
+            input.requestFocus()
+            input.postDelayed({ (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(input, 0) }, 250)
+        }
     }
 }
