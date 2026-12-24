@@ -13,6 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: daftarche
+          fetch-depth: 20
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -70,7 +71,7 @@ jobs:
           cp android/app/build/outputs/apk/release/*.apk out/Daftarche-1.0.${{ github.run_number }}.apk
           node scripts/make-web-manifest.mjs ${{ github.run_number }} ${{ github.sha }} out/web-manifest.json
           (cd www && zip -qr ../out/web-bundle.zip .)
-          git log -1 --pretty=%B | grep -v '^Co-Authored-By\|^Claude-Session' > out/notes.txt || true
+          git log -4 --pretty='• %s' > out/notes.txt || true
       - uses: actions/upload-artifact@v4
         with:
           name: Daftarche-apk
