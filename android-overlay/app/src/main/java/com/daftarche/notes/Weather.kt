@@ -236,8 +236,8 @@ object Weather {
                     v.setTextViewText(r[3], deg(d.min))
                 }
             }
-            fillCal(c, v)
-            mgr.updateAppWidget(id, v)
+            try { fillCal(c, v) } catch (e: Exception) { }
+            try { mgr.updateAppWidget(id, v) } catch (e: Exception) { }
         }
     }
 
