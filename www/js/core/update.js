@@ -4,7 +4,7 @@
  *  - apk: وقتی کد بومی (ویجت‌ها، مجوزها و …) عوض شده، APK کامل روی نسخه‌ی قبلی نصب می‌شود (اطلاعات حفظ می‌شود). */
 import { appVersion, webCheck } from './native.js';
 
-export const REPO = 'surpri3e/forexapk';
+export const REPO = 'surpri3e/ForexAPK';
 
 /** {kind:'none'|'web'|'apk', hasNew, tag, notes, files, bytes, apkUrl, apkSize, name} */
 export async function checkUpdate() {

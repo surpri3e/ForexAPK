@@ -17,7 +17,7 @@ import java.util.zip.ZipInputStream
  *  - اگر نسخه‌ی جدید بالا نیاید، خودکار به نسخه‌ی داخل برنامه برمی‌گردد.
  */
 object WebUpdater {
-    private const val REPO = "surpri3e/forexapk"
+    private const val REPO = "surpri3e/ForexAPK"
     private const val PREFS = "daftarche_ota"
     private const val CAP = "CapWebViewSettings"
     private const val CAP_KEY = "serverBasePath"
