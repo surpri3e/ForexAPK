@@ -9,6 +9,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.SystemClock
 import android.widget.RemoteViews
 import org.json.JSONArray
@@ -16,6 +17,7 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -257,6 +259,7 @@ object Weather {
             try { fillCal(c, v) } catch (e: Exception) { }
             try { mgr.updateAppWidget(id, v) } catch (e: Exception) { }
         }
+        schedulePrayer(c)
     }
 
     private val GMONTHS = arrayOf("ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن", "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر")
@@ -287,6 +290,96 @@ object Weather {
         }
         v.setTextViewText(R.id.cal_ev, txt)
         v.setViewVisibility(R.id.cal_ev, if (txt.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE)
+        try { fillPrayer(c, v) } catch (e: Exception) { }
+    }
+
+    /* ---------- اوقات شرعی (مثل ویجت مرجع: صبح، طلوع، ظهر، مغرب، نیمه‌شب + شمارش معکوس) ---------- */
+    private val PR_IDX = intArrayOf(0, 1, 2, 4, 6)
+    private val PR_NAMES = arrayOf("اذان صبح", "طلوع", "اذان ظهر", "اذان مغرب", "نیمه‌شب")
+    private val PR_IDS = arrayOf(
+        intArrayOf(R.id.pr1_n, R.id.pr1_t), intArrayOf(R.id.pr2_n, R.id.pr2_t), intArrayOf(R.id.pr3_n, R.id.pr3_t),
+        intArrayOf(R.id.pr4_n, R.id.pr4_t), intArrayOf(R.id.pr5_n, R.id.pr5_t),
+    )
+
+    private fun isoOf(cal: Calendar): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cal.time)
+    private fun hmText(m: Int): String = Fmt.fa(String.format(Locale.US, "%02d:%02d", m / 60, m % 60))
+
+    private fun dayStart(cal: Calendar): Long {
+        val d = cal.clone() as Calendar
+        d.set(Calendar.HOUR_OF_DAY, 0); d.set(Calendar.MINUTE, 0); d.set(Calendar.SECOND, 0); d.set(Calendar.MILLISECOND, 0)
+        return d.timeInMillis
+    }
+
+    /** اذان یا زمان بعدی: (اندیس در PR_NAMES، زمان به میلی‌ثانیه، مربوط به فردا؟) یا null اگر داده نیست */
+    private fun nextPrayer(c: Context, nowMs: Long): Triple<Int, Long, Boolean>? {
+        val cal = Calendar.getInstance().apply { timeInMillis = nowMs }
+        val today = Store.prayerDay(c, isoOf(cal)) ?: return null
+        val base = dayStart(cal)
+        for (k in PR_IDX.indices) {
+            val t = base + today[PR_IDX[k]] * 60_000L
+            if (today[PR_IDX[k]] >= 0 && t > nowMs) return Triple(k, t, false)
+        }
+        val tc = cal.clone() as Calendar
+        tc.add(Calendar.DAY_OF_YEAR, 1)
+        val tom = Store.prayerDay(c, isoOf(tc)) ?: return null
+        return Triple(0, dayStart(tc) + tom[0] * 60_000L, true)
+    }
+
+    private fun fillPrayer(c: Context, v: RemoteViews) {
+        val gone = android.view.View.GONE
+        val now = System.currentTimeMillis()
+        val cal = Calendar.getInstance().apply { timeInMillis = now }
+        val d = Store.prayerDay(c, isoOf(cal))
+        val nx = nextPrayer(c, now)
+        if (d == null || nx == null) {
+            v.setViewVisibility(R.id.pr_line, gone); v.setViewVisibility(R.id.pr_row, gone); v.setViewVisibility(R.id.pr_cd_row, gone)
+            return
+        }
+        v.setViewVisibility(R.id.pr_line, android.view.View.VISIBLE)
+        v.setViewVisibility(R.id.pr_row, android.view.View.VISIBLE)
+        v.setViewVisibility(R.id.pr_cd_row, android.view.View.VISIBLE)
+        for (k in PR_IDS.indices) {
+            val hi = nx.first == k && !nx.third
+            v.setTextViewText(PR_IDS[k][0], PR_NAMES[k])
+            v.setTextViewText(PR_IDS[k][1], hmText(d[PR_IDX[k]]))
+            v.setTextColor(PR_IDS[k][0], if (hi) 0xFF35DDF5.toInt() else 0xFFCFE0FF.toInt())
+            v.setTextColor(PR_IDS[k][1], if (hi) 0xFF35DDF5.toInt() else 0xFFFFFFFF.toInt())
+        }
+        val left = nx.second - now
+        if (Build.VERSION.SDK_INT >= 24) {
+            v.setTextViewText(R.id.cal_next, "تا " + PR_NAMES[nx.first])
+            v.setViewVisibility(R.id.cal_cd, android.view.View.VISIBLE)
+            v.setChronometer(R.id.cal_cd, SystemClock.elapsedRealtime() + left, null, true)
+            v.setChronometerCountDown(R.id.cal_cd, true)
+        } else {
+            val mins = (left / 60_000L).toInt()
+            v.setTextViewText(R.id.cal_next, Fmt.fa("${mins / 60} ساعت و ${mins % 60} دقیقه تا " + PR_NAMES[nx.first]))
+            v.setViewVisibility(R.id.cal_cd, gone)
+        }
+    }
+
+    private fun prayerTickIntent(c: Context): PendingIntent = PendingIntent.getBroadcast(
+        c, 9104,
+        Intent(c, WeatherReceiver::class.java).apply { action = WeatherReceiver.ACTION_TICK },
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+    )
+
+    /** یک آلارم سبک برای لحظه‌ی اذان بعدی یا نیمه‌شب (که تاریخ عوض می‌شود)، تا ویجت خودش تازه شود */
+    fun schedulePrayer(c: Context) {
+        try {
+            val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val pi = prayerTickIntent(c)
+            am.cancel(pi)
+            if (!hasWidgets(c)) return
+            val now = System.currentTimeMillis()
+            val cal = Calendar.getInstance().apply { timeInMillis = now }
+            val nextDay = cal.clone() as Calendar
+            nextDay.add(Calendar.DAY_OF_YEAR, 1)
+            var at = dayStart(nextDay) + 5_000L
+            val nx = nextPrayer(c, now)
+            if (nx != null && nx.second + 2_000L < at) at = nx.second + 2_000L
+            if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC, at, pi) else am.set(AlarmManager.RTC, at, pi)
+        } catch (e: Exception) { }
     }
 
     fun renderAll(c: Context) {
@@ -336,9 +429,15 @@ class WeatherReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_REFRESH = "com.daftarche.notes.WX_REFRESH"
         const val ACTION_ALARM = "com.daftarche.notes.WX_ALARM"
+        const val ACTION_TICK = "com.daftarche.notes.PRAYER_TICK"
     }
 
     override fun onReceive(c: Context, i: Intent) {
+        if (i.action == ACTION_TICK) {
+            Weather.renderAll(c)
+            Weather.schedulePrayer(c)
+            return
+        }
         val manual = i.action == ACTION_REFRESH
         val pr = goAsync()
         Weather.refreshAsync(c, true) {

@@ -50,7 +50,7 @@ export const remindersView = {
       <header class="topbar">
         <button class="icon-btn glass-btn" data-act="menu" aria-label="منو">${icon('menu')}</button>
         <h1 class="page-title">یادآورها</h1>
-        <button class="icon-btn glass-btn" data-act="new-reminder" aria-label="یادآور جدید">${icon('plus')}</button>
+        <span class="icon-btn ghost-i"></span>
       </header>
       ${permCard}
       <h3 class="sec-t">${icon('bell')}فعال<em>${fa(sorted.length)}</em></h3>

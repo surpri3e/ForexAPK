@@ -251,3 +251,25 @@
 .rt-badge { display: inline-flex; align-items: center; gap: 3px; margin-inline-end: 7px; padding: 1px 8px 1px 7px; border-radius: 10px; font-size: 11px; font-weight: 700; line-height: 1.7; color: var(--accent-ink); background: linear-gradient(135deg, var(--accent-2), var(--accent)); vertical-align: 1px; }
 .rt-badge .i { width: 11px; height: 11px; stroke-width: 2.4; }
 .trow.routine.done .rt-badge { opacity: .55; }
+
+/* ---------- اوقات شرعی ---------- */
+.day-pray { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0 2px; }
+.day-pray div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; border-radius: 14px; background: var(--glass-2); }
+.day-pray small { font-size: 10.5px; color: var(--ink-3); white-space: nowrap; }
+.day-pray b { font-size: 14px; font-weight: 700; }
+.pray-city { margin: 4px 0 6px; font-size: 11px; color: var(--ink-3); text-align: center; }
+.pr-next { text-align: center; padding: 14px 10px; margin: 6px 0 10px; border-radius: 20px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 28%, transparent), color-mix(in srgb, var(--accent-2) 18%, transparent)); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+.pr-next small { display: block; color: var(--ink-3); font-size: 12px; }
+.pr-next b { display: block; font-size: 22px; margin: 2px 0; }
+.pr-next span { font-size: 13px; color: var(--accent-3); }
+.pr-list { list-style: none; margin: 0 0 8px; padding: 2px 14px; border-radius: 20px; background: var(--glass-2); }
+.pr-list li { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; font-size: 14.5px; }
+.pr-list li + li { border-top: 1px solid var(--line); }
+.pr-list li b { font-size: 16px; }
+.pr-list li.past { opacity: .5; }
+.pr-list li.next { color: var(--accent-3); font-weight: 700; }
+.pr-list li.sub-t { font-size: 13px; color: var(--ink-3); }
+
+/* تکرار و اولویت در ویرایشگر: تمام‌عرض و هم‌اندازه */
+.ed-sec .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; padding: 4px; gap: 4px; border-radius: 16px; }
+.ed-sec .seg button { height: auto; min-height: 40px; border-radius: 12px; font-size: 13.5px; }

@@ -1,5 +1,5 @@
 /* منو، جست‌وجو، یادداشت سریع و حالت تمرکز */
-import { openWidgets, openBackup } from './sheets.js';
+import { openWidgets, openBackup, openPrayer } from './sheets.js';
 import { openLayer, toast, closeAllLayers } from '../ui/layers.js';
 import { icon } from '../ui/icons.js';
 import { ring } from '../ui/components.js';
@@ -14,25 +14,23 @@ import { openEditor } from './editor.js';
 /* ---------- منوی کناری ---------- */
 export function openMenu({ canInstall, onTheme, onInstall }) {
   const items = [
-    ['quick', 'یادداشت سریع', 'bolt', 'ثبت فوری یک فکر'],
-    ['search', 'جست‌وجو', 'search', 'در همه‌ی یادداشت‌ها'],
-    ['widgets', 'ویجت‌ها', 'widget', 'کارها و هوا روی صفحه‌ی اصلی'],
-    ['#/reminders', 'یادآورها', 'bell', ''],
-    ['#/history', 'تاریخچه', 'check', 'کارهای انجام‌شده و حذف‌شده'],
-    ['backup', 'پشتیبان‌گیری', 'download', 'پشتیبان و بازیابی از فایل'],
-    ['#/trash', 'سطل زباله', 'trash', ''],
-    ['#/settings', 'تنظیمات', 'settings', ''],
-    ...(isNative ? [['test', 'آزمایش اعلان یادآور', 'bell', 'پس از ۵ ثانیه نمایش می‌دهد']] : []),
+    ['widgets', 'ویجت‌ها', 'widget'],
+    ['#/reminders', 'یادآورها', 'bell'],
+    ['prayer', 'اوقات شرعی', 'moon'],
+    ['#/history', 'تاریخچه', 'check'],
+    ['backup', 'پشتیبان‌گیری', 'download'],
+    ['#/trash', 'سطل زباله', 'trash'],
+    ['#/settings', 'تنظیمات', 'settings'],
   ];
   return openLayer({
     kind: 'drawer',
     html: `<div class="dr-head"><img src="icons/logo.png" width="64" height="64" alt=""/><div><b>دفترچه</b><small>همه‌چیز فقط روی دستگاه شما</small></div></div>
       <nav class="dr-nav">${items
-        .map(([go, t, ic, sub]) => `<button class="dr-item" data-go="${go}"><span class="dr-ic">${icon(ic)}</span><div><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</div></button>`)
+        .map(([go, t, ic]) => `<button class="dr-item" data-go="${go}"><span class="dr-ic">${icon(ic)}</span><div><b>${t}</b></div></button>`)
         .join('')}
-        ${canInstall ? `<button class="dr-item" data-go="install"><span class="dr-ic">${icon('phone')}</span><div><b>نصب برنامه</b><small>افزودن به صفحه‌ی اصلی</small></div></button>` : ''}
+        ${canInstall ? `<button class="dr-item" data-go="install"><span class="dr-ic">${icon('phone')}</span><div><b>نصب برنامه</b></div></button>` : ''}
       </nav>
-      <div class="dr-foot"><button class="btn ghost sm" data-go="theme">${icon(state.settings.theme === 'ice' ? 'moon' : 'sun')}تغییر تم</button></div>`,
+      `,
     onMount: (l) =>
       l.el.addEventListener('click', (e) => {
         const go = e.target.closest('[data-go]')?.dataset.go;
@@ -42,8 +40,7 @@ export function openMenu({ canInstall, onTheme, onInstall }) {
           if (go.startsWith('#')) location.hash = go;
           else if (go === 'quick') openQuick();
           else if (go === 'search') openSearch();
-          else if (go === 'test') testNative().then(() => toast('تا ۵ ثانیه‌ی دیگر اعلان می‌آید'));
-          else if (go === 'theme') onTheme();
+          else if (go === 'prayer') openPrayer();
           else if (go === 'widgets') openWidgets();
           else if (go === 'backup') openBackup();
           else if (go === 'install') onInstall();

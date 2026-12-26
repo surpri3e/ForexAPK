@@ -3,6 +3,7 @@ import { openLayer, toast, confirmDialog, closeAllLayers } from '../ui/layers.js
 import { icon } from '../ui/icons.js';
 import { esc, fa, normFa, downloadBlob } from '../core/util.js';
 import { fmtDate, todayISO } from '../core/jalali.js';
+import { prayerCity, prayerToday, nextPrayer, leftText, PRAYER_NAMES, hm } from '../core/prayer.js';
 import { state, setSettings, exportData, importData, validateBackup, summarizeBackup } from '../core/store.js';
 import { checkUpdate, sizeText } from '../core/update.js';
 import { SOUNDS, playSound, soundName } from '../core/sounds.js';
@@ -466,5 +467,49 @@ function openRestorePreview(data) {
           toast(err.message || 'بازیابی انجام نشد', { kind: 'error' });
         }
       }),
+  });
+}
+
+
+/* ---------- اوقات شرعی ---------- */
+export function openPrayer() {
+  if (!prayerCity()) {
+    toast('ابتدا شهر را انتخاب کنید');
+    return openWeather(() => {});
+  }
+  let timer = 0;
+  return openLayer({
+    kind: 'sheet',
+    cls: 'picker pr-sheet',
+    html: '<div class="grab"></div><div class="pr-body"></div>',
+    onClose: () => clearInterval(timer),
+    onMount: (l) => {
+      const body = l.el.querySelector('.pr-body');
+      const draw = () => {
+        const pt = prayerToday();
+        if (!pt) return;
+        const now = new Date();
+        const cur = now.getHours() * 60 + now.getMinutes();
+        const nx = nextPrayer(now);
+        const order = [0, 1, 2, 3, 4, 5, 6];
+        body.innerHTML = `<div class="pk-top"><h3>اوقات شرعی</h3><button class="btn ghost sm" data-q="city">تغییر شهر</button></div>
+          <p class="hint">${esc(pt.city.name)} · ${esc(pt.city.province)} — ${fa(fmtDate(todayISO(), { year: false }))}</p>
+          <div class="pr-next"><small>تا ${nx.name}</small><b>${fa(hm(nx.at))}</b><span>${leftText(nx.left)} مانده</span></div>
+          <ul class="pr-list">${order.map((i) => {
+            const m = pt.day[i];
+            const cls = i === nx.i && !nx.tomorrow ? 'next' : m < cur ? 'past' : '';
+            return `<li class="${cls} ${i === 3 || i === 5 ? 'sub-t' : ''}"><span>${PRAYER_NAMES[i]}</span><b>${fa(hm(m))}</b></li>`;
+          }).join('')}</ul>
+          <p class="hint">محاسبه روی دستگاه و بدون اینترنت، با روش مؤسسه‌ی ژئوفیزیک دانشگاه تهران (مذهب جعفری). نیمه‌شب شرعی میانه‌ی غروب تا اذان صبح است. شهر همان شهر هواشناسی است.</p>`;
+      };
+      draw();
+      timer = setInterval(draw, 30000);
+      l.el.addEventListener('click', (e) => {
+        if (e.target.closest('[data-q="city"]')) {
+          l.close();
+          setTimeout(() => openWeather(() => {}), 250);
+        }
+      });
+    },
   });
 }

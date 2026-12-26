@@ -58,7 +58,7 @@ class WidgetListService : RemoteViewsService() {
                 v.setImageViewResource(R.id.r_check, R.drawable.ic_check_off)
                 v.setInt(R.id.r_root, "setBackgroundResource", R.drawable.widget_card)
                 v.setTextViewText(R.id.r_title, "• • • • • • •".substring(0, 6 + (it.title.length % 4) * 2))
-                v.setTextColor(R.id.r_title, 0xFF7F8BC0.toInt())
+                v.setTextColor(R.id.r_title, 0xFFB9C4F2.toInt())
                 v.setViewVisibility(R.id.r_time, android.view.View.GONE)
                 v.setViewVisibility(R.id.r_note, android.view.View.GONE)
                 v.setViewVisibility(R.id.r_flag, android.view.View.GONE)
@@ -70,7 +70,7 @@ class WidgetListService : RemoteViewsService() {
             // کارت: حالت حذف = قرمز، تکرارشونده = رنگی و متمایز، ساده = شیشه‌ای
             v.setInt(R.id.r_root, "setBackgroundResource", if (delMode) R.drawable.widget_card_del else if (it.routine && !it.done) R.drawable.widget_card_routine else R.drawable.widget_card)
             v.setTextViewText(R.id.r_title, WidgetUpdater.title(it))
-            v.setTextColor(R.id.r_title, if (it.done) 0xFF7F8BC0.toInt() else 0xFFF4F7FF.toInt())
+            v.setTextColor(R.id.r_title, if (it.done) 0xFFB9C4F2.toInt() else 0xFFF4F7FF.toInt())
             val clock = if (it.start.isEmpty()) "" else Fmt.faHm(it.start) + (if (it.end.isEmpty()) "" else " – " + Fmt.faHm(it.end))
             val base = if (it.date.isEmpty()) "بدون تاریخ" else if (Store.range(c) == "week" && it.date != Store.todayIso()) (Fmt.dayName(it.date) + (if (clock.isEmpty()) "" else " · $clock")) else clock
             val repName = when (it.rep) { "daily" -> "هر روز"; "weekly" -> "هر هفته"; "monthly" -> "هر ماه"; else -> "" }

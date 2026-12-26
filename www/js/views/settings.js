@@ -6,9 +6,9 @@ import { fmtDate, relDate } from '../core/jalali.js';
 import { state, getNotebook } from '../core/store.js';
 import { isNative } from '../core/native.js';
 import { soundName } from '../core/sounds.js';
-import { cityById, EVERY } from '../core/weather.js';
+import { cityById } from '../core/weather.js';
 
-export const APP_VERSION = '۱٫۶٫۰';
+export const APP_VERSION = '۱٫۷٫۰';
 
 export const THEMES = [
   { id: 'aurora', n: 'شفق نیمه‌شب', c: ['#0b1024', '#7655f7', '#35ddf5'] },
@@ -36,8 +36,6 @@ export const settingsView = {
         <span class="icon-btn ghost-i">${icon('settings')}</span>
       </header>
 
-      ${group('پروفایل', 'crown', `<label class="srow col"><b>نام شما</b><input class="field" id="set-name" value="${esc(s.name)}" placeholder="مثلاً: علی" maxlength="24" autocomplete="off"/></label>`)}
-
       ${group('ظاهر', 'palette', `<div class="themes">${THEMES.map((t) => `<button class="theme-tile ${s.theme === t.id ? 'on' : ''}" data-act="theme" data-v="${t.id}"><span class="tt-prev" style="background:linear-gradient(135deg,${t.c[0]} 0 50%,${t.c[1]} 50% 78%,${t.c[2]} 78%)"></span><b>${t.n}</b></button>`).join('')}</div>
         ${row('انیمیشن ورود', 'نمایش لوگو هنگام باز شدن برنامه', switchEl(s.intro, 'data-act="sw" data-key="intro"'))}`)}
 
@@ -48,19 +46,15 @@ export const settingsView = {
 
       ${group('هواشناسی و ویجت', 'cloud', `
         ${row('شهر شما', cityById(s.weatherCity)?.name || 'انتخاب نشده', `<button class="btn sm" data-act="weather">${s.weatherCity ? 'تغییر' : 'انتخاب'}</button>`)}
-        ${row('به‌روزرسانی هوا', (EVERY.find((e) => e[0] === (s.weatherEvery ?? 180)) || [0, ''])[1], `<button class="btn sm" data-act="widgets">تنظیم</button>`)}
-        ${row('ویجت‌ها', 'کارها، هوا و هوای هفته', `<button class="btn sm primary" data-act="widgets">مشاهده و افزودن</button>`)}`)}
+        ${row('اوقات شرعی', s.weatherCity ? 'اذان، طلوع و نیمه‌شب شرعی ' + cityById(s.weatherCity)?.name : 'ابتدا شهر را انتخاب کنید', `<button class="btn sm" data-act="prayer">نمایش</button>`)}
+        ${row('ویجت‌ها', 'کارها، هوا و تقویم · بازه‌ی به‌روزرسانی هوا', `<button class="btn sm primary" data-act="widgets">مشاهده و افزودن</button>`)}`)}
 
       ${isNative ? group('به‌روزرسانی', 'cloud', row('نسخه‌ی برنامه', APP_VERSION, `<button class="btn sm primary" data-act="update">بررسی و نصب</button>`)) : ''}
 
       ${group('تقویم', 'calendar', row('تصحیح تاریخ قمری', 'اگر مناسبت‌های قمری یک روز جابه‌جا بود', `<div class="seg">${[[-1, '−۱'], [0, '۰'], [1, '+۱']].map(([v, n]) => `<button class="${(s.hijriShift || 0) === v ? 'on' : ''}" data-act="hijri" data-v="${v}">${n}</button>`).join('')}</div>`))}
 
-      ${group('پشتیبان و تاریخچه', 'archive', `
+      ${group('پشتیبان', 'archive', `
         ${row('پشتیبان‌گیری و بازیابی', s.lastBackup ? 'آخرین پشتیبان: ' + fmtTime(s.lastBackup) : 'پیش از حذف یا نصب دوباره‌ی برنامه پشتیبان بگیرید', `<button class="btn sm primary" data-act="backup">باز کردن</button>`)}
-        <a class="srow link" href="#/history"><div><b>تاریخچه</b><small>${fa((state.log || []).length)} مورد · کارهای انجام‌شده و حذف‌شده</small></div>${icon('chevL', 'dim')}</a>`)}
-
-      ${group('بیشتر', 'archive', `
-        <a class="srow link" href="#/trash"><div><b>سطل زباله</b><small>${fa(state.notes.filter((n) => n.deleted).length)} یادداشت · پاک‌سازی خودکار پس از ۳۰ روز</small></div>${icon('chevL', 'dim')}</a>
         ${canInstall ? row('نصب برنامه', 'افزودن به صفحه‌ی اصلی گوشی', `<button class="btn primary sm" data-act="install">نصب</button>`) : ''}`)}
 
       ${group('درباره', 'info', `

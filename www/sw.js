@@ -1,5 +1,5 @@
 /* Service Worker «دفترچه» — کار آفلاین کامل. فهرست فایل‌ها را scripts/gen-precache.mjs به‌روز می‌کند. */
-const VERSION = 'dft-5d6847bf';
+const VERSION = 'dft-307896ce';
 // PRECACHE-START
 const PRECACHE = [
   "./",
@@ -28,6 +28,8 @@ const PRECACHE = [
   "./js/core/holidays.js",
   "./js/core/jalali.js",
   "./js/core/native.js",
+  "./js/core/prayer-calc.js",
+  "./js/core/prayer.js",
   "./js/core/reminders.js",
   "./js/core/sounds.js",
   "./js/core/store.js",

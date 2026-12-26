@@ -19,7 +19,7 @@ import { settingsView, trashView, THEMES } from './views/settings.js';
 import { historyView } from './views/history.js';
 import { openEditor } from './views/editor.js';
 import { pickTime } from './ui/pickers.js';
-import { pickSound, openWeather, openPermissions, addWidget, openWidgets, pushWidgetPrefs, openUpdate, openBackup } from './views/sheets.js';
+import { pickSound, openWeather, openPermissions, addWidget, openWidgets, pushWidgetPrefs, openUpdate, openBackup, openPrayer } from './views/sheets.js';
 import { openMenu, openQuick, openSearch } from './views/overlays.js';
 
 const $view = document.getElementById('view');
@@ -90,10 +90,7 @@ async function render({ keepScroll = false } = {}) {
 }
 
 function bindPage(name) {
-  if (name === 'settings') {
-    const nm = document.getElementById('set-name');
-    nm?.addEventListener('change', () => setSettings({ name: nm.value.trim() }));
-  }
+  void name;
 }
 
 const rerender = () => {
@@ -177,7 +174,7 @@ const actions = {
     const n = noteOf(el);
     if (n) openEditor({ id: n.id, occDate: n.date || undefined });
   },
-  new: () => (route().name === 'notes' ? openMemo() : openEditor({ date: route().name === 'calendar' ? calState.sel : undefined, notebookId: route().name === 'notebook' && route().param !== 'all' ? route().param : undefined })),
+  new: () => (route().name === 'notes' ? openMemo() : route().name === 'reminders' ? openEditor({ reminder: true }) : openEditor({ date: route().name === 'calendar' ? calState.sel : undefined, notebookId: route().name === 'notebook' && route().param !== 'all' ? route().param : undefined })),
   'memo-new': () => openMemo(),
   'memo-open': (el) => openMemo(el.dataset.id),
   'new-on-day': (el) => openEditor({ date: el.dataset.date }),
@@ -199,6 +196,7 @@ const actions = {
     el.querySelector('span').textContent = v ? fa(v) : 'ساعت';
     f.t.focus();
   },
+  prayer: () => openPrayer(),
   weather: () => openWeather(() => { if (route().name === 'settings') render({ keepScroll: true }); }),
   perms: () => openPermissions(),
   'pin-widget': (el) => addWidget(el.dataset.kind),
@@ -391,6 +389,7 @@ async function boot() {
     pushSnapshot();
   });
   addEventListener('hashchange', () => render());
+  addEventListener('dft-city', () => pushSnapshot());
 
   startWebReminders();
   if (isNative && !state.settings.permsSeen) {

@@ -34,7 +34,7 @@ export const memosView = {
       <header class="topbar">
         <button class="icon-btn glass-btn" data-act="menu" aria-label="منو">${icon('menu')}</button>
         <h1 class="page-title">یادداشت‌ها</h1>
-        <button class="icon-btn glass-btn" data-act="memo-new" aria-label="یادداشت جدید">${icon('plus')}</button>
+        <span class="icon-btn ghost-i"></span>
       </header>
       <div class="memo-search">${icon('search')}<input id="memo-q" placeholder="جست‌وجو در یادداشت‌ها" value="${esc(memoState.q)}" autocomplete="off"/></div>
       ${list.length ? `<div class="memo-cols"><div>${left.join('')}</div><div>${right.join('')}</div></div>` : emptyState({ ic: 'edit', title: q ? 'چیزی پیدا نشد' : 'هنوز یادداشتی ندارید', text: q ? '' : 'با دکمه‌ی + هر چیزی را سریع بنویسید؛ بدون تاریخ و یادآور' })}

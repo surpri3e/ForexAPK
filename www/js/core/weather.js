@@ -165,5 +165,6 @@ export async function chooseCity(id) {
   await setSettings({ weatherCity: id });
   localStorage.removeItem(KEY);
   await setWeatherCity(c.name, c.lat, c.lon);
+  dispatchEvent(new Event('dft-city'));
   loadWeather({ force: true });
 }

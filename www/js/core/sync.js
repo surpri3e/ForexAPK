@@ -5,6 +5,7 @@ import { addDays, todayISO, jParts, MONTHS, WEEKDAYS, weekdayIdx } from './jalal
 import { dayInfo, gregText } from './holidays.js';
 import { fa, debounce } from './util.js';
 import { isNative, syncNative, pullOps } from './native.js';
+import { prayerSnapshot } from './prayer.js';
 
 export function buildSnapshot() {
   const today = todayISO();
@@ -56,7 +57,7 @@ export function buildSnapshot() {
     const di = dayInfo(d);
     cal.push({ d, w: WEEKDAYS[weekdayIdx(d)], j: `${fa(j.jd)} ${MONTHS[j.jm - 1]} ${fa(j.jy)}`, g: gregText(d), h: fa(di.hijriText), hol: di.holidays.join('، '), ev: di.events.join('، '), off: di.off });
   }
-  return { v: 1, generatedAt: Date.now(), agenda, reminders, cal };
+  return { v: 1, generatedAt: Date.now(), agenda, reminders, cal, prayer: prayerSnapshot(45) };
 }
 
 export const pushSnapshot = debounce(() => {

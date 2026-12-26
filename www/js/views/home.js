@@ -6,7 +6,7 @@ import { fmtDate, todayISO, addDays, WEEKDAYS, weekdayIdx, jParts, MONTHS } from
 import { state } from '../core/store.js';
 import { weatherChipHtml } from './sheets.js';
 import { loadWeather } from '../core/weather.js';
-import { agendaOn, agendaRange, dayStats, overdueNotes, isDone, isLive } from '../core/agenda.js';
+import { agendaOn, agendaRange, dayStats, overdueNotes, isDone, isLive, isRoutine } from '../core/agenda.js';
 
 export function clockText() {
   const d = new Date();
@@ -22,10 +22,17 @@ export const home = {
     const st = dayStats(occs);
     const overdue = overdueNotes(state.notes, today);
     const j = jParts(today);
+    /* هر کار تکرارشونده فقط یک‌بار در «پیش رو» می‌آید؛ روزانه‌ها که هر روز بالای فهرست‌اند، تکرار نمی‌شوند */
+    const seenRt = new Set();
     const upcoming = agendaRange(state.notes, addDays(today, 1), addDays(today, 7))
       .filter((o) => !isDone(o.note, o.date))
+      .filter((o) => {
+        if (!isRoutine(o.note)) return true;
+        if (o.note.repeat.type === 'daily' || seenRt.has(o.note.id)) return false;
+        seenRt.add(o.note.id);
+        return true;
+      })
       .slice(0, 12);
-    const name = state.settings.name?.trim();
     const undated = state.notes
       .filter((n) => isLive(n) && !n.date && !isDone(n, ''))
       .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
@@ -40,7 +47,7 @@ export const home = {
       </header>
 
       <div class="s-head">
-        <h1>${name ? 'سلام ' + esc(name) : 'کارها'}</h1>
+        <h1>کارها</h1>
         <div class="s-date">${WEEKDAYS[weekdayIdx(today)]}، ${fa(j.jd)} ${MONTHS[j.jm - 1]}</div>
         <div class="wx-slot">${weatherChipHtml()}</div>
         ${
@@ -54,7 +61,7 @@ export const home = {
         <input name="t" placeholder="کار تازه بنویسید…" autocomplete="off" maxlength="120" enterkeyhint="done" />
         <button type="button" class="qa-chip" data-act="qa-day">امروز</button>
         <button type="button" class="qa-chip" data-act="qa-time">${icon('clock')}<span>ساعت</span></button>
-        <button type="submit" class="qa-go" aria-label="افزودن">${icon('plus')}</button>
+        <button type="submit" class="qa-go" aria-label="افزودن">${icon('check')}</button>
       </form>
 
       ${

@@ -146,7 +146,7 @@ export async function openEditor(opts = {}) {
 
   const header = () => `<div class="ed-bar">
       <button class="icon-btn" data-act="close" aria-label="بستن">${icon('x')}</button>
-      <h3>${isNew ? 'یادداشت جدید' : 'ویرایش یادداشت'}</h3>
+      <h3>${isNew ? 'کار جدید' : 'ویرایش'}</h3>
       <span class="ed-saved">ذخیره شد ✓</span>
       <button class="icon-btn ${draft.pinned ? 'gold' : ''}" data-act="pin" aria-label="سنجاق">${icon('pin')}</button>
     </div>`;
@@ -154,18 +154,17 @@ export async function openEditor(opts = {}) {
   const html = `<div class="ed" style="--nc:${draft.color || '#2f7df6'}">
     ${header()}
     <div class="ed-scroll">
-      <input class="ed-title" name="title" placeholder="عنوان یادداشت" value="${esc(draft.title)}" maxlength="120" autocomplete="off" />
+      <input class="ed-title" name="title" placeholder="عنوان" value="${esc(draft.title)}" maxlength="120" autocomplete="off" />
       <div class="ed-sec"><label>دفترچه</label><div id="s-nb">${secNotebook()}</div></div>
       <div class="ed-sec"><label>زمان</label><div id="s-when">${secWhen()}</div></div>
+      <div class="ed-sec"><label>تکرار</label><div id="s-rep">${secRepeat()}</div></div>
       <div class="ed-sec"><label>اولویت</label><div id="s-prio">${secPrio()}</div></div>
-      <div class="ed-sec"><label>رنگ</label><div id="s-color">${secColor()}</div></div>
-      <div class="ed-sec paperwrap"><label>یادداشت</label><textarea class="ed-body paper-area" name="body" placeholder="هر چه در ذهن دارید اینجا بنویسید…" rows="5">${esc(draft.body)}</textarea></div>
+      <div class="ed-sec paperwrap"><label>توضیحات</label><textarea class="ed-body paper-area" name="body" placeholder="هر چه در ذهن دارید اینجا بنویسید…" rows="5">${esc(draft.body)}</textarea></div>
       <div class="ed-sec"><label>کارهای زیرمجموعه</label><div id="s-check">${secCheck()}</div></div>
       <div class="ed-sec glass-sec"><div id="s-rem">${secReminder()}</div></div>
-      <div class="ed-sec"><label>تکرار</label><div id="s-rep">${secRepeat()}</div></div>
       ${!isNew ? `<div class="ed-extra"><button class="btn ghost danger-t" data-act="delete">${icon('trash')}حذف</button></div>` : ''}
     </div>
-    <div class="ed-foot"><button class="btn primary big" data-act="save">${icon('check')}${isNew ? 'ذخیره یادداشت' : 'تمام'}</button></div>
+    <div class="ed-foot"><button class="btn primary big" data-act="save">${icon('check')}${isNew ? 'ذخیره' : 'تمام'}</button></div>
   </div>`;
 
   layerRef = await openLayer({

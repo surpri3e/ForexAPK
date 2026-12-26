@@ -8,6 +8,15 @@ import { state } from '../core/store.js';
 import { dayInfo, gregText, gregMonthRange } from '../core/holidays.js';
 import { WEEKDAYS, weekdayIdx } from '../core/jalali.js';
 import { agendaRange, agendaOn, dayStats } from '../core/agenda.js';
+import { prayerCity, prayerDay, hm } from '../core/prayer.js';
+
+const PR = [[0, 'اذان صبح'], [1, 'طلوع'], [2, 'اذان ظهر'], [4, 'اذان مغرب'], [6, 'نیمه‌شب']];
+function dayPrayer(iso) {
+  const c = prayerCity();
+  if (!c) return '';
+  const t = prayerDay(iso, c.lat, c.lon);
+  return `<div class="day-pray">${PR.map(([i, n]) => `<div><small>${n}</small><b>${fa(hm(t[i]))}</b></div>`).join('')}</div><p class="pray-city">اوقات شرعی به افق ${esc2(c.name)}</p>`;
+}
 
 function dayBlock(iso) {
   const di = dayInfo(iso);
@@ -16,7 +25,7 @@ function dayBlock(iso) {
   if (di.fri && !di.holidays.length) chips.unshift('<span class="dchip hol">جمعه · تعطیل</span>');
   else if (di.fri) chips.unshift('<span class="dchip hol">جمعه</span>');
   if (!chips.length) chips.push('<span class="dchip">روز عادی</span>');
-  return `<div class="day-dates"><div><small>شمسی</small>${fa(j.jd)} ${MONTHS[j.jm - 1]} ${fa(j.jy)}</div><div><small>میلادی</small><span dir="ltr">${gregText(iso)}</span></div><div><small>قمری</small>${fa(di.hijriText || '—')}</div></div><div class="day-chips">${chips.join('')}</div>`;
+  return `<div class="day-dates"><div><small>شمسی</small>${fa(j.jd)} ${MONTHS[j.jm - 1]} ${fa(j.jy)}</div><div><small>میلادی</small><span dir="ltr">${gregText(iso)}</span></div><div><small>قمری</small>${fa(di.hijriText || '—')}</div></div>${dayPrayer(iso)}<div class="day-chips">${chips.join('')}</div>`;
 }
 
 /** فهرست مناسبت‌های یک ماه (شمسی، میلادی، قمری) */
@@ -88,11 +97,10 @@ export const calendar = {
       })()}
       <section class="paper day-panel">
         <div class="paper-head">
-          <div><h2>${esc2(relDate(sel))}</h2><small class="sub">${fmtDate(sel)}${st.total ? ` · ${fa(st.done)} از ${fa(st.total)} انجام شد` : ''}</small></div>
-          <button class="btn primary sm" data-act="new-on-day" data-date="${sel}">${icon('plus')}یادداشت</button>
+          <div><h2>${esc2(relDate(sel))}</h2>${st.total ? `<small class="sub">${fa(st.done)} از ${fa(st.total)} انجام شد</small>` : ''}</div>
         </div>
         ${dayBlock(sel)}
-        ${occs.length ? `<ul class="tlist">${occs.map((o) => taskRow(o)).join('')}</ul>` : emptyState({ ic: 'calendar', title: 'برنامه‌ای برای این روز نیست', text: 'با دکمه‌ی «یادداشت» چیزی اضافه کنید' })}
+        ${occs.length ? `<ul class="tlist">${occs.map((o) => taskRow(o)).join('')}</ul>` : emptyState({ ic: 'calendar', title: 'برنامه‌ای برای این روز نیست', text: 'با دکمه‌ی + چیزی اضافه کنید' })}
       </section>
     </section>`;
   },

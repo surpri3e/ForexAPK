@@ -66,6 +66,13 @@ object Store {
     fun setGlass(c: Context, v: Int) { p(c).edit().putInt("w_glass", v.coerceIn(0, 100)).apply() }
     fun glassAlpha(c: Context): Int = glass(c) * 255 / 100
 
+    /** اوقات شرعی یک روز (دقیقه‌ی روز): [صبح، طلوع، ظهر، غروب، مغرب، عشا، نیمه‌شب] — محاسبه‌شده در برنامه برای شهر انتخابی */
+    fun prayerDay(c: Context, iso: String): IntArray? {
+        val d = snapshot(c).optJSONObject("prayer")?.optJSONObject("days")?.optJSONArray(iso) ?: return null
+        if (d.length() < 7) return null
+        return IntArray(7) { d.optInt(it, -1) }
+    }
+
     /** اطلاعات تقویم امروز که برنامه فرستاده (شمسی، میلادی، قمری، مناسبت) */
     fun calToday(c: Context): JSONObject? {
         val arr = snapshot(c).optJSONArray("cal") ?: return null
