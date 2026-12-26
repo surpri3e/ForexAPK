@@ -94,7 +94,7 @@ class ReminderActivity : Activity() {
 
         if (Build.VERSION.SDK_INT >= 26) {
             try {
-                val f = resources.getFont(R.font.digi_sarvenaz)
+                val f = resources.getFont(R.font.shabnam)
                 fun apply(v: View) {
                     if (v is TextView) v.typeface = f
                     if (v is android.view.ViewGroup) for (i in 0 until v.childCount) apply(v.getChildAt(i))

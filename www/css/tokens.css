@@ -1,8 +1,10 @@
-/* فونت دیجی سروناز (تنها وزن: بولد) برای کل برنامه */
-@font-face { font-family: 'DigiSarvenaz'; src: url('../fonts/DigiSarvenaz.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+/* فونت شبنم برای کل برنامه */
+@font-face { font-family: 'Shabnam'; src: url('../fonts/Shabnam-Regular.ttf') format('truetype'); font-weight: 100 450; font-display: swap; }
+@font-face { font-family: 'Shabnam'; src: url('../fonts/Shabnam-Medium.ttf') format('truetype'); font-weight: 451 600; font-display: swap; }
+@font-face { font-family: 'Shabnam'; src: url('../fonts/Shabnam-Bold.ttf') format('truetype'); font-weight: 601 900; font-display: swap; }
 
 :root {
-  --font: 'DigiSarvenaz', Tahoma, 'Segoe UI', system-ui, sans-serif;
+  --font: 'Shabnam', Tahoma, 'Segoe UI', system-ui, sans-serif;
   --r-s: 12px; --r-m: 18px; --r-l: 26px; --r-xl: 34px;
   --ease: cubic-bezier(.22, .9, .3, 1);
   --spring: cubic-bezier(.34, 1.56, .64, 1);

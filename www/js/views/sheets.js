@@ -1,14 +1,15 @@
 /* برگه‌های کمکی: انتخاب صدا، هواشناسی، دسترسی‌ها و افزودن ویجت */
-import { openLayer, toast } from '../ui/layers.js';
+import { openLayer, toast, confirmDialog, closeAllLayers } from '../ui/layers.js';
 import { icon } from '../ui/icons.js';
-import { esc, fa, normFa } from '../core/util.js';
-import { state, setSettings } from '../core/store.js';
+import { esc, fa, normFa, downloadBlob } from '../core/util.js';
+import { fmtDate, todayISO } from '../core/jalali.js';
+import { state, setSettings, exportData, importData, validateBackup, summarizeBackup } from '../core/store.js';
 import { checkUpdate, sizeText } from '../core/update.js';
 import { SOUNDS, playSound, soundName } from '../core/sounds.js';
 import { CITIES, cityById, WX, cachedWeather, loadWeather, chooseCity, EVERY, everyMin } from '../core/weather.js';
 import {
   isNative, nativeStatus, requestNativePermissions, openExactAlarmSettings, openNotificationSettings,
-  openFullScreenSettings, openAutostart, pinWidget, setWidgetPrefs, installApk, onUpdateProgress, webApply, webReload,
+  openFullScreenSettings, openAutostart, pinWidget, setWidgetPrefs, saveFileNative, apkDownload, apkStatus, apkInstall, onUpdateProgress, onUpdateState, webApply, webReload,
 } from '../core/native.js';
 
 /* ---------- انتخاب صدا ---------- */
@@ -121,8 +122,6 @@ export function openWeather(onChange) {
 /* ---------- دسترسی‌ها ---------- */
 export async function openPermissions() {
   let st = await nativeStatus();
-  const man = String(st.manufacturer || '').toLowerCase();
-  const xiaomi = /xiaomi|redmi|poco/.test(man);
   const item = (key, ic, t, sub, ok, btn, optional) => `<div class="perm ${ok ? 'ok' : ''}">
       <span class="perm-ic">${icon(ic)}</span>
       <div><b>${t}${optional ? '<em>اختیاری</em>' : ''}</b><small>${sub}</small></div>
@@ -133,7 +132,7 @@ export async function openPermissions() {
       ${item('notif', 'bell', 'اعلان‌ها', 'نمایش یادآور بالای صفحه', st.notifications, 'اجازه', false)}
       ${item('exact', 'clock', 'آلارم دقیق', 'رسیدن یادآور سر ساعت مشخص', st.exactAlarms, 'فعال‌سازی', false)}
       ${item('full', 'lock', 'پنجره‌ی یادآور روی قفل‌صفحه', 'نمایش پنجره‌ی بازشو وقتی گوشی قفل است', st.fullScreen !== false, 'فعال‌سازی', false)}
-      ${xiaomi ? item('auto', 'rocket', 'شروع خودکار (شیائومی)', 'برای اینکه سیستم یادآورها را نبندد', false, 'باز کردن', true) : ''}
+      ${item('auto', 'rocket', 'شروع خودکار و اجرا در پس‌زمینه', 'برای اینکه سیستم یادآورها را نبندد (اگر گوشی شما این گزینه را دارد)', !!state.settings.autoDone, 'باز کردن', true)}
     </div>
     <div class="pk-actions"><button class="btn primary grow" data-q="done">تمام</button></div>`;
   return openLayer({
@@ -159,7 +158,10 @@ export async function openPermissions() {
           if (!st.notifications) await openNotificationSettings();
         } else if (k === 'exact') await openExactAlarmSettings();
         else if (k === 'full') await openFullScreenSettings();
-        else if (k === 'auto') await openAutostart();
+        else if (k === 'auto') {
+          await openAutostart();
+          await setSettings({ autoDone: true }); // این مجوز قابل تشخیص نیست؛ پس از رفتن به تنظیمات، انجام‌شده ثبت می‌شود
+        }
         refresh();
       });
       l.onClose = () => document.removeEventListener('visibilitychange', onVis);
@@ -234,25 +236,51 @@ export function openWidgets() {
 
 /* ---------- به‌روزرسانی برنامه ---------- */
 export function openUpdate() {
+  const subs = [];
   return openLayer({
     kind: 'sheet',
     cls: 'picker up-sheet',
     html: '<div class="grab"></div><div class="up-body"></div>',
+    onClose: () => subs.splice(0).forEach((h) => h.remove()),
     onMount: (l) => {
       const body = l.el.querySelector('.up-body');
       let info = null;
       const show = (html) => (body.innerHTML = `<div class="pk-top"><h3>به‌روزرسانی برنامه</h3></div>${html}`);
-      const progress = (label) => {
-        show(`<p class="hint up-p">${label} ۰٪</p><div class="up-bar"><i></i></div>`);
-        onUpdateProgress((p) => {
-          const t = body.querySelector('.up-p');
-          if (t) t.textContent = `${label} ${fa(p)}٪`;
-          const b = body.querySelector('.up-bar i');
-          if (b) b.style.width = p + '%';
-        });
+      const bar = (label, p = 0) => `<p class="hint up-p">${label} ${fa(p)}٪</p><div class="up-bar"><i style="width:${p}%"></i></div>`;
+      const setPct = (label, p) => {
+        const t = body.querySelector('.up-p');
+        if (t) t.textContent = `${label} ${fa(p)}٪`;
+        const b = body.querySelector('.up-bar i');
+        if (b) b.style.width = p + '%';
       };
-      const apkBtn = () => (info?.apkUrl ? `<button class="btn ghost" data-u="apk">نصب کامل (${fa(sizeText(info.apkSize || 0))})</button>` : '');
+      const sz = () => fa(sizeText(info?.apkSize || 0));
+      const apkBtn = () => (info?.apkUrl ? `<button class="btn ghost" data-u="apk">نصب کامل (${sz()})</button>` : '');
+      const unsub = () => subs.splice(0).forEach((h) => h.remove());
+
+      /* ----- نسخه‌ی کامل: دانلود در پس‌زمینه ----- */
+      const showDownloading = (pct = 0) => {
+        unsub();
+        show(`<p><b>در حال دانلود نسخه‌ی تازه</b><br><small>حجم: ${sz()}</small></p>${bar('دانلود', pct)}
+          <p class="hint">می‌توانید از این صفحه یا برنامه خارج شوید؛ دانلود ادامه می‌یابد و پس از پایان با یک اعلان خبر می‌دهیم تا نصب کنید.</p>`);
+        subs.push(onUpdateProgress((p) => setPct('دانلود', p)));
+        subs.push(onUpdateState((kind) => {
+          if (kind === 'done') showReady();
+          else if (kind === 'fail') showFail();
+        }));
+      };
+      const showReady = () => {
+        unsub();
+        show(`<p><b>دانلود کامل شد ✓</b><br><small>حجم: ${sz()}</small></p>
+          <button class="btn primary" data-u="install">نصب روی نسخه‌ی فعلی</button>
+          <p class="hint">اطلاعات و تنظیمات شما حفظ می‌شود. اگر اعلان را از دست دادید، همین‌جا دوباره می‌توانید نصب کنید.</p>`);
+      };
+      const showFail = () => {
+        unsub();
+        show('<p class="hint">دانلود قطع شد. اینترنت را بررسی کنید و دوباره تلاش کنید.</p><button class="btn primary" data-u="apk">تلاش دوباره</button>');
+      };
+
       const run = async () => {
+        unsub();
         show('<p class="hint">در حال بررسی…</p>');
         try {
           info = await checkUpdate();
@@ -270,31 +298,47 @@ export function openUpdate() {
           show(`<p><b>نسخه‌ی جدید آماده است</b><br><small>به‌روزرسانی سبک · فقط ${fa(sizeText(info.bytes || 1024))} دانلود می‌شود</small></p>${notes}
             <button class="btn primary" data-u="web">بروزرسانی</button>
             <p class="hint">برنامه نیازی به نصب دوباره ندارد و اطلاعات شما حفظ می‌شود.</p>`);
-        } else {
-          show(`<p><b>نسخه‌ی جدید آماده است</b><br><small>این نسخه قابلیت‌های تازه‌ی سیستمی دارد (مثل ویجت‌ها) و باید کامل نصب شود</small></p>${notes}
-            <button class="btn primary" data-u="apk">دانلود و نصب (${fa(sizeText(info.apkSize || 0))})</button>
-            <p class="hint">روی نسخه‌ی فعلی نصب می‌شود و اطلاعات شما حفظ می‌شود.</p>`);
+          return;
         }
+        // نسخه‌ی کامل: اگر قبلاً (یا هم‌اکنون) برای همین نسخه دانلود شده، همان را نشان بده
+        const st = await apkStatus();
+        if (st?.tag === info.tag && st.state === 'running') return showDownloading(st.pct || 0);
+        if (st?.tag === info.tag && st.state === 'done') return showReady();
+        show(`<p><b>نسخه‌ی جدید آماده است</b><br><small>این نسخه قابلیت‌های تازه‌ی سیستمی دارد (مثل ویجت‌ها) و باید کامل نصب شود</small></p>${notes}
+          <div class="up-size"><span>حجم دانلود</span><b>${sz()}</b></div>
+          <button class="btn primary" data-u="apk">دانلود (${sz()})</button>
+          <p class="hint">دانلود در پس‌زمینه انجام می‌شود و با اعلان خبر می‌دهیم. روی نسخه‌ی فعلی نصب می‌شود و اطلاعات شما حفظ می‌شود.</p>`);
       };
       const doApk = async () => {
-        progress('در حال دانلود…');
+        showDownloading(0);
         try {
-          await installApk(info.apkUrl);
-          show('<p class="hint">پنجره‌ی نصب باز شد. «به‌روزرسانی» را بزنید.</p>');
+          await apkDownload(info.apkUrl, info.tag);
+        } catch {
+          showFail();
+        }
+      };
+      const doInstall = async () => {
+        try {
+          await apkInstall();
+          show('<p class="hint">پنجره‌ی نصب باز شد. «به‌روزرسانی» را بزنید.</p><button class="btn ghost" data-u="install">باز کردن دوباره</button>');
         } catch (err) {
           const m = String(err?.message || err);
           show(m.includes('need_permission')
-            ? '<p class="hint">اجازه‌ی «نصب برنامه‌های ناشناس» را برای دفترچه روشن کنید و برگردید، سپس دوباره بزنید.</p><button class="btn primary" data-u="apk">دوباره</button>'
-            : '<p class="hint">دانلود انجام نشد. دوباره تلاش کنید.</p><button class="btn primary" data-u="apk">تلاش دوباره</button>');
+            ? '<p class="hint">اجازه‌ی «نصب برنامه‌های ناشناس» را برای دفترچه روشن کنید و برگردید، سپس دوباره بزنید.</p><button class="btn primary" data-u="install">دوباره</button>'
+            : '<p class="hint">فایل دانلودشده پیدا نشد. دوباره دانلود کنید.</p><button class="btn primary" data-u="apk">دانلود دوباره</button>');
         }
       };
       const doWeb = async () => {
-        progress('در حال دریافت…');
+        unsub();
+        show(bar('در حال دریافت…', 0));
+        subs.push(onUpdateProgress((p) => setPct('در حال دریافت…', p)));
         try {
           await webApply();
+          unsub();
           show('<p class="hint">آماده شد؛ برنامه دوباره باز می‌شود…</p>');
           setTimeout(() => webReload().catch(() => {}), 350);
         } catch {
+          unsub();
           show(`<p class="hint">به‌روزرسانی سبک انجام نشد. می‌توانید دوباره تلاش کنید یا نسخه‌ی کامل را روی برنامه‌ی فعلی نصب کنید.</p>
             <button class="btn primary" data-u="web">تلاش دوباره</button>${apkBtn()}`);
         }
@@ -305,7 +349,122 @@ export function openUpdate() {
         if (u === 'check') run();
         else if (u === 'web' && info) doWeb();
         else if (u === 'apk' && info) doApk();
+        else if (u === 'install') doInstall();
       });
     },
+  });
+}
+
+
+/* ---------- پشتیبان‌گیری و بازیابی ---------- */
+const stamp = () => {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
+};
+
+export async function makeBackup() {
+  const data = exportData();
+  const name = `Daftarche-backup-${stamp()}.json`;
+  const text = JSON.stringify(data);
+  if (isNative) {
+    const r = await saveFileNative(name, text);
+    if (r?.path) {
+      await setSettings({ lastBackup: Date.now() });
+      toast(`ذخیره شد: ${r.path}`, { ms: 6000 });
+      return r.path;
+    }
+    toast('ذخیره‌ی فایل انجام نشد', { kind: 'error' });
+    return '';
+  }
+  downloadBlob(name, text);
+  await setSettings({ lastBackup: Date.now() });
+  toast('فایل پشتیبان دانلود شد');
+  return name;
+}
+
+export function openBackup() {
+  const sm = summarizeBackup(exportData());
+  const last = state.settings.lastBackup;
+  return openLayer({
+    kind: 'sheet',
+    cls: 'picker bk-sheet',
+    html: `<div class="grab"></div><div class="pk-top"><h3>پشتیبان‌گیری و بازیابی</h3></div>
+      <div class="bk-sum">
+        <span><b>${fa(sm.tasks + sm.undated)}</b>کار</span><span><b>${fa(sm.memos)}</b>یادداشت</span><span><b>${fa(sm.notebooks)}</b>دفترچه</span><span><b>${fa(sm.history)}</b>تاریخچه</span>
+      </div>
+      <p class="hint">${last ? `آخرین پشتیبان: ${fa(fmtDate(new Date(last).toISOString().slice(0, 10), { weekday: false }))}` : 'هنوز پشتیبانی نگرفته‌اید.'}</p>
+      <button class="btn primary big" data-bk="save">${icon('download')}گرفتن پشتیبان</button>
+      <p class="hint">${isNative ? 'فایل در پوشه‌ی «دانلودها ← Daftarche» ذخیره می‌شود و با حذف برنامه پاک نمی‌شود.' : 'فایل روی دستگاه شما دانلود می‌شود.'} پیش از حذف یا نصب دوباره‌ی برنامه حتماً پشتیبان بگیرید.</p>
+      <button class="btn big" data-bk="restore">${icon('upload')}بازیابی از فایل پشتیبان</button>
+      <input type="file" class="bk-file" hidden />`,
+    onMount: (l) => {
+      const input = l.el.querySelector('.bk-file');
+      input.addEventListener('change', async () => {
+        const f = input.files?.[0];
+        input.value = '';
+        if (!f) return;
+        let data;
+        try {
+          data = JSON.parse(await f.text());
+        } catch {
+          data = null;
+        }
+        if (!validateBackup(data)) {
+          toast('این فایل، پشتیبان دفترچه نیست', { kind: 'error' });
+          return;
+        }
+        l.close();
+        setTimeout(() => openRestorePreview(data), 350);
+      });
+      l.el.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-bk]')?.dataset.bk;
+        if (b === 'save') {
+          await makeBackup();
+          l.close();
+        } else if (b === 'restore') input.click();
+      });
+    },
+  });
+}
+
+function openRestorePreview(data) {
+  const sm = summarizeBackup(data);
+  const live = (data.notes || []).filter((n) => n && !n.deleted);
+  const nbName = Object.fromEntries((data.notebooks || []).map((n) => [n.id, n.name]));
+  const items = live
+    .slice()
+    .sort((a, b) => (a.kind === 'memo') - (b.kind === 'memo') || String(b.date || '').localeCompare(String(a.date || '')))
+    .map((n) => `<li><i class="${n.kind === 'memo' ? 'memo' : n.date ? 'task' : 'und'}"></i><b>${esc(n.title || 'بدون عنوان')}</b><small>${n.kind === 'memo' ? 'یادداشت' : n.date ? fmtDate(n.date, { weekday: false }) : 'بدون تاریخ'}${nbName[n.notebookId] ? ' · ' + esc(nbName[n.notebookId]) : ''}</small></li>`)
+    .join('');
+  const when = sm.when ? new Date(sm.when) : null;
+  return openLayer({
+    kind: 'sheet',
+    cls: 'picker bk-sheet',
+    html: `<div class="grab"></div><div class="pk-top"><h3>محتوای فایل پشتیبان</h3></div>
+      ${when && !isNaN(when) ? `<p class="hint">گرفته‌شده در ${fa(fmtDate(when.toISOString().slice(0, 10), { weekday: false }))}، ساعت ${fa(String(when.getHours()).padStart(2, '0') + ':' + String(when.getMinutes()).padStart(2, '0'))}</p>` : ''}
+      <div class="bk-sum" style="grid-template-columns:repeat(3,1fr)">
+        <span><b>${fa(sm.tasks)}</b>کار تاریخ‌دار</span><span><b>${fa(sm.undated)}</b>بدون تاریخ</span><span><b>${fa(sm.memos)}</b>یادداشت</span>
+        <span><b>${fa(sm.notebooks)}</b>دفترچه</span><span><b>${fa(sm.routines)}</b>تکرارشونده</span><span><b>${fa(sm.history)}</b>تاریخچه</span>
+      </div>
+      ${items ? `<ul class="bk-list">${items}</ul>` : '<p class="hint">این فایل کار یا یادداشتی ندارد.</p>'}
+      <div class="bk-acts">
+        <button class="btn primary big" data-rs="merge">افزودن به اطلاعات فعلی</button>
+        <button class="btn danger" data-rs="replace">جایگزینی همه‌ی اطلاعات فعلی</button>
+      </div>
+      <p class="hint">«افزودن»، موارد تکراری را دوباره نمی‌سازد و چیزی از اطلاعات فعلی را پاک نمی‌کند.</p>`,
+    onMount: (l) =>
+      l.el.addEventListener('click', async (e) => {
+        const m = e.target.closest('[data-rs]')?.dataset.rs;
+        if (!m) return;
+        if (m === 'replace' && !(await confirmDialog({ title: 'جایگزینی همه‌ی اطلاعات؟', text: 'اطلاعات فعلی این برنامه با محتوای فایل عوض می‌شود.', ok: 'جایگزین کن', danger: true }))) return;
+        try {
+          const r = await importData(data, { merge: m === 'merge' });
+          closeAllLayers();
+          toast(r.notes + r.notebooks === 0 ? 'همه‌ی موارد فایل از قبل در برنامه بود' : `بازیابی شد: ${fa(r.notes)} مورد و ${fa(r.notebooks)} دفترچه`, { ms: 5000 });
+        } catch (err) {
+          toast(err.message || 'بازیابی انجام نشد', { kind: 'error' });
+        }
+      }),
   });
 }

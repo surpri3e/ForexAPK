@@ -1,5 +1,5 @@
 /* ساخت «تصویر لحظه‌ای» داده‌ها برای ویجت‌ها و زمان‌بندی بومی اندروید + اعمال تغییرات ویجت */
-import { state, getNote, saveNote, getNotebook, newNote } from './store.js';
+import { state, getNote, saveNote, getNotebook, newNote, logEvent } from './store.js';
 import { agendaRange, fireTimes, isDone, subProgress, setDone, isLive } from './agenda.js';
 import { addDays, todayISO, jParts, MONTHS, WEEKDAYS, weekdayIdx } from './jalali.js';
 import { dayInfo, gregText } from './holidays.js';
@@ -23,6 +23,7 @@ export function buildSnapshot() {
       title: n.title || 'بدون عنوان',
       done: isDone(n, date),
       pri: n.priority || 'normal',
+      rp: n.repeat?.type || 'none',
       color: n.color || getNotebook(n.notebookId)?.color || '#2f7df6',
       sub: sp,
       body: (n.body || '').slice(0, 1500),
@@ -72,6 +73,7 @@ export async function applyWidgetOps() {
       const t = String(op.title || '').trim();
       if (!t) continue;
       const nn = newNote({ title: t, date: op.date || '', start: op.date ? op.time || '' : '' });
+      if (op.date && op.rep && op.rep !== 'none') nn.repeat = { type: op.rep, until: '' };
       if (op.date && op.time) nn.reminder = { on: true, time: op.time, daysBefore: 0 };
       await saveNote(nn, { silent: true });
       n++;
@@ -81,6 +83,7 @@ export async function applyWidgetOps() {
     const note = getNote(id);
     if (!note) continue;
     if (op.del) {
+      if (!note.deleted) logEvent('del', note);
       note.deleted = true;
       note.deletedAt = Date.now();
       await saveNote(note, { silent: true });
@@ -94,6 +97,7 @@ export async function applyWidgetOps() {
         note.date = op.date || '';
         if (!note.date) note.repeat = { type: 'none', until: '' };
       }
+      if ('rep' in op) note.repeat = note.date && op.rep && op.rep !== 'none' ? { type: op.rep, until: note.repeat?.until || '' } : { type: 'none', until: '' };
       if ('time' in op) {
         note.start = note.date ? op.time || '' : '';
         note.reminder = { ...(note.reminder || { daysBefore: 0 }), on: !!(note.date && op.time), time: note.date ? op.time || '' : '' };
@@ -103,6 +107,7 @@ export async function applyWidgetOps() {
       continue;
     }
     setDone(note, date, !!op.done);
+    logEvent(op.done ? 'done' : 'undone', note, date);
     await saveNote(note, { silent: true });
     n++;
   }

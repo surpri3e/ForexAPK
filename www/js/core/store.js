@@ -16,7 +16,34 @@ export const DEFAULT_SETTINGS = {
   focusLog: {},
 };
 
-export const state = { notebooks: [], notes: [], settings: { ...DEFAULT_SETTINGS }, ready: false };
+export const state = { notebooks: [], notes: [], settings: { ...DEFAULT_SETTINGS }, log: [], ready: false };
+
+/* ---------- تاریخچه‌ی کارها (انجام شد / حذف شد) ---------- */
+const LOG_MAX = 1500;
+let logTimer = 0;
+const saveLog = () => {
+  clearTimeout(logTimer);
+  logTimer = setTimeout(() => metaSet('log', state.log).catch(() => {}), 300);
+};
+/** kind: 'done' | 'undone' | 'del'. «undone» آخرین «done» همان کار را برمی‌دارد. */
+export function logEvent(kind, note, date = '') {
+  if (!note) return;
+  if (kind === 'undone') {
+    for (let i = state.log.length - 1; i >= 0; i--) {
+      const e = state.log[i];
+      if (e.k === 'done' && e.id === note.id && (e.date || '') === (date || '')) { state.log.splice(i, 1); break; }
+    }
+  } else {
+    state.log.push({ t: Date.now(), k: kind, id: note.id, title: note.title || (note.kind === 'memo' ? 'یادداشت' : 'بدون عنوان'), date: date || '', kind: note.kind || 'task', rep: note.repeat?.type || 'none' });
+    if (state.log.length > LOG_MAX) state.log.splice(0, state.log.length - LOG_MAX);
+  }
+  saveLog();
+}
+export async function clearLog() {
+  state.log = [];
+  await metaSet('log', []);
+  emit('log');
+}
 
 const listeners = new Set();
 export const onChange = (fn) => {
@@ -104,6 +131,7 @@ export async function load() {
   state.notebooks = notebooks.sort((a, b) => a.order - b.order);
   state.notes = notes;
   state.settings = { ...DEFAULT_SETTINGS, ...(settings || {}) };
+  state.log = (await metaGet('log', [])) || [];
   if (!['aurora', 'ice', 'deep', 'noir'].includes(state.settings.theme)) state.settings.theme = 'aurora';
   if (!state.settings.themeV2) { state.settings.themeV2 = true; state.settings.theme = 'aurora'; metaSet('settings', state.settings); }
   // یادداشت راهنمای قدیمی دیگر نمایش داده نمی‌شود
@@ -164,7 +192,13 @@ export async function mutateNote(id, fn) {
   return saveNote(n);
 }
 
-export const trashNote = (id) => mutateNote(id, (n) => ((n.deleted = true), (n.deletedAt = Date.now()), (n.pinned = false)));
+export const trashNote = (id) =>
+  mutateNote(id, (n) => {
+    if (!n.deleted) logEvent('del', n);
+    n.deleted = true;
+    n.deletedAt = Date.now();
+    n.pinned = false;
+  });
 export const restoreNote = (id) =>
   mutateNote(id, (n) => {
     n.deleted = false;
@@ -242,6 +276,23 @@ export function exportData() {
     settings: state.settings,
     notebooks: state.notebooks,
     notes: state.notes,
+    log: state.log,
+  };
+}
+
+/** خلاصه‌ی محتوای یک فایل پشتیبان، برای نمایش پیش از بازیابی */
+export function summarizeBackup(data) {
+  const notes = data.notes || [];
+  const live = notes.filter((n) => !n.deleted);
+  return {
+    when: data.exportedAt || '',
+    notebooks: (data.notebooks || []).length,
+    tasks: live.filter((n) => n.kind !== 'memo' && n.date).length,
+    undated: live.filter((n) => n.kind !== 'memo' && !n.date).length,
+    memos: live.filter((n) => n.kind === 'memo').length,
+    routines: live.filter((n) => n.repeat && n.repeat.type && n.repeat.type !== 'none').length,
+    trash: notes.length - live.length,
+    history: (data.log || []).length,
   };
 }
 
@@ -269,6 +320,15 @@ export async function importData(data, { merge = false } = {}) {
   }
   await dbPutMany('notebooks', nbs);
   await dbPutMany('notes', state.notes);
+  if (Array.isArray(data.log)) {
+    const have = new Set(merge ? state.log.map((e) => e.t + e.id + e.k) : []);
+    const add = data.log.filter((e) => e && e.t && !have.has(e.t + e.id + e.k));
+    state.log = (merge ? [...state.log, ...add] : add).sort((a, b) => a.t - b.t).slice(-LOG_MAX);
+    await metaSet('log', state.log);
+  } else if (!merge) {
+    state.log = [];
+    await metaSet('log', []);
+  }
   if (!merge && data.settings) {
     state.settings = { ...DEFAULT_SETTINGS, ...data.settings, seeded: true };
     await metaSet('settings', state.settings);
@@ -279,6 +339,7 @@ export async function importData(data, { merge = false } = {}) {
 
 export async function wipeAll() {
   await Promise.all([dbClear('notebooks'), dbClear('notes'), dbClear('meta')]);
+  state.log = [];
   state.notebooks = [];
   state.notes = [];
   state.settings = { ...DEFAULT_SETTINGS };

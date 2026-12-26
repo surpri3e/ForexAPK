@@ -109,17 +109,26 @@ class DaftarchePlugin : Plugin() {
         launch(call, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + context.packageName)))
     }
 
-    /** صفحه‌ی «شروع خودکار» در شیائومی/ردمی/پوکو؛ در غیر این صورت تنظیمات برنامه */
+    /** صفحه‌ی «شروع خودکار / اجرا در پس‌زمینه» در گوشی‌هایی که دارند؛ در غیر این صورت تنظیمات برنامه */
     @PluginMethod
     fun openAutostart(call: PluginCall) {
-        val i = Intent().setComponent(ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"))
-        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        try {
-            context.startActivity(i)
-            call.resolve()
-        } catch (e: Exception) {
-            launch(call, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + context.packageName)))
+        val targets = listOf(
+            "com.miui.securitycenter" to "com.miui.permcenter.autostart.AutoStartManagementActivity",
+            "com.huawei.systemmanager" to "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
+            "com.coloros.safecenter" to "com.coloros.safecenter.permission.startup.StartupAppListActivity",
+            "com.oppo.safe" to "com.oppo.safe.permission.startup.StartupAppListActivity",
+            "com.vivo.permissionmanager" to "com.vivo.permissionmanager.activity.BgStartUpManagerActivity",
+            "com.samsung.android.lool" to "com.samsung.android.sm.ui.battery.BatteryActivity",
+        )
+        for ((pkg, cls) in targets) {
+            try {
+                val i = Intent().setComponent(ComponentName(pkg, cls)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(i)
+                call.resolve()
+                return
+            } catch (e: Exception) { }
         }
+        launch(call, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + context.packageName)))
     }
 
     /** افزودن ویجت به صفحه‌ی اصلی از داخل برنامه */
@@ -227,14 +236,39 @@ class DaftarchePlugin : Plugin() {
         call.resolve()
     }
 
-    /** دانلود APK نسخه‌ی جدید و باز کردن نصب‌کننده‌ی سیستم */
+    override fun load() {
+        UpdateDownloader.onEvent = { kind, pct ->
+            try {
+                val e = JSObject(); e.put("pct", pct); e.put("kind", kind)
+                notifyListeners(if (kind == "progress") "updateProgress" else "updateState", e)
+            } catch (x: Exception) { }
+        }
+    }
+
+    override fun handleOnDestroy() {
+        UpdateDownloader.onEvent = null
+    }
+
+    /** شروع دانلود APK در پس‌زمینه (با اعلان). بیرون رفتن از صفحه آن را قطع نمی‌کند. */
     @PluginMethod
-    fun installApk(call: PluginCall) {
+    fun apkDownload(call: PluginCall) {
         val url = call.getString("url")
         if (url == null || !url.startsWith("https://")) {
             call.reject("bad url")
             return
         }
+        UpdateDownloader.start(context, url, call.getString("tag") ?: "")
+        call.resolve(JSObject(UpdateDownloader.status(context).toString()))
+    }
+
+    @PluginMethod
+    fun apkStatus(call: PluginCall) {
+        call.resolve(JSObject(UpdateDownloader.status(context).toString()))
+    }
+
+    /** نصب فایل دانلودشده (روی نسخه‌ی قبلی؛ اطلاعات حفظ می‌شود) */
+    @PluginMethod
+    fun apkInstall(call: PluginCall) {
         if (Build.VERSION.SDK_INT >= 26 && !context.packageManager.canRequestPackageInstalls()) {
             try {
                 val i = Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:" + context.packageName))
@@ -244,47 +278,7 @@ class DaftarchePlugin : Plugin() {
             call.reject("need_permission")
             return
         }
-        Thread {
-            try {
-                val dir = java.io.File(context.cacheDir, "updates")
-                dir.mkdirs()
-                dir.listFiles()?.forEach { it.delete() }
-                val f = java.io.File(dir, "daftarche-update.apk")
-                val con = java.net.URL(url).openConnection() as java.net.HttpURLConnection
-                con.connectTimeout = 15000
-                con.readTimeout = 30000
-                val total = con.contentLength.toLong()
-                var done = 0L
-                var last = -1
-                con.inputStream.use { ins ->
-                    f.outputStream().use { out ->
-                        val buf = ByteArray(32 * 1024)
-                        while (true) {
-                            val n = ins.read(buf)
-                            if (n < 0) break
-                            out.write(buf, 0, n)
-                            done += n
-                            if (total > 0) {
-                                val pct = (done * 100 / total).toInt()
-                                if (pct != last) {
-                                    last = pct
-                                    val e = JSObject(); e.put("pct", pct)
-                                    notifyListeners("updateProgress", e)
-                                }
-                            }
-                        }
-                    }
-                }
-                val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".fileprovider", f)
-                val i = Intent(Intent.ACTION_VIEW)
-                i.setDataAndType(uri, "application/vnd.android.package-archive")
-                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-                context.startActivity(i)
-                call.resolve()
-            } catch (e: Exception) {
-                call.reject("download failed: " + (e.message ?: ""))
-            }
-        }.start()
+        if (UpdateDownloader.install(context)) call.resolve() else call.reject("no file")
     }
 
     /** فاصله‌ی نوار وضعیت و ناوبری (به پیکسل CSS) برای تمام‌صفحه کردن برنامه */

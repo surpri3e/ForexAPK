@@ -26,9 +26,12 @@ export function occursOn(note, iso) {
 }
 
 export const isLive = (n) => !n.deleted && !n.archived && n.kind !== 'memo';
+/** کار تکرارشونده (روزانه، هفتگی، ماهانه): همیشه بالای کارهای ساده می‌آید */
+export const isRoutine = (n) => !!n.repeat && !!n.repeat.type && n.repeat.type !== 'none';
 
 const cmpOcc = (a, b) =>
   a.date.localeCompare(b.date) ||
+  (isRoutine(b.note) ? 1 : 0) - (isRoutine(a.note) ? 1 : 0) ||
   (a.note.start || '99:99').localeCompare(b.note.start || '99:99') ||
   PRIORITIES[a.note.priority || 'normal'].rank - PRIORITIES[b.note.priority || 'normal'].rank ||
   (a.note.createdAt || 0) - (b.note.createdAt || 0);

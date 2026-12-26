@@ -225,3 +225,29 @@
 .perm em { font-style: normal; font-size: 10.5px; margin-inline-start: 6px; padding: 1px 7px; border-radius: 8px; background: var(--glass-2); color: var(--ink-3); }
 .perm.ok .perm-ic { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
 .perm-ok { display: grid; color: var(--ok); } .perm-ok svg { width: 22px; height: 22px; stroke-width: 2.6; }
+
+/* ---------- تاریخچه ---------- */
+.histv .tabs { margin-top: 4px; }
+.h-day { display: flex; align-items: baseline; justify-content: space-between; }
+.h-day small { color: var(--ink-3); font-size: 12px; font-weight: 400; }
+.hlist { list-style: none; padding: 4px 12px; margin: 0 0 6px; border-radius: 22px; }
+.hrow { display: flex; align-items: center; gap: 12px; padding: 11px 0; }
+.hrow + .hrow { border-top: 1px solid var(--line); }
+.h-ic { width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.h-ic .i { width: 18px; }
+.hrow.done .h-ic { color: var(--ok); background: color-mix(in srgb, var(--ok) 16%, transparent); }
+.hrow.del .h-ic { color: #fb7185; background: rgba(251, 113, 133, .15); }
+.h-main { flex: 1; min-width: 0; }
+.h-main b { display: block; font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
+.h-main span { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 12px; color: var(--ink-3); }
+.h-main span i { font-style: normal; opacity: .5; }
+.h-rep { font-style: normal; display: inline-flex; align-items: center; gap: 3px; color: var(--accent-3); }
+.h-rep .i { width: 12px; }
+.hrow time { font-size: 12px; color: var(--ink-3); flex: none; }
+
+/* ---------- کارهای تکرارشونده: بالا و متمایز ---------- */
+.tlist.flat .trow.routine { background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 20%, var(--glass)), var(--glass) 70%); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); box-shadow: 0 10px 26px -16px var(--accent), inset 0 1px 0 rgba(255, 255, 255, .08); }
+.trow.routine .tr-title { font-weight: 700; }
+.rt-badge { display: inline-flex; align-items: center; gap: 3px; margin-inline-end: 7px; padding: 1px 8px 1px 7px; border-radius: 10px; font-size: 11px; font-weight: 700; line-height: 1.7; color: var(--accent-ink); background: linear-gradient(135deg, var(--accent-2), var(--accent)); vertical-align: 1px; }
+.rt-badge .i { width: 11px; height: 11px; stroke-width: 2.4; }
+.trow.routine.done .rt-badge { opacity: .55; }

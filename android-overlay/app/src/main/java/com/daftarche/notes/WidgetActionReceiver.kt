@@ -10,6 +10,7 @@ class WidgetActionReceiver : BroadcastReceiver() {
         const val ACTION_CLOSE = "com.daftarche.notes.CLOSE"
         const val ACTION_RANGE = "com.daftarche.notes.RANGE"
         const val ACTION_HIDE = "com.daftarche.notes.HIDE"
+        const val ACTION_DELMODE = "com.daftarche.notes.DELMODE"
         const val ACTION_REFRESH = "com.daftarche.notes.REFRESH"
     }
 
@@ -19,6 +20,15 @@ class WidgetActionReceiver : BroadcastReceiver() {
                 if (Store.hidden(c)) return
                 val key = i.getStringExtra("key") ?: return
                 if (key.isEmpty()) return
+                if (i.getBooleanExtra("del", false)) {
+                    // حذف سریع (فقط وقتی حالت حذف روشن است)
+                    if (Store.delMode(c)) {
+                        Store.deleteTask(c, key)
+                        Scheduler.scheduleAll(c)
+                        WidgetUpdater.updateAll(c)
+                    }
+                    return
+                }
                 if (i.getBooleanExtra("open", false)) {
                     Store.setOpenKey(c, key)
                     WidgetUpdater.updateAll(c)
@@ -35,8 +45,15 @@ class WidgetActionReceiver : BroadcastReceiver() {
                 Store.setRange(c, if (Store.range(c) == "week") "today" else "week")
                 WidgetUpdater.updateAll(c)
             }
+            ACTION_DELMODE -> {
+                if (Store.hidden(c)) return
+                Store.setDelMode(c, !Store.delMode(c))
+                Store.setOpenKey(c, "")
+                WidgetUpdater.updateAll(c)
+            }
             ACTION_HIDE -> {
                 Store.setHidden(c, !Store.hidden(c))
+                if (Store.hidden(c)) Store.setDelMode(c, false)
                 Store.setOpenKey(c, "")
                 WidgetUpdater.updateAll(c)
             }

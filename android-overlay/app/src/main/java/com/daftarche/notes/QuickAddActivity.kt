@@ -26,14 +26,16 @@ import java.util.Locale
 
 /**
  * پنجره‌ی کوچک روی ویجت (بدون باز شدن برنامه):
- *  - حالت افزودن: عنوان + روز (یا «بدون تاریخ») + ساعت
+ *  - حالت افزودن: عنوان + روز (یا «بدون تاریخ») + تکرار + ساعت
  *  - حالت ویرایش (دکمه‌ی مداد): انتخاب یک کار، سپس اصلاح عنوان، تاریخ و ساعت یا حذف
  */
 class QuickAddActivity : Activity() {
     private var selDate = ""          // خالی = بدون تاریخ
     private var time = ""
     private var editKey = ""
+    private var rep = "none"          // none | daily | weekly | monthly
     private val dayChips = ArrayList<TextView>()
+    private val repChips = ArrayList<TextView>()
     private lateinit var timeChip: TextView
     private lateinit var card: LinearLayout
     private val iso = SimpleDateFormat("yyyy-MM-dd", Locale.US)
@@ -85,7 +87,7 @@ class QuickAddActivity : Activity() {
     private fun applyFont() {
         if (Build.VERSION.SDK_INT >= 26) {
             try {
-                val f = resources.getFont(R.font.digi_sarvenaz)
+                val f = resources.getFont(R.font.shabnam)
                 fun apply(v: View) {
                     if (v is TextView) v.typeface = f
                     if (v is ViewGroup) for (i in 0 until v.childCount) apply(v.getChildAt(i))
@@ -160,7 +162,8 @@ class QuickAddActivity : Activity() {
                     maxLines = 2
                     ellipsize = android.text.TextUtils.TruncateAt.END
                 })
-                val sub = dateLabel(task.date) + (if (task.start.isEmpty()) "" else " · " + Fmt.faHm(task.start))
+                val repName = when (task.rep) { "daily" -> "هر روز"; "weekly" -> "هر هفته"; "monthly" -> "هر ماه"; else -> "" }
+                val sub = dateLabel(task.date) + (if (task.start.isEmpty()) "" else " · " + Fmt.faHm(task.start)) + (if (repName.isEmpty()) "" else " · ↻ " + repName)
                 row.addView(TextView(this).apply {
                     text = sub
                     setTextColor(Color.parseColor("#35DDF5"))
@@ -182,12 +185,15 @@ class QuickAddActivity : Activity() {
     private fun showForm(item: Item?) {
         card.removeAllViews()
         dayChips.clear()
+        repChips.clear()
         editKey = item?.key ?: ""
         if (item != null) {
             selDate = item.date
             time = item.start
+            rep = item.rep
         } else {
             time = ""
+            rep = "none"
         }
         card.addView(heading(if (item == null) "کار تازه" else "ویرایش کار"))
         card.addView(gap(10))
@@ -225,7 +231,10 @@ class QuickAddActivity : Activity() {
             c.setOnClickListener {
                 selDate = dates[i]
                 dayChips.forEach { t -> applySel(t, t === c) }
-                if (selDate.isEmpty()) { time = ""; timeChip.text = "ساعت (اختیاری)"; applySel(timeChip, false) }
+                if (selDate.isEmpty()) {
+                    time = ""; timeChip.text = "ساعت (اختیاری)"; applySel(timeChip, false)
+                    rep = "none"; repChips.forEachIndexed { j, t -> applySel(t, j == 0) }
+                }
             }
             dayChips.add(c); row.addView(c)
         }
@@ -245,6 +254,26 @@ class QuickAddActivity : Activity() {
         row.addView(pick)
         val hs = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row); layoutDirection = View.LAYOUT_DIRECTION_RTL }
         card.addView(hs)
+        card.addView(gap(12))
+
+        // تکرار: بدون تکرار / هر روز / هر هفته / هر ماه
+        val repKeys = listOf("none", "daily", "weekly", "monthly")
+        val repNames = listOf("بدون تکرار", "↻ هر روز", "↻ هر هفته", "↻ هر ماه")
+        val repRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        for (i in repKeys.indices) {
+            val rc = chip(repNames[i], repKeys[i] == rep)
+            rc.setOnClickListener {
+                rep = repKeys[i]
+                repChips.forEachIndexed { j, t -> applySel(t, j == i) }
+                // تکرار بدون تاریخ معنی ندارد؛ تاریخ را امروز می‌گذاریم
+                if (rep != "none" && selDate.isEmpty()) {
+                    selDate = dateAfter(0)
+                    dayChips.forEachIndexed { j, t -> applySel(t, dates.getOrNull(j) == selDate) }
+                }
+            }
+            repChips.add(rc); repRow.addView(rc)
+        }
+        card.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(repRow); layoutDirection = View.LAYOUT_DIRECTION_RTL })
         card.addView(gap(12))
 
         timeChip = chip(if (time.isEmpty()) "ساعت (اختیاری)" else "⏰ " + Fmt.faHm(time), time.isNotEmpty())
@@ -310,11 +339,12 @@ class QuickAddActivity : Activity() {
                 Toast.makeText(this, "عنوان را بنویسید", Toast.LENGTH_SHORT).show()
             } else {
                 val tm = if (selDate.isEmpty()) "" else time
+                val rp = if (selDate.isEmpty()) "none" else rep
                 if (item == null) {
-                    Store.addTask(this, t, selDate, tm)
+                    Store.addTask(this, t, selDate, tm, rp)
                     Toast.makeText(this, "اضافه شد", Toast.LENGTH_SHORT).show()
                 } else {
-                    Store.editTask(this, item.key, t, selDate, tm)
+                    Store.editTask(this, item.key, t, selDate, tm, rp)
                     Toast.makeText(this, "ذخیره شد", Toast.LENGTH_SHORT).show()
                 }
                 Scheduler.scheduleAll(this)

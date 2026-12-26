@@ -15,6 +15,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * هوای لحظه‌ای و پیش‌بینی از Open-Meteo (رایگان، بدون کلید).
@@ -148,6 +151,18 @@ object Weather {
         else -> "🌡️"
     }
 
+    /** آیکون تصویری (به‌جای ایموجی؛ روی همه‌ی گوشی‌ها یکسان و بدون بریدگی) */
+    fun icon(code: Int): Int = when (code) {
+        0, 1 -> R.drawable.wx_sun
+        2 -> R.drawable.wx_partly
+        3, 45, 48 -> R.drawable.wx_cloud
+        51, 53, 55, 56, 57 -> R.drawable.wx_drizzle
+        61, 63, 65, 66, 67, 80, 81, 82 -> R.drawable.wx_rain
+        71, 73, 75, 77, 85, 86 -> R.drawable.wx_snow
+        95, 96, 99 -> R.drawable.wx_storm
+        else -> R.drawable.wx_unknown
+    }
+
     private fun bg(code: Int): Int = when (code) {
         0, 1 -> R.drawable.widget_bg_sunny
         2, 3, 45, 48 -> R.drawable.widget_bg_cloudy
@@ -180,16 +195,18 @@ object Weather {
         return "به‌روزرسانی " + Fmt.hm(n.ts)
     }
 
-    private fun fill(c: Context, v: RemoteViews, n: Data?) {
+    private fun fill(c: Context, v: RemoteViews, n: Data?, withIcon: Boolean = false) {
         if (n == null) {
             v.setTextViewText(R.id.wx_city, if (hasCity(c)) "در حال دریافت…" else "شهر انتخاب نشده")
             v.setTextViewText(R.id.wx_temp, "—")
             v.setTextViewText(R.id.wx_cond, if (hasCity(c)) "برای دریافت ⟳ را بزنید" else "برای انتخاب شهر بزنید")
             v.setTextViewText(R.id.wx_upd, "")
+            if (withIcon) v.setViewVisibility(R.id.wx_icon, android.view.View.GONE)
         } else {
             v.setTextViewText(R.id.wx_city, n.name)
             v.setTextViewText(R.id.wx_temp, deg(n.temp))
-            v.setTextViewText(R.id.wx_cond, emoji(n.code) + " " + text(n.code))
+            v.setTextViewText(R.id.wx_cond, if (withIcon) text(n.code) else emoji(n.code) + " " + text(n.code))
+            if (withIcon) v.setImageViewResource(R.id.wx_icon, icon(n.code))
             v.setTextViewText(R.id.wx_upd, updText(c, n))
             v.setImageViewResource(R.id.bgimg, bg(n.code))
         }
@@ -223,15 +240,16 @@ object Weather {
         val n = cached(c)
         for (id in ids) {
             val v = RemoteViews(c.packageName, R.layout.widget_weather_week)
-            fill(c, v, n)
+            fill(c, v, n, true)
             for (k in NAMES.indices) {
                 val r = NAMES[k]
                 val d = n?.days?.getOrNull(k + 1)
                 if (d == null) {
-                    v.setTextViewText(r[0], ""); v.setTextViewText(r[1], ""); v.setTextViewText(r[2], ""); v.setTextViewText(r[3], "")
+                    v.setTextViewText(r[0], ""); v.setViewVisibility(r[1], android.view.View.INVISIBLE); v.setTextViewText(r[2], ""); v.setTextViewText(r[3], "")
                 } else {
                     v.setTextViewText(r[0], if (k == 0) "فردا" else Fmt.dayName(d.date))
-                    v.setTextViewText(r[1], emoji(d.code))
+                    v.setViewVisibility(r[1], android.view.View.VISIBLE)
+                    v.setImageViewResource(r[1], icon(d.code))
                     v.setTextViewText(r[2], deg(d.max))
                     v.setTextViewText(r[3], deg(d.min))
                 }
@@ -241,13 +259,23 @@ object Weather {
         }
     }
 
+    private val GMONTHS = arrayOf("ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن", "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر")
+
+    /** تاریخ میلادی با ماه فارسی و ارقام فارسی، مثل «۲۵ دسامبر ۲۰۲۶» */
+    private fun gregFa(iso: String): String = try {
+        val p = iso.split("-")
+        Fmt.fa(p[2].toInt().toString()) + " " + GMONTHS[p[1].toInt() - 1] + " " + Fmt.fa(p[0])
+    } catch (e: Exception) { "" }
+
     private fun fillCal(c: Context, v: RemoteViews) {
         val o = Store.calToday(c)
         val now = System.currentTimeMillis()
-        v.setTextViewText(R.id.cal_wd, o?.optString("w") ?: Fmt.weekday(now))
-        v.setTextViewText(R.id.cal_j, (o?.optString("j") ?: Fmt.dayMonth(now)) + " شمسی")
-        v.setTextViewText(R.id.cal_g, (o?.optString("g") ?: "") + if (o != null) " میلادی" else "")
-        v.setTextViewText(R.id.cal_h, (o?.optString("h") ?: "") + if (o != null) " قمری" else "")
+        v.setTextViewText(R.id.cal_wd, o?.optString("w")?.takeIf { it.isNotEmpty() } ?: Fmt.weekday(now))
+        val jTxt = o?.optString("j")?.takeIf { it.isNotEmpty() } ?: Fmt.dayMonth(now)
+        v.setTextViewText(R.id.cal_j, jTxt)
+        val iso = o?.optString("d")?.takeIf { it.isNotEmpty() } ?: SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(now))
+        v.setTextViewText(R.id.cal_g, gregFa(iso))
+        v.setTextViewText(R.id.cal_h, o?.optString("h")?.takeIf { it.isNotEmpty() } ?: "—")
         val hol = o?.optString("hol") ?: ""
         val ev = o?.optString("ev") ?: ""
         val off = o?.optBoolean("off") ?: false
@@ -255,10 +283,10 @@ object Weather {
             hol.isNotEmpty() -> "🔴 تعطیل · $hol" + (if (ev.isNotEmpty()) " · $ev" else "")
             off -> "🔴 جمعه · تعطیل" + (if (ev.isNotEmpty()) " · $ev" else "")
             ev.isNotEmpty() -> "✦ $ev"
-            else -> "روز عادی"
+            else -> ""
         }
         v.setTextViewText(R.id.cal_ev, txt)
-        v.setViewVisibility(R.id.cal_ev, if (txt == "روز عادی") android.view.View.GONE else android.view.View.VISIBLE)
+        v.setViewVisibility(R.id.cal_ev, if (txt.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE)
     }
 
     fun renderAll(c: Context) {

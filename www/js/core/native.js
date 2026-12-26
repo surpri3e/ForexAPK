@@ -39,13 +39,22 @@ export const pullOps = async () => {
 };
 export const getInsets = () => (plug ? safe(() => plug.getInsets(), null) : null);
 export const appVersion = () => (plug ? safe(() => plug.appVersion(), null) : Promise.resolve(null));
-export const installApk = (url) => plug.installApk({ url });
+/** دانلود APK در پس‌زمینه (با اعلان)؛ خروج از صفحه آن را قطع نمی‌کند */
+export const apkDownload = (url, tag) => plug.apkDownload({ url, tag });
+export const apkStatus = () => (plug ? safe(() => plug.apkStatus(), { state: 'idle', pct: 0, tag: '', size: 0 }) : Promise.resolve({ state: 'idle', pct: 0, tag: '', size: 0 }));
+export const apkInstall = () => plug.apkInstall();
 /** به‌روزرسانی سبک: فقط فایل‌های وبِ تغییرکرده */
 export const webCheck = () => plug.webCheck();
 export const webApply = () => plug.webApply();
 export const webReload = () => plug.webReload();
 export const webOk = () => (plug ? safe(() => plug.webOk(), null) : null);
-export const onUpdateProgress = (fn) => plug?.addListener?.('updateProgress', (e) => fn(e.pct));
+/** شنونده‌ی پیشرفت؛ شیء {remove()} برمی‌گرداند (در Capacitor 7 یک Promise است) */
+const listen = (ev, fn) => {
+  const h = plug?.addListener?.(ev, fn);
+  return { remove: () => Promise.resolve(h).then((x) => x?.remove?.()).catch(() => {}) };
+};
+export const onUpdateProgress = (fn) => listen('updateProgress', (e) => fn(e.pct));
+export const onUpdateState = (fn) => listen('updateState', (e) => fn(e.kind, e.pct));
 export const setBars = (hex, lightIcons) => (plug ? safe(() => plug.setBars({ color: hex, light: lightIcons }), null) : null);
 /** ذخیره‌ی فایل در پوشه‌ی «دانلودها» (در وب‌ویو اندروید دانلود Blob کار نمی‌کند) */
 export const saveFileNative = (name, text, mime = 'application/json') => (plug ? safe(() => plug.saveFile({ name, data: text, mime }), null) : null);

@@ -101,6 +101,15 @@ object WidgetUpdater {
         v.setOnClickPendingIntent(R.id.w_edit, quickEdit(c, if (big) 5 else 3))
         v.setOnClickPendingIntent(R.id.w_eye, hideToggle(c, if (big) 5 else 3))
         v.setImageViewResource(R.id.w_eye, if (hidden) R.drawable.ic_eye_off else R.drawable.ic_eye)
+        val delMode = !hidden && Store.delMode(c)
+        v.setOnClickPendingIntent(R.id.w_del, delToggle(c, if (big) 5 else 3))
+        v.setImageViewResource(R.id.w_del, if (delMode) R.drawable.ic_trash_on else R.drawable.ic_trash)
+        if (delMode) {
+            v.setTextViewText(R.id.w_pct, "حذف سریع")
+            v.setTextColor(R.id.w_pct, 0xFFFF6B73.toInt())
+        } else {
+            v.setTextColor(R.id.w_pct, 0xFF5EEAD4.toInt())
+        }
         v.setOnClickPendingIntent(R.id.w_range, rangeToggle(c, if (big) 7 else 6))
 
         val svc = Intent(c, WidgetListService::class.java).apply {
@@ -122,6 +131,14 @@ object WidgetUpdater {
             data = Uri.parse("daftarche://edit/$code")
         }
         return PendingIntent.getActivity(c, 8300 + code, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
+    private fun delToggle(c: Context, code: Int): PendingIntent {
+        val i = Intent(c, WidgetActionReceiver::class.java).apply {
+            action = WidgetActionReceiver.ACTION_DELMODE
+            data = Uri.parse("daftarche://delmode/$code")
+        }
+        return PendingIntent.getBroadcast(c, 9600 + code, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
     private fun hideToggle(c: Context, code: Int): PendingIntent {

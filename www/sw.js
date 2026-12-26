@@ -1,5 +1,5 @@
 /* Service Worker «دفترچه» — کار آفلاین کامل. فهرست فایل‌ها را scripts/gen-precache.mjs به‌روز می‌کند. */
-const VERSION = 'dft-460875a4';
+const VERSION = 'dft-5d6847bf';
 // PRECACHE-START
 const PRECACHE = [
   "./",
@@ -8,7 +8,9 @@ const PRECACHE = [
   "./css/motion.css",
   "./css/screens.css",
   "./css/tokens.css",
-  "./fonts/DigiSarvenaz.ttf",
+  "./fonts/Shabnam-Bold.ttf",
+  "./fonts/Shabnam-Medium.ttf",
+  "./fonts/Shabnam-Regular.ttf",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
@@ -39,6 +41,7 @@ const PRECACHE = [
   "./js/ui/pickers.js",
   "./js/views/calendar.js",
   "./js/views/editor.js",
+  "./js/views/history.js",
   "./js/views/home.js",
   "./js/views/memos.js",
   "./js/views/notebooks.js",

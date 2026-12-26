@@ -20,7 +20,10 @@ data class Item(
     val date: String = "",
     val body: String = "",
     val ck: List<String> = emptyList(),
-)
+    val rep: String = "none",
+) {
+    val routine: Boolean get() = rep != "none" && rep.isNotEmpty()
+}
 
 data class Reminder(
     val key: String,
@@ -97,13 +100,17 @@ object Store {
     fun hidden(c: Context): Boolean = p(c).getBoolean("w_hide", false)
     fun setHidden(c: Context, v: Boolean) { p(c).edit().putBoolean("w_hide", v).apply() }
 
+    /** حذف سریع: با روشن بودن آن، لمس هر کار در ویجت آن را حذف می‌کند */
+    fun delMode(c: Context): Boolean = p(c).getBoolean("w_delmode", false)
+    fun setDelMode(c: Context, v: Boolean) { p(c).edit().putBoolean("w_delmode", v).apply() }
+
     fun openKey(c: Context): String = p(c).getString("w_open", "") ?: ""
     fun setOpenKey(c: Context, k: String) { p(c).edit().putString("w_open", k).apply() }
     fun find(c: Context, key: String): Item? = items(c, 60).firstOrNull { it.key == key }
 
     /** افزودن سریع از ویجت: هم در ویجت دیده می‌شود، هم در صف می‌ماند تا برنامه آن را بسازد */
     @Synchronized
-    fun addTask(c: Context, title: String, date: String, time: String): Reminder? {
+    fun addTask(c: Context, title: String, date: String, time: String, rep: String = "none"): Reminder? {
         val snap = snapshot(c)
         val arr = snap.optJSONArray("agenda") ?: JSONArray()
         val k = "n" + System.currentTimeMillis() + "@" + date
@@ -111,6 +118,7 @@ object Store {
         o.put("k", k); o.put("id", k.substringBefore("@")); o.put("date", date)
         o.put("start", time); o.put("end", ""); o.put("title", title); o.put("done", false)
         o.put("pri", "normal"); o.put("color", "#7655f7"); o.put("body", ""); o.put("ck", JSONArray())
+        o.put("rp", if (date.isEmpty()) "none" else rep)
         arr.put(o)
         snap.put("agenda", arr)
         var rem: Reminder? = null
@@ -127,6 +135,7 @@ object Store {
         val ops = try { JSONArray(p(c).getString(K_OPS, "[]")) } catch (e: Exception) { JSONArray() }
         val op = JSONObject()
         op.put("add", true); op.put("title", title); op.put("date", date); op.put("time", time)
+        if (date.isNotEmpty() && rep != "none") op.put("rep", rep)
         ops.put(op)
         p(c).edit().putString(K_OPS, ops.toString()).apply()
         return rem
@@ -134,7 +143,7 @@ object Store {
 
     /** ویرایش یک کار از ویجت (عنوان، تاریخ، ساعت). تغییر در صف می‌ماند تا برنامه آن را اعمال کند. */
     @Synchronized
-    fun editTask(c: Context, key: String, title: String, date: String, time: String): Reminder? {
+    fun editTask(c: Context, key: String, title: String, date: String, time: String, rep: String = "none"): Reminder? {
         val snap = snapshot(c)
         val arr = snap.optJSONArray("agenda") ?: JSONArray()
         val id = key.substringBefore("@")
@@ -144,6 +153,7 @@ object Store {
             if (o.optString("k") == key) {
                 o.put("k", newKey); o.put("title", title); o.put("date", date)
                 o.put("start", if (date.isEmpty()) "" else time)
+                o.put("rp", if (date.isEmpty()) "none" else rep)
             }
         }
         snap.put("agenda", arr)
@@ -158,20 +168,31 @@ object Store {
             } catch (e: Exception) { }
         }
         if (rem != null) appendReminder(c, rem)
-        pushOp(c, JSONObject().apply { put("edit", true); put("k", key); put("title", title); put("date", date); put("time", time) })
+        pushOp(c, JSONObject().apply { put("edit", true); put("k", key); put("title", title); put("date", date); put("time", time); put("rep", if (date.isEmpty()) "none" else rep) })
         return rem
     }
 
+    /** حذف یک کار (با همه‌ی تکرارها و یادآورهایش) از ویجت؛ برنامه‌ی وب آن را به سطل زباله می‌برد */
     @Synchronized
     fun deleteTask(c: Context, key: String) {
         val snap = snapshot(c)
+        val id = key.substringBefore("@")
         val arr = snap.optJSONArray("agenda") ?: return
         val out = JSONArray()
         for (i in 0 until arr.length()) {
             val o = arr.optJSONObject(i) ?: continue
-            if (o.optString("k") != key) out.put(o)
+            if (o.optString("id") != id && o.optString("k").substringBefore("@") != id) out.put(o)
         }
         snap.put("agenda", out)
+        val rs = snap.optJSONArray("reminders")
+        if (rs != null) {
+            val keep = JSONArray()
+            for (i in 0 until rs.length()) {
+                val o = rs.optJSONObject(i) ?: continue
+                if (o.optString("noteId") != id) keep.put(o)
+            }
+            snap.put("reminders", keep)
+        }
         saveSnapshot(c, snap.toString())
         pushOp(c, JSONObject().apply { put("del", true); put("k", key) })
     }
@@ -208,10 +229,12 @@ object Store {
                     date = o.optString("date"),
                     body = o.optString("body"),
                     ck = ckLines(o.optJSONArray("ck")),
+                    rep = o.optString("rp", "none"),
                 )
             )
         }
-        return out.sortedWith(compareBy<Item>({ it.date.ifEmpty { "9999-99-99" } }, { it.start.ifEmpty { "99:99" } }))
+        // تکرارشونده‌ها در هر روز بالاتر از کارهای ساده می‌آیند
+        return out.sortedWith(compareBy<Item>({ it.date.ifEmpty { "9999-99-99" } }, { if (it.routine) 0 else 1 }, { it.start.ifEmpty { "99:99" } }))
     }
 
     fun reminders(c: Context): List<Reminder> {

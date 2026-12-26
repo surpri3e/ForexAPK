@@ -1,5 +1,5 @@
 /* منو، جست‌وجو، یادداشت سریع و حالت تمرکز */
-import { openWidgets } from './sheets.js';
+import { openWidgets, openBackup } from './sheets.js';
 import { openLayer, toast, closeAllLayers } from '../ui/layers.js';
 import { icon } from '../ui/icons.js';
 import { ring } from '../ui/components.js';
@@ -18,6 +18,8 @@ export function openMenu({ canInstall, onTheme, onInstall }) {
     ['search', 'جست‌وجو', 'search', 'در همه‌ی یادداشت‌ها'],
     ['widgets', 'ویجت‌ها', 'widget', 'کارها و هوا روی صفحه‌ی اصلی'],
     ['#/reminders', 'یادآورها', 'bell', ''],
+    ['#/history', 'تاریخچه', 'check', 'کارهای انجام‌شده و حذف‌شده'],
+    ['backup', 'پشتیبان‌گیری', 'download', 'پشتیبان و بازیابی از فایل'],
     ['#/trash', 'سطل زباله', 'trash', ''],
     ['#/settings', 'تنظیمات', 'settings', ''],
     ...(isNative ? [['test', 'آزمایش اعلان یادآور', 'bell', 'پس از ۵ ثانیه نمایش می‌دهد']] : []),
@@ -43,6 +45,7 @@ export function openMenu({ canInstall, onTheme, onInstall }) {
           else if (go === 'test') testNative().then(() => toast('تا ۵ ثانیه‌ی دیگر اعلان می‌آید'));
           else if (go === 'theme') onTheme();
           else if (go === 'widgets') openWidgets();
+          else if (go === 'backup') openBackup();
           else if (go === 'install') onInstall();
         }, 120);
       }),

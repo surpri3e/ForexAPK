@@ -1,5 +1,5 @@
 /* نقطه‌ی شروع برنامه: مسیریابی، رویدادها و اتصال ماژول‌ها */
-import { load, state, onChange, mutateNote, getNote, saveNote, trashNote, restoreNote, archiveNote, purgeNote, emptyTrash, moveNotesTo, setSettings, exportData, importData, createLocalBackup, deleteLocalBackup, listBackups, autoBackupIfNeeded, wipeAll, validateBackup, newNote } from './core/store.js';
+import { load, state, onChange, logEvent, mutateNote, getNote, saveNote, trashNote, restoreNote, archiveNote, purgeNote, emptyTrash, moveNotesTo, setSettings, exportData, importData, createLocalBackup, deleteLocalBackup, listBackups, autoBackupIfNeeded, wipeAll, validateBackup, newNote } from './core/store.js';
 import { isDone, setDone, overdueNotes, agendaOn } from './core/agenda.js';
 import { todayISO, addDays } from './core/jalali.js';
 import { fa, downloadBlob, vibrate } from './core/util.js';
@@ -16,9 +16,10 @@ import { setHijriShift } from './core/holidays.js';
 import { notebooksView, notebookDetail, nbFilter, openNotebookEditor } from './views/notebooks.js';
 import { remindersView } from './views/reminders.js';
 import { settingsView, trashView, THEMES } from './views/settings.js';
+import { historyView } from './views/history.js';
 import { openEditor } from './views/editor.js';
 import { pickTime } from './ui/pickers.js';
-import { pickSound, openWeather, openPermissions, addWidget, openWidgets, pushWidgetPrefs, openUpdate } from './views/sheets.js';
+import { pickSound, openWeather, openPermissions, addWidget, openWidgets, pushWidgetPrefs, openUpdate, openBackup } from './views/sheets.js';
 import { openMenu, openQuick, openSearch } from './views/overlays.js';
 
 const $view = document.getElementById('view');
@@ -31,6 +32,7 @@ const ROUTES = {
   notes: { v: memosView, tab: 'notes' },
   settings: { v: settingsView, tab: 'settings' },
   trash: { v: trashView, tab: 'settings' },
+  history: { v: historyView, tab: 'settings' },
 };
 const TABS = [['home', 'کارها', 'home'], ['calendar', 'تقویم', 'calendar'], null, ['notebooks', 'دفترچه‌ها', 'book'], ['notes', 'یادداشت‌ها', 'edit']];
 const RAIL = [['home', 'خانه', 'home'], ['calendar', 'تقویم', 'calendar'], ['notebooks', 'دفترچه‌ها', 'book'], ['notes', 'یادداشت‌ها', 'edit'], ['reminders', 'یادآورها', 'bell'], ['settings', 'تنظیمات', 'settings']];
@@ -125,6 +127,7 @@ async function toggleTask(row) {
   row.classList.toggle('done', v);
   vibrate(10);
   setDone(note, date, v);
+  logEvent(v ? 'done' : 'undone', note, date);
   await new Promise((r) => setTimeout(r, v ? 260 : 60));
   await saveNote(note);
   if (v && date === todayISO()) {
@@ -237,9 +240,14 @@ const actions = {
     render({ keepScroll: true });
   },
   'exact-settings': () => openExactAlarmSettings(),
-  theme: (el) => setSettings({ theme: el.dataset.v }).then(applyTheme),
+  theme: (el) =>
+    setSettings({ theme: el.dataset.v }).then(() => {
+      applyTheme();
+      document.querySelectorAll('.theme-tile').forEach((t) => t.classList.toggle('on', t.dataset.v === el.dataset.v));
+    }),
   sw: (el) => setSettings({ [el.dataset.key]: !state.settings[el.dataset.key] }).then(() => render({ keepScroll: true })),
   install,
+  backup: () => openBackup(),
   wipe: async () => {
     if (!(await confirmDialog({ title: 'پاک‌سازی همه‌ی داده‌ها؟', text: 'این کار قابل بازگشت نیست. پیشنهاد می‌شود اول خروجی بگیرید.', ok: 'ادامه', danger: true }))) return;
     if (!(await confirmDialog({ title: 'مطمئن هستید؟', text: 'همه‌ی یادداشت‌ها و دفترچه‌ها برای همیشه حذف می‌شود.', ok: 'بله، همه چیز پاک شود', danger: true }))) return;

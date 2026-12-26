@@ -8,7 +8,7 @@ import { isNative } from '../core/native.js';
 import { soundName } from '../core/sounds.js';
 import { cityById, EVERY } from '../core/weather.js';
 
-export const APP_VERSION = '۱٫۵٫۰';
+export const APP_VERSION = '۱٫۶٫۰';
 
 export const THEMES = [
   { id: 'aurora', n: 'شفق نیمه‌شب', c: ['#0b1024', '#7655f7', '#35ddf5'] },
@@ -39,7 +39,7 @@ export const settingsView = {
       ${group('پروفایل', 'crown', `<label class="srow col"><b>نام شما</b><input class="field" id="set-name" value="${esc(s.name)}" placeholder="مثلاً: علی" maxlength="24" autocomplete="off"/></label>`)}
 
       ${group('ظاهر', 'palette', `<div class="themes">${THEMES.map((t) => `<button class="theme-tile ${s.theme === t.id ? 'on' : ''}" data-act="theme" data-v="${t.id}"><span class="tt-prev" style="background:linear-gradient(135deg,${t.c[0]} 0 50%,${t.c[1]} 50% 78%,${t.c[2]} 78%)"></span><b>${t.n}</b></button>`).join('')}</div>
-        ${row('انیمیشن باز شدن دفترچه', 'هنگام ورود به برنامه', switchEl(s.intro, 'data-act="sw" data-key="intro"'))}`)}
+        ${row('انیمیشن ورود', 'نمایش لوگو هنگام باز شدن برنامه', switchEl(s.intro, 'data-act="sw" data-key="intro"'))}`)}
 
       ${group('یادآور و صدا', 'bell', `
         ${row('صدای پیش‌فرض یادآور', 'برای هر کار می‌توانید جداگانه انتخاب کنید', `<button class="btn sm" data-act="pick-sound">${icon('volume')}${soundName(s.sound)}</button>`)}
@@ -54,6 +54,10 @@ export const settingsView = {
       ${isNative ? group('به‌روزرسانی', 'cloud', row('نسخه‌ی برنامه', APP_VERSION, `<button class="btn sm primary" data-act="update">بررسی و نصب</button>`)) : ''}
 
       ${group('تقویم', 'calendar', row('تصحیح تاریخ قمری', 'اگر مناسبت‌های قمری یک روز جابه‌جا بود', `<div class="seg">${[[-1, '−۱'], [0, '۰'], [1, '+۱']].map(([v, n]) => `<button class="${(s.hijriShift || 0) === v ? 'on' : ''}" data-act="hijri" data-v="${v}">${n}</button>`).join('')}</div>`))}
+
+      ${group('پشتیبان و تاریخچه', 'archive', `
+        ${row('پشتیبان‌گیری و بازیابی', s.lastBackup ? 'آخرین پشتیبان: ' + fmtTime(s.lastBackup) : 'پیش از حذف یا نصب دوباره‌ی برنامه پشتیبان بگیرید', `<button class="btn sm primary" data-act="backup">باز کردن</button>`)}
+        <a class="srow link" href="#/history"><div><b>تاریخچه</b><small>${fa((state.log || []).length)} مورد · کارهای انجام‌شده و حذف‌شده</small></div>${icon('chevL', 'dim')}</a>`)}
 
       ${group('بیشتر', 'archive', `
         <a class="srow link" href="#/trash"><div><b>سطل زباله</b><small>${fa(state.notes.filter((n) => n.deleted).length)} یادداشت · پاک‌سازی خودکار پس از ۳۰ روز</small></div>${icon('chevL', 'dim')}</a>
