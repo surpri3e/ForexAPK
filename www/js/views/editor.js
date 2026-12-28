@@ -147,7 +147,7 @@ export async function openEditor(opts = {}) {
   const header = () => `<div class="ed-bar">
       <button class="icon-btn" data-act="close" aria-label="بستن">${icon('x')}</button>
       <h3>${isNew ? 'کار جدید' : 'ویرایش'}</h3>
-      <span class="ed-saved">ذخیره شد ✓</span>
+      <span class="ed-saved">ذخیره شد</span>
       <button class="icon-btn ${draft.pinned ? 'gold' : ''}" data-act="pin" aria-label="سنجاق">${icon('pin')}</button>
     </div>`;
 

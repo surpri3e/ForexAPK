@@ -1,0 +1,117 @@
+/* =========================================================
+   دفترچه — لایه‌ی «بنفش» (نسخه ۱٫۹)
+   فقط وقتی تم بنفش فعال است اعمال می‌شود؛ تم‌های دیگر دست‌نخورده می‌مانند.
+   • سرمه‌ای بسیار تیره + بنفش/ارغوانی، گرادیان فقط روی عنصرهای کلیدی
+   • درخشش ملایم و ثابت (بدون انیمیشن سنگین)، کارت‌های گرد با خط مویی بنفش
+   ========================================================= */
+
+[data-theme='violet'] {
+  --card: linear-gradient(165deg, rgba(124, 77, 255, .14) 0%, rgba(20, 16, 58, .0) 46%), var(--s1);
+  --glow: 0 10px 30px -14px rgba(124, 77, 255, .55);
+}
+
+/* پس‌زمینه: دو درخشش ثابت و ملایم */
+[data-theme='violet'] #ambient {
+  background:
+    radial-gradient(120% 46% at 88% -6%, rgba(124, 77, 255, .34), transparent 62%),
+    radial-gradient(90% 40% at -10% 102%, rgba(168, 85, 247, .2), transparent 64%),
+    var(--bg);
+}
+
+/* نوار پایین */
+[data-theme='violet'] .dock-in {
+  background: color-mix(in srgb, var(--bg-2) 90%, transparent);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -10px 30px -18px rgba(124, 77, 255, .5);
+}
+[data-theme='violet'] .dk.on { color: var(--accent-3); }
+[data-theme='violet'] .dk.on::after { background: var(--grad); }
+[data-theme='violet'] .dk-fab { background: var(--grad); color: #fff; box-shadow: 0 10px 24px -8px rgba(124, 77, 255, .75), inset 0 1px 0 rgba(255, 255, 255, .28); }
+
+/* دکمه‌ها و کنترل‌های اصلی */
+[data-theme='violet'] .btn.primary,
+[data-theme='violet'] .qa-go,
+[data-theme='violet'] .chip.on,
+[data-theme='violet'] .cal-cell.sel,
+[data-theme='violet'] .sw.on { background: var(--grad); color: #fff; }
+[data-theme='violet'] .btn.primary { box-shadow: var(--glow), inset 0 1px 0 rgba(255, 255, 255, .22); }
+[data-theme='violet'] .cal-cell.sel .cd, [data-theme='violet'] .cal-cell.sel .cg, [data-theme='violet'] .cal-cell.sel .cbell { color: #fff; }
+[data-theme='violet'] .icon-btn.lg { background: var(--s2); box-shadow: inset 0 0 0 1px var(--line); }
+[data-theme='violet'] .field, [data-theme='violet'] .field-btn, [data-theme='violet'] .paper-area, [data-theme='violet'] .memo-search { background: var(--s2); box-shadow: inset 0 0 0 1px var(--line); }
+[data-theme='violet'] .field:focus, [data-theme='violet'] .ed-title:focus, [data-theme='violet'] .paper-area:focus { border-color: var(--accent-2); box-shadow: 0 0 0 3px rgba(139, 92, 246, .22); }
+
+/* کارت‌ها: گرادیان بسیار ملایم و خط مویی بنفش */
+[data-theme='violet'] .today,
+[data-theme='violet'] .tlist.flat, [data-theme='violet'] .day-panel .tlist,
+[data-theme='violet'] .nlist, [data-theme='violet'] .rlist, [data-theme='violet'] .alist,
+[data-theme='violet'] .cal-card, [data-theme='violet'] .pr-next, [data-theme='violet'] .pr-list,
+[data-theme='violet'] .glass, [data-theme='violet'] .cover, [data-theme='violet'] .memo, [data-theme='violet'] .ncard,
+[data-theme='violet'] .quick-add, [data-theme='violet'] .day-pray, [data-theme='violet'] .perm {
+  background: var(--card); border-color: var(--line);
+}
+[data-theme='violet'] .today { box-shadow: var(--glow), inset 0 1px 0 rgba(255, 255, 255, .06); border-color: var(--line-2); }
+[data-theme='violet'] .td-ring { background: conic-gradient(from 0deg, #7c4dff, #c26bff calc(var(--p) * 1%), var(--ring-track) 0); box-shadow: 0 0 18px -4px rgba(139, 92, 246, .6); }
+[data-theme='violet'] .td-ring::before { background: var(--s1); }
+[data-theme='violet'] .td-txt b { font-size: 17px; }
+[data-theme='violet'] .td-chip > svg { color: var(--accent-3); }
+[data-theme='violet'] .quick-add:focus-within { border-color: var(--accent-2); box-shadow: 0 0 0 3px rgba(139, 92, 246, .18); }
+
+/* فهرست کارها */
+[data-theme='violet'] .chk, [data-theme='violet'] .tlist.flat .chk { border-color: var(--nc, var(--accent-2)); }
+[data-theme='violet'] .chk.on { background: var(--nc, var(--accent)); border-color: var(--nc, var(--accent)); box-shadow: 0 0 12px -2px var(--nc, var(--accent)); }
+[data-theme='violet'] .trow:active { background: rgba(139, 92, 246, .1); }
+
+/* آمار امروز (۴ کاشی کوچک و خنثی؛ فقط آیکون رنگی است) */
+.stats { display: none; }
+[data-theme='violet'] .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 0; }
+[data-theme='violet'] .stat {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 10px 10px 9px; border-radius: var(--r-m);
+  background: var(--card); border: 1px solid var(--line);
+}
+[data-theme='violet'] .stat .i { width: 20px; height: 20px; margin-bottom: 4px; color: var(--c); }
+[data-theme='violet'] .stat b { font-size: 20px; font-weight: 800; line-height: 1.2; }
+[data-theme='violet'] .stat small { font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+[data-theme='violet'] .st-ok { --c: var(--ok); }
+[data-theme='violet'] .st-wait { --c: var(--accent-3); }
+[data-theme='violet'] .st-hot { --c: var(--bad); }
+[data-theme='violet'] .st-free { --c: #7fb0ff; }
+
+/* یادداشت‌های اخیر در خانه */
+.recent { display: none; }
+[data-theme='violet'] .recent { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 6px; scrollbar-width: none; scroll-snap-type: x proximity; }
+[data-theme='violet'] .recent::-webkit-scrollbar { display: none; }
+[data-theme='violet'] .rc-note {
+  position: relative; flex: none; width: 168px; min-height: 96px; padding: 12px 14px; border-radius: var(--r-l); scroll-snap-align: start;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--mc) 26%, transparent), transparent 70%), var(--s1);
+  border: 1px solid color-mix(in srgb, var(--mc) 38%, var(--line));
+}
+[data-theme='violet'] .rc-note b { display: block; padding-inline-end: 18px; font-size: 14.5px; font-weight: 700; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-theme='violet'] .rc-note p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+[data-theme='violet'] .rc-pin { position: absolute; top: 12px; inset-inline-end: 12px; color: var(--gold); }
+[data-theme='violet'] .rc-pin .i { width: 15px; height: 15px; }
+
+/* یادداشت‌های رنگی: گرادیان از رنگ خود یادداشت */
+[data-theme='violet'] .memo.tint {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--mc) 30%, transparent), transparent 75%), var(--s1);
+  border-color: color-mix(in srgb, var(--mc) 40%, var(--line));
+}
+[data-theme='violet'] .memo.tint::before { display: none; }
+[data-theme='violet'] .cover::before { background: var(--nb); box-shadow: 0 0 12px var(--nb); }
+[data-theme='violet'] .cover { background: linear-gradient(160deg, color-mix(in srgb, var(--nb) 22%, transparent), transparent 70%), var(--s1); border-color: color-mix(in srgb, var(--nb) 32%, var(--line)); }
+[data-theme='violet'] .cv-new { background: transparent; border: 1.5px dashed var(--line-2); }
+
+/* لایه‌ها و برگه‌ها */
+[data-theme='violet'] .layer .scrim { background: rgba(4, 2, 18, .7); }
+[data-theme='violet'] .layer .panel { background: var(--bg-2); }
+[data-theme='violet'] .layer.sheet .panel { border-top: 1px solid var(--line-2); box-shadow: 0 -18px 50px -24px rgba(124, 77, 255, .5); }
+[data-theme='violet'] .toast { background: var(--s3); border-color: var(--line-2); }
+
+/* قاب پیش‌نمایش تم در تنظیمات */
+[data-theme='violet'] .theme-tile.on { border-color: var(--accent-2); }
+
+@media (max-width: 360px) {
+  [data-theme='violet'] .stats { gap: 6px; }
+  [data-theme='violet'] .stat { padding: 9px 8px 8px; }
+  [data-theme='violet'] .stat b { font-size: 18px; }
+  [data-theme='violet'] .stat small { font-size: 10.5px; }
+}

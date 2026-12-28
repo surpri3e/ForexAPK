@@ -273,7 +273,7 @@ export function openUpdate() {
       };
       const showReady = () => {
         unsub();
-        show(`<p><b>دانلود کامل شد ✓</b><br><small>حجم: ${sz()}</small></p>
+        show(`<p><b>دانلود کامل شد</b><br><small>حجم: ${sz()}</small></p>
           <button class="btn primary" data-u="install">نصب روی نسخه‌ی فعلی</button>
           <p class="hint">اطلاعات و تنظیمات شما حفظ می‌شود. اگر اعلان را از دست دادید، همین‌جا دوباره می‌توانید نصب کنید.</p>`);
       };
@@ -293,7 +293,7 @@ export function openUpdate() {
         }
         await setSettings({ updChecked: Date.now() });
         if (!info.hasNew) {
-          show(`<p class="hint">نسخه‌ی شما آخرین نسخه است ✓</p><button class="btn ghost" data-u="check">بررسی دوباره</button>`);
+          show(`<p class="hint">نسخه‌ی شما آخرین نسخه است</p><button class="btn ghost" data-u="check">بررسی دوباره</button>`);
           return;
         }
         const notes = info.notes ? `<pre class="up-notes">${esc(info.notes)}</pre>` : '';

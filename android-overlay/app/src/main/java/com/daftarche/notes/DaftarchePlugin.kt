@@ -66,7 +66,7 @@ class DaftarchePlugin : Plugin() {
         val at = System.currentTimeMillis() + 5000
         Scheduler.scheduleOne(
             context,
-            Reminder(key = "test|$at", noteId = "", occ = "", at = at, title = "آزمایش یادآور", text = "اگر این پیام را می‌بینید، یادآورها درست کار می‌کنند ✓", repeat = "none", last = false)
+            Reminder(key = "test|$at", noteId = "", occ = "", at = at, title = "آزمایش یادآور", text = "اگر این پیام را می‌بینید، یادآورها درست کار می‌کنند", repeat = "none", last = false)
         )
         call.resolve(statusObj())
     }

@@ -29,7 +29,7 @@ class MainActivity : BridgeActivity() {
 
         // محتوا زیر نوار وضعیت/ناوبری نمی‌رود (سازگار با اندروید ۱۵ که لبه‌به‌لبه است)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.setBackgroundDrawable(ColorDrawable(Color.parseColor("#0A0F1E")))
+        window.setBackgroundDrawable(ColorDrawable(Color.parseColor("#0A0820")))
         val root = findViewById<View>(android.R.id.content)
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
@@ -43,7 +43,7 @@ class MainActivity : BridgeActivity() {
             pushInsets()
             WindowInsetsCompat.CONSUMED
         }
-        setBars("#0A0F1E", true)
+        setBars("#0A0820", true)
     }
 
     fun setBars(hex: String, lightIcons: Boolean) {

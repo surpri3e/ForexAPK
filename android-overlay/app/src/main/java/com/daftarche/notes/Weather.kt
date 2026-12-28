@@ -141,17 +141,6 @@ object Weather {
         else -> "—"
     }
 
-    fun emoji(code: Int): String = when (code) {
-        0, 1 -> "☀️"
-        2 -> "⛅"
-        3 -> "☁️"
-        45, 48 -> "🌫️"
-        51, 53, 55, 56, 57 -> "🌦️"
-        61, 63, 65, 66, 67, 80, 81, 82 -> "🌧️"
-        71, 73, 75, 77, 85, 86 -> "❄️"
-        95, 96, 99 -> "⛈️"
-        else -> "🌡️"
-    }
 
     /** آیکون تصویری (به‌جای ایموجی؛ روی همه‌ی گوشی‌ها یکسان و بدون بریدگی) */
     fun icon(code: Int): Int = when (code) {
@@ -207,7 +196,7 @@ object Weather {
         } else {
             v.setTextViewText(R.id.wx_city, n.name)
             v.setTextViewText(R.id.wx_temp, deg(n.temp))
-            v.setTextViewText(R.id.wx_cond, if (withIcon) text(n.code) else emoji(n.code) + " " + text(n.code))
+            v.setTextViewText(R.id.wx_cond, text(n.code))
             if (withIcon) v.setImageViewResource(R.id.wx_icon, icon(n.code))
             v.setTextViewText(R.id.wx_upd, updText(c, n))
             v.setImageViewResource(R.id.bgimg, bg(n.code))
@@ -283,9 +272,9 @@ object Weather {
         val ev = o?.optString("ev") ?: ""
         val off = o?.optBoolean("off") ?: false
         val txt = when {
-            hol.isNotEmpty() -> "🔴 تعطیل · $hol" + (if (ev.isNotEmpty()) " · $ev" else "")
-            off -> "🔴 جمعه · تعطیل" + (if (ev.isNotEmpty()) " · $ev" else "")
-            ev.isNotEmpty() -> "✦ $ev"
+            hol.isNotEmpty() -> "تعطیل · $hol" + (if (ev.isNotEmpty()) " · $ev" else "")
+            off -> "جمعه · تعطیل" + (if (ev.isNotEmpty()) " · $ev" else "")
+            ev.isNotEmpty() -> "$ev"
             else -> ""
         }
         v.setTextViewText(R.id.cal_ev, txt)
@@ -342,8 +331,8 @@ object Weather {
             val hi = nx.first == k && !nx.third
             v.setTextViewText(PR_IDS[k][0], PR_NAMES[k])
             v.setTextViewText(PR_IDS[k][1], hmText(d[PR_IDX[k]]))
-            v.setTextColor(PR_IDS[k][0], if (hi) 0xFF4FD8C4.toInt() else 0xFFCFE0FF.toInt())
-            v.setTextColor(PR_IDS[k][1], if (hi) 0xFF4FD8C4.toInt() else 0xFFFFFFFF.toInt())
+            v.setTextColor(PR_IDS[k][0], if (hi) 0xFFB79CFF.toInt() else 0xFFCFE0FF.toInt())
+            v.setTextColor(PR_IDS[k][1], if (hi) 0xFFB79CFF.toInt() else 0xFFFFFFFF.toInt())
         }
         val left = nx.second - now
         if (Build.VERSION.SDK_INT >= 24) {

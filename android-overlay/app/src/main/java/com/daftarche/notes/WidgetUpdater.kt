@@ -76,10 +76,10 @@ object WidgetUpdater {
         }
         val td = Store.today(c)
         val left = td.count { !it.done }
-        v.setTextViewText(R.id.w_left, if (td.isEmpty()) "برنامه‌ای نیست" else if (left == 0) "همه انجام شد ✓" else Fmt.fa("$left کار باقی‌مانده"))
+        v.setTextViewText(R.id.w_left, if (td.isEmpty()) "برنامه‌ای نیست" else if (left == 0) "همه انجام شد" else Fmt.fa("$left کار باقی‌مانده"))
         if (Store.hidden(c)) {
             v.setTextViewText(R.id.w_next_title, "• • • • • •")
-            v.setTextViewText(R.id.w_left, "🔒 مخفی")
+            v.setTextViewText(R.id.w_left, "مخفی")
         }
         v.setOnClickPendingIntent(R.id.root, openApp(c, "home", 1))
         return v
@@ -115,7 +115,7 @@ object WidgetUpdater {
             v.setTextViewText(R.id.w_pct, "حذف سریع")
             v.setTextColor(R.id.w_pct, 0xFFFF7088.toInt())
         } else {
-            v.setTextColor(R.id.w_pct, 0xFF4FD8C4.toInt())
+            v.setTextColor(R.id.w_pct, 0xFFB79CFF.toInt())
         }
         v.setOnClickPendingIntent(R.id.w_range, rangeToggle(c, if (big) 7 else 6))
 
@@ -158,7 +158,7 @@ object WidgetUpdater {
         val v = RemoteViews(c.packageName, R.layout.widget_memo)
         v.setInt(R.id.bgimg, "setImageAlpha", Store.glassAlpha(c))
         val n = Store.memos(c).size
-        v.setTextViewText(R.id.m_count, if (hidden) "🔒 مخفی" else if (n == 0) "خالی" else Fmt.fa("$n یادداشت"))
+        v.setTextViewText(R.id.m_count, if (hidden) "مخفی" else if (n == 0) "خالی" else Fmt.fa("$n یادداشت"))
         v.setImageViewResource(R.id.w_eye, if (hidden) R.drawable.ic_eye_off else R.drawable.ic_eye)
         v.setOnClickPendingIntent(R.id.w_eye, hideToggle(c, 20 + widgetId % 50))
         v.setOnClickPendingIntent(R.id.w_add, memoEditor(c, "", 200 + widgetId))
@@ -258,7 +258,7 @@ object WidgetUpdater {
     fun parseColor(hex: String): Int = try {
         Color.parseColor(hex)
     } catch (e: Exception) {
-        Color.parseColor("#2F7DF6")
+        Color.parseColor("#8B5CF6")
     }
 
     private fun sameDay(a: Long, b: Long): Boolean {

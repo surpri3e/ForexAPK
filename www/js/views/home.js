@@ -8,6 +8,7 @@ import { weatherChipHtml } from './sheets.js';
 import { dayInfo, gregText } from '../core/holidays.js';
 import { nextPrayer, leftText, hm } from '../core/prayer.js';
 import { loadWeather } from '../core/weather.js';
+import { isMemo } from './memos.js';
 import { agendaOn, agendaRange, dayStats, overdueNotes, isDone, isLive, isRoutine } from '../core/agenda.js';
 
 export function clockText() {
@@ -41,6 +42,11 @@ export const home = {
       .slice(0, 30)
       .map((n) => ({ note: n, date: '' }));
 
+    const nImportant = open.filter((o) => o.note.priority === 'urgent' || o.note.priority === 'important').length;
+    const recent = state.notes
+      .filter((n) => isMemo(n) && !n.deleted)
+      .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || 0) - (a.updatedAt || 0))
+      .slice(0, 4);
     const di = dayInfo(today);
     const now = new Date();
     const nowM = now.getHours() * 60 + now.getMinutes();
@@ -75,6 +81,13 @@ export const home = {
         </div>
       </div>
 
+      <div class="stats" aria-label="خلاصه‌ی امروز">
+        <div class="stat st-ok">${icon('check')}<b>${fa(st.done)}</b><small>انجام‌شده</small></div>
+        <div class="stat st-wait">${icon('clock')}<b>${fa(open.length)}</b><small>در انتظار</small></div>
+        <div class="stat st-hot">${icon('alert')}<b>${fa(nImportant)}</b><small>مهم و فوری</small></div>
+        <div class="stat st-free">${icon('list')}<b>${fa(undated.length)}</b><small>بدون تاریخ</small></div>
+      </div>
+
       <form class="quick-add" data-form="quick-today" data-day="0" data-time="">
         <span class="qa-plus">${icon('plus')}</span>
         <input name="t" placeholder="کار تازه…" autocomplete="off" maxlength="120" enterkeyhint="done" />
@@ -97,6 +110,13 @@ export const home = {
           ? `${open.length ? `<h3 class="s-sec">امروز<em>${fa(open.length)}</em></h3><ul class="tlist flat">${open.map((o) => taskRow(o)).join('')}</ul>` : ''}
              ${done.length ? `<h3 class="s-sec">انجام‌شده<em>${fa(done.length)}</em></h3><ul class="tlist flat">${done.map((o) => taskRow(o)).join('')}</ul>` : ''}`
           : emptyState({ ic: 'quill', title: 'امروز کاری ندارید', text: 'اولین کار را در کادر بالا بنویسید' })
+      }
+
+      ${
+        recent.length
+          ? `<h3 class="s-sec">یادداشت‌های اخیر<em>${fa(recent.length)}</em></h3>
+             <div class="recent">${recent.map((n) => `<article class="rc-note" data-act="memo-open" data-id="${n.id}" style="--mc:${n.color || 'var(--accent)'}">${n.pinned ? `<span class="rc-pin">${icon('pin')}</span>` : ''}<b>${esc(n.title || n.body.slice(0, 40) || 'بدون عنوان')}</b><p>${esc(n.title ? n.body.slice(0, 70) : n.body.slice(40, 110))}</p></article>`).join('')}</div>`
+          : ''
       }
 
       ${

@@ -14,8 +14,23 @@
   --orb1: transparent; --orb2: transparent; --orb3: transparent;
 }
 
-/* ---- لاجورد (تیره، پیش‌فرض): آبی لاجوردی، فیروزه‌ای و رگه‌ی طلایی ---- */
-:root, [data-theme='aurora'] {
+/* ---- بنفش (تیره، پیش‌فرض): سرمه‌ای بسیار تیره با بنفش و ارغوانی ---- */
+:root, [data-theme='violet'] {
+  --bg: #0a0820; --bg-2: #0f0c2b; --bg-3: #151039;
+  --s1: #14103a; --s2: #1d1750; --s3: #2a2166;
+  --ink: #f2efff; --ink-2: #bab3e3; --ink-3: #8a82bd;
+  --accent: #8b5cf6; --accent-2: #a37bff; --accent-3: #c6b2ff; --accent-ink: #ffffff;
+  --grad: linear-gradient(135deg, #7c4dff 0%, #a855f7 60%, #c26bff 100%); --grad-r: var(--grad);
+  --glass: var(--s1); --glass-2: rgba(160, 130, 255, .09);
+  --line: rgba(160, 130, 255, .16); --line-2: rgba(160, 130, 255, .32);
+  --ring-track: rgba(160, 130, 255, .18);
+  --shadow: 0 14px 34px -14px rgba(5, 2, 30, .85);
+  --paper: var(--s1); --paper-2: var(--bg-2); --paper-ink: var(--ink); --paper-dim: var(--ink-3); --paper-line: var(--line);
+  --ok: #34d399; --warn: #f5c451; --bad: #ff5f7e;
+  color-scheme: dark;
+}
+/* ---- لاجورد (تیره): آبی لاجوردی، فیروزه‌ای و رگه‌ی طلایی ---- */
+[data-theme='aurora'] {
   --bg: #0a0f1e; --bg-2: #0f1730; --bg-3: #141d3d;
   --s1: #111a35; --s2: #18234a; --s3: #212d5a;
   --ink: #eef1fa; --ink-2: #aab3d0; --ink-3: #7e89af;

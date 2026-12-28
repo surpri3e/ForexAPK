@@ -52,7 +52,7 @@ class MemoListService : RemoteViewsService() {
             val m = memos[position]
             val v = RemoteViews(c.packageName, R.layout.widget_memo_row)
             v.setTextViewText(R.id.m_title, if (hide) "• • • • • •" else m.label)
-            v.setInt(R.id.m_bar, "setBackgroundColor", if (m.color.isEmpty()) 0xFF4FD8C4.toInt() else WidgetUpdater.parseColor(m.color))
+            v.setInt(R.id.m_bar, "setBackgroundColor", if (m.color.isEmpty()) 0xFF8B5CF6.toInt() else WidgetUpdater.parseColor(m.color))
             v.setViewVisibility(R.id.m_pin, if (m.pinned && !hide) android.view.View.VISIBLE else android.view.View.GONE)
             v.setOnClickFillInIntent(R.id.m_root, Intent().putExtra("id", m.id).putExtra("hidden", hide))
             return v

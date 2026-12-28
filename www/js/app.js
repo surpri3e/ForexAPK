@@ -52,7 +52,7 @@ const route = () => {
 function applyTheme() {
   const t = state.settings.theme;
   document.documentElement.dataset.theme = t;
-  const c = { aurora: '#0a0f1e', ice: '#f1f3f9', deep: '#0d0f13', noir: '#000000' }[t] || '#0a0f1e';
+  const c = { violet: '#0a0820', aurora: '#0a0f1e', ice: '#f1f3f9', deep: '#0d0f13', noir: '#000000' }[t] || '#0a0820';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', c);
   setBars(c, t !== 'ice');
   document.documentElement.style.colorScheme = t === 'ice' ? 'light' : 'dark';
@@ -129,7 +129,7 @@ async function toggleTask(row) {
   await saveNote(note);
   if (v && date === todayISO()) {
     const occ = agendaOn(state.notes, date);
-    if (occ.length && occ.every((o) => isDone(o.note, o.date))) toast('همه‌ی کارهای امروز انجام شد ✦', { ms: 4200 });
+    if (occ.length && occ.every((o) => isDone(o.note, o.date))) toast('همه‌ی کارهای امروز انجام شد', { ms: 4200 });
   }
 }
 

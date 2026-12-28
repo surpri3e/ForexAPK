@@ -50,13 +50,13 @@ class ReminderActivity : Activity() {
         }
         card.addView(TextView(this).apply {
             text = "یادآور کار"
-            setTextColor(Color.parseColor("#4FD8C4"))
+            setTextColor(Color.parseColor("#B79CFF"))
             textSize = 14f
             gravity = Gravity.CENTER
         })
         card.addView(TextView(this).apply {
             text = r.title
-            setTextColor(Color.parseColor("#EEF1FA"))
+            setTextColor(Color.parseColor("#F2EFFF"))
             textSize = 22f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
@@ -64,7 +64,7 @@ class ReminderActivity : Activity() {
         })
         if (r.text.isNotEmpty()) card.addView(TextView(this).apply {
             text = r.text
-            setTextColor(Color.parseColor("#AAB3D0"))
+            setTextColor(Color.parseColor("#BAB3E3"))
             textSize = 14f
             gravity = Gravity.CENTER
         })
@@ -79,15 +79,15 @@ class ReminderActivity : Activity() {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(52)).apply { topMargin = dp(12) }
         }
 
-        card.addView(btn("باشه", "#4FD8C4", "#0A0F1E") {
+        card.addView(btn("باشه", "#8B5CF6", "#FFFFFF") {
             Notifier.cancel(this, notifId)
             finish()
         }.also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(22) })
-        card.addView(btn("۱۰ دقیقه دیگر یادآوری کن", "#1B2652", "#E3E8FF") {
+        card.addView(btn("۱۰ دقیقه دیگر یادآوری کن", "#241C63", "#E6E0FF") {
             AlarmReceiver.snooze(this, r, notifId)
             finish()
         })
-        if (r.occ.isNotEmpty()) card.addView(btn("انجام شد ✓", "#4FD8C4", "#FFFFFF") {
+        if (r.occ.isNotEmpty()) card.addView(btn("انجام شد", "#8B5CF6", "#FFFFFF") {
             AlarmReceiver.done(this, r, notifId)
             finish()
         })

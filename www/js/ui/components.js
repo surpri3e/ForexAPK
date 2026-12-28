@@ -34,7 +34,7 @@ export function taskRow(o, { showDate = false, today } = {}) {
   const done = isDone(n, date);
   const sp = subProgress(n, date);
   const nb = getNotebook(n.notebookId);
-  const col = n.color || nb?.color || '#2f7df6';
+  const col = n.color || nb?.color || 'var(--accent-2)';
   const rt = isRoutine(n);
   const time = n.start ? `<time class="tr-time"><b>${faTime(n.start)}</b>${n.end ? `<small>${faTime(n.end)}</small>` : ''}</time>` : '';
   return `<li class="trow ${done ? 'done' : ''} ${rt ? 'routine' : ''} p-${n.priority || 'normal'}" style="--nc:${col}" data-note="${n.id}" data-date="${date}">
@@ -75,7 +75,7 @@ export function segmented(name, options, value) {
 /** کارت یادداشت در فهرست دفترچه */
 export function noteCard(n, dateLabel = '') {
   const nb = getNotebook(n.notebookId);
-  const col = n.color || nb?.color || '#2f7df6';
+  const col = n.color || nb?.color || 'var(--accent-2)';
   const total = n.checklist?.length || 0;
   const doneN = total ? n.checklist.filter((c) => n.occ?.[n.date]?.items?.[c.id]).length : 0;
   const body = (n.body || '').trim().slice(0, 110);
