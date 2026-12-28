@@ -5,6 +5,8 @@ import { fa, esc } from '../core/util.js';
 import { fmtDate, todayISO, addDays, WEEKDAYS, weekdayIdx, jParts, MONTHS } from '../core/jalali.js';
 import { state } from '../core/store.js';
 import { weatherChipHtml } from './sheets.js';
+import { dayInfo, gregText } from '../core/holidays.js';
+import { nextPrayer, leftText, hm } from '../core/prayer.js';
 import { loadWeather } from '../core/weather.js';
 import { agendaOn, agendaRange, dayStats, overdueNotes, isDone, isLive, isRoutine } from '../core/agenda.js';
 
@@ -39,26 +41,43 @@ export const home = {
       .slice(0, 30)
       .map((n) => ({ note: n, date: '' }));
 
+    const di = dayInfo(today);
+    const now = new Date();
+    const nowM = now.getHours() * 60 + now.getMinutes();
+    const toM = (t) => (t ? +t.slice(0, 2) * 60 + +t.slice(3, 5) : -1);
+    const nextTask = open.find((o) => o.note.start && toM(o.note.start) >= nowM) || open[0];
+    const pr = state.settings.weatherCity ? nextPrayer(now) : null;
+    const occasion = di.holidays[0] || di.events[0] || '';
+    const sumTitle = !occs.length ? 'برای امروز برنامه‌ای ندارید' : !open.length ? 'همه‌ی کارهای امروز انجام شد' : `${fa(open.length)} کار باقی مانده`;
+    const sumSub = open.length && nextTask ? `${nextTask.note.start ? 'بعدی' : 'اولین'}: ${esc(nextTask.note.title || 'بدون عنوان')}${nextTask.note.start ? ' · ' + fa(nextTask.note.start) : ''}` : occs.length ? '' : 'با نوار پایین چیزی اضافه کنید';
+
     return `<section class="home simple view-in">
-      <header class="topbar">
-        <button class="icon-btn glass-btn" data-act="menu" aria-label="منو">${icon('menu')}</button>
-        <span></span>
-        <button class="icon-btn glass-btn" data-act="search" aria-label="جست‌وجو">${icon('search')}</button>
+      <header class="h-top">
+        <div class="h-date">
+          <h1>${WEEKDAYS[weekdayIdx(today)]}، ${fa(j.jd)} ${MONTHS[j.jm - 1]}</h1>
+          <p>${gregText(today)} · ${fa(di.hijriText || '')}</p>
+          ${occasion ? `<p class="h-occ ${di.holidays.length ? 'hol' : ''}">${esc(occasion)}</p>` : ''}
+        </div>
+        <div class="h-acts">
+          <button class="icon-btn" data-act="search" aria-label="جست‌وجو">${icon('search')}</button>
+          <button class="icon-btn" data-act="menu" aria-label="منو">${icon('menu')}</button>
+        </div>
       </header>
 
-      <div class="s-head">
-        <h1>کارها</h1>
-        <div class="s-date">${WEEKDAYS[weekdayIdx(today)]}، ${fa(j.jd)} ${MONTHS[j.jm - 1]}</div>
-        <div class="wx-slot">${weatherChipHtml()}</div>
-        ${
-          occs.length
-            ? `<div class="s-prog"><span>${fa(st.done)} از ${fa(occs.length)} انجام شد</span><i><b style="width:${st.pct}%"></b></i></div>`
-            : ''
-        }
+      <div class="today">
+        <div class="td-main">
+          <div class="td-ring" style="--p:${occs.length ? st.pct : 0}"><b>${occs.length ? `${fa(st.done)}<i>/</i>${fa(occs.length)}` : '—'}</b></div>
+          <div class="td-txt"><b>${sumTitle}</b>${sumSub ? `<small>${sumSub}</small>` : ''}</div>
+        </div>
+        <div class="td-foot">
+          ${pr ? `<button class="td-chip" data-act="prayer">${icon('moon')}<span>${pr.name} <b>${fa(hm(pr.at))}</b></span><small>${leftText(pr.left)} دیگر</small></button>` : ''}
+          <div class="wx-slot">${weatherChipHtml()}</div>
+        </div>
       </div>
 
       <form class="quick-add" data-form="quick-today" data-day="0" data-time="">
-        <input name="t" placeholder="کار تازه بنویسید…" autocomplete="off" maxlength="120" enterkeyhint="done" />
+        <span class="qa-plus">${icon('plus')}</span>
+        <input name="t" placeholder="کار تازه…" autocomplete="off" maxlength="120" enterkeyhint="done" />
         <button type="button" class="qa-chip" data-act="qa-day">امروز</button>
         <button type="button" class="qa-chip" data-act="qa-time">${icon('clock')}<span>ساعت</span></button>
         <button type="submit" class="qa-go" aria-label="افزودن">${icon('check')}</button>
@@ -74,21 +93,22 @@ export const home = {
       }
 
       ${
-        open.length || done.length
-          ? `<ul class="tlist flat">${[...open, ...done].map((o) => taskRow(o)).join('')}</ul>`
-          : emptyState({ ic: 'quill', title: 'امروز کاری ندارید', text: 'اولین کار را بالا بنویسید' })
+        occs.length
+          ? `${open.length ? `<h3 class="s-sec">امروز<em>${fa(open.length)}</em></h3><ul class="tlist flat">${open.map((o) => taskRow(o)).join('')}</ul>` : ''}
+             ${done.length ? `<h3 class="s-sec">انجام‌شده<em>${fa(done.length)}</em></h3><ul class="tlist flat">${done.map((o) => taskRow(o)).join('')}</ul>` : ''}`
+          : emptyState({ ic: 'quill', title: 'امروز کاری ندارید', text: 'اولین کار را در کادر بالا بنویسید' })
       }
 
       ${
         undated.length
-          ? `<h3 class="s-sec">بدون تاریخ</h3>
+          ? `<h3 class="s-sec">بدون تاریخ<em>${fa(undated.length)}</em></h3>
              <ul class="tlist flat">${undated.map((o) => taskRow(o)).join('')}</ul>`
           : ''
       }
 
       ${
         upcoming.length
-          ? `<h3 class="s-sec">پیش رو</h3>
+          ? `<h3 class="s-sec">پیش رو<em>${fa(upcoming.length)}</em></h3>
              <ul class="tlist flat">${upcoming.map((o) => taskRow(o, { showDate: fmtDate(o.date, { year: false }) })).join('')}</ul>`
           : ''
       }

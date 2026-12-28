@@ -25,6 +25,12 @@ data class Item(
     val routine: Boolean get() = rep != "none" && rep.isNotEmpty()
 }
 
+/** یادداشت سریع (بدون تاریخ) برای ویجت یادداشت‌ها */
+data class Memo(val id: String, val title: String, val body: String, val color: String, val pinned: Boolean) {
+    /** عنوان نمایشی: عنوان، وگرنه اولین خط متن */
+    val label: String get() = title.trim().ifEmpty { body.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() } ?: "بدون عنوان" }
+}
+
 data class Reminder(
     val key: String,
     val noteId: String,
@@ -124,7 +130,7 @@ object Store {
         val o = JSONObject()
         o.put("k", k); o.put("id", k.substringBefore("@")); o.put("date", date)
         o.put("start", time); o.put("end", ""); o.put("title", title); o.put("done", false)
-        o.put("pri", "normal"); o.put("color", "#7655f7"); o.put("body", ""); o.put("ck", JSONArray())
+        o.put("pri", "normal"); o.put("color", "#4FD8C4"); o.put("body", ""); o.put("ck", JSONArray())
         o.put("rp", if (date.isEmpty()) "none" else rep)
         arr.put(o)
         snap.put("agenda", arr)
@@ -202,6 +208,85 @@ object Store {
         }
         saveSnapshot(c, snap.toString())
         pushOp(c, JSONObject().apply { put("del", true); put("k", key) })
+    }
+
+    /* ---------- یادداشت‌ها (ویجت یادداشت) ---------- */
+    fun memos(c: Context): List<Memo> {
+        val arr = snapshot(c).optJSONArray("memos") ?: return emptyList()
+        val out = ArrayList<Memo>()
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            out.add(Memo(o.optString("id"), o.optString("t"), o.optString("b"), o.optString("c"), o.optInt("p") == 1))
+        }
+        return out
+    }
+
+    fun findMemo(c: Context, id: String): Memo? = memos(c).firstOrNull { it.id == id }
+    fun memoOpen(c: Context): String = p(c).getString("m_open", "") ?: ""
+    fun setMemoOpen(c: Context, id: String) { p(c).edit().putString("m_open", id).putString("m_confirm", "").apply() }
+    fun memoConfirm(c: Context): String = p(c).getString("m_confirm", "") ?: ""
+    fun setMemoConfirm(c: Context, id: String) { p(c).edit().putString("m_confirm", id).apply() }
+
+    private fun memoArr(snap: JSONObject): JSONArray = snap.optJSONArray("memos") ?: JSONArray()
+
+    @Synchronized
+    fun addMemo(c: Context, title: String, body: String): String {
+        val id = "m" + System.currentTimeMillis()
+        val snap = snapshot(c)
+        val old = memoArr(snap)
+        val out = JSONArray()
+        out.put(JSONObject().apply { put("id", id); put("t", title); put("b", body); put("c", ""); put("p", 0) })
+        for (i in 0 until old.length()) out.put(old.get(i))
+        snap.put("memos", out)
+        saveSnapshot(c, snap.toString())
+        pushOp(c, JSONObject().apply { put("madd", true); put("id", id); put("title", title); put("body", body) })
+        return id
+    }
+
+    @Synchronized
+    fun editMemo(c: Context, id: String, title: String, body: String) {
+        val snap = snapshot(c)
+        val arr = memoArr(snap)
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            if (o.optString("id") == id) { o.put("t", title); o.put("b", body) }
+        }
+        snap.put("memos", arr)
+        saveSnapshot(c, snap.toString())
+        pushOp(c, JSONObject().apply { put("medit", true); put("id", id); put("title", title); put("body", body) })
+    }
+
+    @Synchronized
+    fun deleteMemo(c: Context, id: String) {
+        val snap = snapshot(c)
+        val arr = memoArr(snap)
+        val out = JSONArray()
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            if (o.optString("id") != id) out.put(o)
+        }
+        snap.put("memos", out)
+        saveSnapshot(c, snap.toString())
+        pushOp(c, JSONObject().apply { put("mdel", true); put("id", id) })
+    }
+
+    @Synchronized
+    fun pinMemo(c: Context, id: String) {
+        val snap = snapshot(c)
+        val arr = memoArr(snap)
+        var now = false
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            if (o.optString("id") == id) { now = o.optInt("p") != 1; o.put("p", if (now) 1 else 0) }
+        }
+        // سنجاق‌شده‌ها بالاتر بمانند
+        val list = ArrayList<JSONObject>()
+        for (i in 0 until arr.length()) arr.optJSONObject(i)?.let { list.add(it) }
+        val sorted = JSONArray()
+        list.sortedBy { if (it.optInt("p") == 1) 0 else 1 }.forEach { sorted.put(it) }
+        snap.put("memos", sorted)
+        saveSnapshot(c, snap.toString())
+        pushOp(c, JSONObject().apply { put("mpin", true); put("id", id); put("pin", now) })
     }
 
     private fun pushOp(c: Context, op: JSONObject) {

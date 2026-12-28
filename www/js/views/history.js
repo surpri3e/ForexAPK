@@ -41,7 +41,7 @@ export const historyView = {
       <time>${timeOf(e.t)}</time></li>`;
 
     return `<section class="histv view-in">
-      <header class="topbar"><a class="icon-btn glass-btn" href="#/settings" aria-label="بازگشت">${icon('arrowR')}</a><h1 class="page-title">تاریخچه</h1>${log.length ? `<button class="icon-btn glass-btn" data-hist="clear" aria-label="پاک کردن تاریخچه">${icon('trash')}</button>` : '<span class="icon-btn ghost-i"></span>'}</header>
+      <header class="topbar"><a class="icon-btn" href="#/settings" aria-label="بازگشت">${icon('arrowR')}</a><h1 class="page-title">تاریخچه</h1>${log.length ? `<button class="icon-btn" data-hist="clear" aria-label="پاک کردن تاریخچه">${icon('trash')}</button>` : '<span class="icon-btn ghost-i"></span>'}</header>
       <div class="kpis">
         <div class="glass kpi"><span class="k-ic">${icon('check')}</span><b>${fa(doneToday)}</b><small>انجام‌شده‌ی امروز</small></div>
         <div class="glass kpi"><span class="k-ic gd">${icon('flame')}</span><b>${fa(doneWeek)}</b><small>این هفته</small></div>

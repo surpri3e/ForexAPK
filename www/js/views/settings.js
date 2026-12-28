@@ -8,13 +8,13 @@ import { isNative } from '../core/native.js';
 import { soundName } from '../core/sounds.js';
 import { cityById } from '../core/weather.js';
 
-export const APP_VERSION = '۱٫۷٫۰';
+export const APP_VERSION = '۱٫۸٫۰';
 
 export const THEMES = [
-  { id: 'aurora', n: 'شفق نیمه‌شب', c: ['#0b1024', '#7655f7', '#35ddf5'] },
-  { id: 'ice', n: 'یخی', c: ['#eef5ff', '#2f7df6', '#7dd3fc'] },
-  { id: 'deep', n: 'شب یخی', c: ['#07101f', '#5aa9ff', '#a9d2ff'] },
-  { id: 'noir', n: 'مشکی طلایی', c: ['#000000', '#e6b85c', '#f0c874'] },
+  { id: 'aurora', n: 'لاجورد', c: ['#0a0f1e', '#4fd8c4', '#f2c057'] },
+  { id: 'ice', n: 'سپید', c: ['#f1f3f9', '#1f4fd8', '#b7791f'] },
+  { id: 'deep', n: 'گرافیت', c: ['#0d0f13', '#7fb0ff', '#f2c057'] },
+  { id: 'noir', n: 'مشکی طلایی', c: ['#000000', '#efbe56', '#f8da9a'] },
 ];
 
 const fmtTime = (ms) => {
@@ -31,9 +31,8 @@ export const settingsView = {
     const s = state.settings;
     return `<section class="setv view-in">
       <header class="topbar">
-        <button class="icon-btn glass-btn" data-act="menu" aria-label="منو">${icon('menu')}</button>
         <h1 class="page-title">تنظیمات</h1>
-        <span class="icon-btn ghost-i">${icon('settings')}</span>
+        <button class="icon-btn" data-act="menu" aria-label="منو">${icon('menu')}</button>
       </header>
 
       ${group('ظاهر', 'palette', `<div class="themes">${THEMES.map((t) => `<button class="theme-tile ${s.theme === t.id ? 'on' : ''}" data-act="theme" data-v="${t.id}"><span class="tt-prev" style="background:linear-gradient(135deg,${t.c[0]} 0 50%,${t.c[1]} 50% 78%,${t.c[2]} 78%)"></span><b>${t.n}</b></button>`).join('')}</div>
@@ -47,6 +46,7 @@ export const settingsView = {
       ${group('هواشناسی و ویجت', 'cloud', `
         ${row('شهر شما', cityById(s.weatherCity)?.name || 'انتخاب نشده', `<button class="btn sm" data-act="weather">${s.weatherCity ? 'تغییر' : 'انتخاب'}</button>`)}
         ${row('اوقات شرعی', s.weatherCity ? 'اذان، طلوع و نیمه‌شب شرعی ' + cityById(s.weatherCity)?.name : 'ابتدا شهر را انتخاب کنید', `<button class="btn sm" data-act="prayer">نمایش</button>`)}
+        ${row('اوقات شرعی روی ویجت', 'روشن یا خاموش‌کردن ردیف اذان در ویجت هوا و تقویم', switchEl(s.prayerWidget !== false, 'data-act="sw" data-key="prayerWidget"'))}
         ${row('ویجت‌ها', 'کارها، هوا و تقویم · بازه‌ی به‌روزرسانی هوا', `<button class="btn sm primary" data-act="widgets">مشاهده و افزودن</button>`)}`)}
 
       ${isNative ? group('به‌روزرسانی', 'cloud', row('نسخه‌ی برنامه', APP_VERSION, `<button class="btn sm primary" data-act="update">بررسی و نصب</button>`)) : ''}
@@ -77,7 +77,7 @@ export const trashView = {
   render() {
     const list = state.notes.filter((n) => n.deleted).sort((a, b) => b.deletedAt - a.deletedAt);
     return `<section class="arcv view-in">
-      <header class="topbar"><a class="icon-btn glass-btn" href="#/settings" aria-label="بازگشت">${icon('arrowR')}</a><h1 class="page-title">سطل زباله</h1>${list.length ? `<button class="icon-btn glass-btn" data-act="empty-trash" aria-label="خالی کردن">${icon('trash')}</button>` : '<span class="icon-btn ghost-i"></span>'}</header>
+      <header class="topbar"><a class="icon-btn" href="#/settings" aria-label="بازگشت">${icon('arrowR')}</a><h1 class="page-title">سطل زباله</h1>${list.length ? `<button class="icon-btn" data-act="empty-trash" aria-label="خالی کردن">${icon('trash')}</button>` : '<span class="icon-btn ghost-i"></span>'}</header>
       ${list.length ? `<p class="hint-top">یادداشت‌ها پس از ۳۰ روز به‌طور خودکار پاک می‌شوند.</p><ul class="alist">${list.map((n) => listRow(n, `<button class="icon-btn sm" data-act="restore" aria-label="بازگردانی">${icon('restore')}</button><button class="icon-btn sm danger-i" data-act="purge" aria-label="حذف همیشگی">${icon('x')}</button>`)).join('')}</ul>` : emptyState({ ic: 'trash', title: 'سطل زباله خالی است' })}
     </section>`;
   },

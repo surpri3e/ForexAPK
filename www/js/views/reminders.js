@@ -48,9 +48,8 @@ export const remindersView = {
 
     return `<section class="remv view-in">
       <header class="topbar">
-        <button class="icon-btn glass-btn" data-act="menu" aria-label="منو">${icon('menu')}</button>
         <h1 class="page-title">یادآورها</h1>
-        <span class="icon-btn ghost-i"></span>
+        <button class="icon-btn" data-act="menu" aria-label="منو">${icon('menu')}</button>
       </header>
       ${permCard}
       <h3 class="sec-t">${icon('bell')}فعال<em>${fa(sorted.length)}</em></h3>

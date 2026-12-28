@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/bgimg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/widget_bg" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layoutDirection="rtl" android:orientation="vertical" android:padding="12dp">
+        <LinearLayout android:id="@+id/w_head" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView style="@style/WTxt" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="یادداشت‌ها" android:textColor="#EEF1FA" android:textSize="17sp" android:textStyle="bold" android:singleLine="true" />
+                <TextView style="@style/WTxt" android:id="@+id/m_count" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#4FD8C4" android:textSize="11sp" android:singleLine="true" />
+            </LinearLayout>
+            <ImageView android:id="@+id/w_eye" android:layout_width="32dp" android:layout_height="32dp" android:padding="7dp" android:src="@drawable/ic_eye" />
+            <ImageView android:id="@+id/w_add" android:layout_width="32dp" android:layout_height="32dp" android:layout_marginStart="2dp" android:padding="1dp" android:src="@drawable/ic_plus" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="8dp" android:layout_weight="1">
+            <GridView android:id="@+id/w_list" android:layout_width="match_parent" android:layout_height="match_parent" android:horizontalSpacing="6dp" android:verticalSpacing="6dp" android:numColumns="2" android:scrollbars="none" android:listSelector="@android:color/transparent" />
+            <TextView style="@style/WTxt" android:id="@+id/w_empty" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="هنوز یادداشتی ندارید\nبا دکمه‌ی + اولین را بنویسید" android:textColor="#AAB3D0" android:textSize="13sp" android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+</FrameLayout>

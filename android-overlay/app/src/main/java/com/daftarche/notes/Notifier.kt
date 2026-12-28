@@ -87,7 +87,7 @@ object Notifier {
             .setStyle(NotificationCompat.BigTextStyle().bigText(r.text))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_MAX)
-            .setColor(0xFF8B5CF6.toInt())
+            .setColor(0xFF4FD8C4.toInt())
             .setAutoCancel(true)
             .setContentIntent(popup)
             .setFullScreenIntent(popup, true)

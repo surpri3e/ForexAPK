@@ -13,6 +13,7 @@ export const DEFAULT_SETTINGS = {
   autoBackup: true,
   sound: 'default',
   weatherCity: '',
+  prayerWidget: true,
   focusLog: {},
 };
 

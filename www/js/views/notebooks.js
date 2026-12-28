@@ -17,9 +17,9 @@ export const notebooksView = {
     live.forEach((n) => (counts[n.notebookId] = (counts[n.notebookId] || 0) + 1));
     return `<section class="nbv view-in">
       <header class="topbar">
-        <button class="icon-btn glass-btn" data-act="menu" aria-label="منو">${icon('menu')}</button>
         <h1 class="page-title">دفترچه‌ها</h1>
-        <button class="icon-btn glass-btn" data-act="search" aria-label="جست‌وجو">${icon('search')}</button>
+        <button class="icon-btn" data-act="search" aria-label="جست‌وجو">${icon('search')}</button>
+        <button class="icon-btn" data-act="menu" aria-label="منو">${icon('menu')}</button>
       </header>
       <a class="glass all-card" href="#/notebook/all">
         <span class="ac-ic">${icon('list')}</span>
@@ -74,11 +74,11 @@ export const notebookDetail = {
     else if (f === 'done') notes = notes.filter((n) => n.date && isDone(n, n.date));
     else if (f === 'pinned') notes = notes.filter((n) => n.pinned);
     const groups = groupNotes(notes, today);
-    return `<section class="nbd view-in" ${nb ? `style="--nb:${nb.color}"` : ''}>
+    return `<section class="nbd view-in ${nb ? 'in-nb' : ''}" ${nb ? `style="--nb:${nb.color}"` : ''}>
       <header class="topbar">
-        <a class="icon-btn glass-btn" href="#/notebooks" aria-label="بازگشت">${icon('arrowR')}</a>
+        <a class="icon-btn" href="#/notebooks" aria-label="بازگشت">${icon('arrowR')}</a>
         <h1 class="page-title">${nb ? esc(nb.name) : 'همه یادداشت‌ها'}</h1>
-        ${nb ? `<button class="icon-btn glass-btn" data-act="edit-nb" data-nb="${nb.id}" aria-label="ویرایش دفترچه">${icon('edit')}</button>` : `<button class="icon-btn glass-btn" data-act="search" aria-label="جست‌وجو">${icon('search')}</button>`}
+        ${nb ? `<button class="icon-btn" data-act="edit-nb" data-nb="${nb.id}" aria-label="ویرایش دفترچه">${icon('edit')}</button>` : `<button class="icon-btn" data-act="search" aria-label="جست‌وجو">${icon('search')}</button>`}
       </header>
       <div class="chips scroll filt">${FILTERS.map(([v, l]) => `<button class="chip ${f === v ? 'on' : ''}" data-act="nb-filter" data-v="${v}">${l}</button>`).join('')}</div>
       ${
@@ -86,7 +86,7 @@ export const notebookDetail = {
           ? groups
               .map(
                 ([title, items, ic]) => `<div class="grp"><h3>${icon(ic)}${title}<em>${fa(items.length)}</em></h3>
-            ${items.map(({ n, a }) => noteCard(n, a && a !== today ? relDate(a, today) : a ? 'امروز' : '')).join('')}</div>`
+            <div class="nlist">${items.map(({ n, a }) => noteCard(n, a && a !== today ? relDate(a, today) : '')).join('')}</div></div>`
               )
               .join('')
           : emptyState({

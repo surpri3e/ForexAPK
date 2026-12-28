@@ -2,6 +2,7 @@
 <resources>
     <string name="widget_small_desc">تاریخ، یادآور بعدی و کارهای باقی‌مانده</string>
     <string name="widget_medium_desc">کارهای امروز یا هفته در دو ستون</string>
+    <string name="widget_memo_desc">یادداشت‌ها به‌صورت کارت جدا؛ با لمس باز می‌شوند، ویرایش، سنجاق و حذف دارند</string>
     <string name="widget_large_desc">فهرست کامل کارها، تیک‌زدن و درصد پیشرفت</string>
     <string name="widget_weather_desc">دمای لحظه‌ای و وضعیت هوای شهر شما</string>
     <string name="sc_new">یادداشت جدید</string>

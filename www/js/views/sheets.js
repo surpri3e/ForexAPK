@@ -1,6 +1,7 @@
 /* برگه‌های کمکی: انتخاب صدا، هواشناسی، دسترسی‌ها و افزودن ویجت */
 import { openLayer, toast, confirmDialog, closeAllLayers } from '../ui/layers.js';
 import { icon } from '../ui/icons.js';
+import { switchEl } from '../ui/components.js';
 import { esc, fa, normFa, downloadBlob } from '../core/util.js';
 import { fmtDate, todayISO } from '../core/jalali.js';
 import { prayerCity, prayerToday, nextPrayer, leftText, PRAYER_NAMES, hm } from '../core/prayer.js';
@@ -185,7 +186,8 @@ const WIDGETS = [
   ['medium', 'متوسط', '۴×۲ · کارها در دو ستون'],
   ['large', 'بزرگ', '۴×۴ · همه‌ی کارها، قابل ورق‌زدن'],
   ['weather', 'هوا', '۲×۲ · دمای لحظه‌ای'],
-  ['weekwx', 'هوا و تقویم', '۴×۳ · هوا، ساعت، تاریخ و مناسبت روز'],
+  ['weekwx', 'هوا و تقویم', '۴×۵ · ساعت، تاریخ‌ها، اوقات شرعی و هوا'],
+  ['memo', 'یادداشت', '۴×۳ · کارت‌های جدا، باز شدن با لمس، ویرایش و حذف'],
 ];
 
 export function pushWidgetPrefs() {
@@ -500,11 +502,21 @@ export function openPrayer() {
             const cls = i === nx.i && !nx.tomorrow ? 'next' : m < cur ? 'past' : '';
             return `<li class="${cls} ${i === 3 || i === 5 ? 'sub-t' : ''}"><span>${PRAYER_NAMES[i]}</span><b>${fa(hm(m))}</b></li>`;
           }).join('')}</ul>
+          <div class="srow pr-wsw"><div><b>نمایش در ویجت</b><small>ردیف اوقات شرعی و شمارش معکوس در ویجت هوا و تقویم</small></div>${switchEl(state.settings.prayerWidget !== false, 'data-q="pw"')}</div>
           <p class="hint">محاسبه روی دستگاه و بدون اینترنت، با روش مؤسسه‌ی ژئوفیزیک دانشگاه تهران (مذهب جعفری). نیمه‌شب شرعی میانه‌ی غروب تا اذان صبح است. شهر همان شهر هواشناسی است.</p>`;
       };
       draw();
       timer = setInterval(draw, 30000);
       l.el.addEventListener('click', (e) => {
+        const pw = e.target.closest('[data-q="pw"]');
+        if (pw) {
+          const on = state.settings.prayerWidget === false;
+          pw.classList.toggle('on', on);
+          pw.setAttribute('aria-checked', String(on));
+          setSettings({ prayerWidget: on });
+          toast(on ? 'اوقات شرعی روی ویجت نمایش داده می‌شود' : 'اوقات شرعی از ویجت برداشته شد', { kind: 'info' });
+          return;
+        }
         if (e.target.closest('[data-q="city"]')) {
           l.close();
           setTimeout(() => openWeather(() => {}), 250);

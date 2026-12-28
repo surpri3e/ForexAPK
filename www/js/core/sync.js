@@ -57,7 +57,12 @@ export function buildSnapshot() {
     const di = dayInfo(d);
     cal.push({ d, w: WEEKDAYS[weekdayIdx(d)], j: `${fa(j.jd)} ${MONTHS[j.jm - 1]} ${fa(j.jy)}`, g: gregText(d), h: fa(di.hijriText), hol: di.holidays.join('، '), ev: di.events.join('، '), off: di.off });
   }
-  return { v: 1, generatedAt: Date.now(), agenda, reminders, cal, prayer: prayerSnapshot(45) };
+  const memos = state.notes
+    .filter((n) => n.kind === 'memo' && !n.deleted)
+    .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0))
+    .slice(0, 40)
+    .map((n) => ({ id: n.id, t: n.title || '', b: (n.body || '').slice(0, 3000), c: n.color || '', p: n.pinned ? 1 : 0 }));
+  return { v: 1, generatedAt: Date.now(), agenda, reminders, memos, cal, prayer: state.settings.prayerWidget === false ? null : prayerSnapshot(45) };
 }
 
 export const pushSnapshot = debounce(() => {
@@ -77,6 +82,31 @@ export async function applyWidgetOps() {
       if (op.date && op.rep && op.rep !== 'none') nn.repeat = { type: op.rep, until: '' };
       if (op.date && op.time) nn.reminder = { on: true, time: op.time, daysBefore: 0 };
       await saveNote(nn, { silent: true });
+      n++;
+      continue;
+    }
+    if (op.madd || op.medit || op.mdel || op.mpin) {
+      if (op.madd) {
+        const title = String(op.title || '').trim(), body = String(op.body || '').trim();
+        if (!title && !body) continue;
+        const nn = newNote({ kind: 'memo', title, body, date: '', notebookId: '', reminder: { on: false, time: '', daysBefore: 0 } });
+        if (op.id) nn.id = String(op.id);
+        await saveNote(nn, { silent: true });
+        n++;
+        continue;
+      }
+      const m = getNote(String(op.id || ''));
+      if (!m || m.kind !== 'memo') continue;
+      if (op.mdel) {
+        m.deleted = true;
+        m.deletedAt = Date.now();
+      } else if (op.mpin) m.pinned = !!op.pin;
+      else {
+        m.title = String(op.title || '').trim();
+        m.body = String(op.body || '').trim();
+        m.updatedAt = Date.now();
+      }
+      await saveNote(m, { silent: true });
       n++;
       continue;
     }

@@ -35,8 +35,8 @@ export function taskRow(o, { showDate = false, today } = {}) {
   const sp = subProgress(n, date);
   const nb = getNotebook(n.notebookId);
   const col = n.color || nb?.color || '#2f7df6';
-  const time = n.start ? `${faTime(n.start)}${n.end ? ' – ' + faTime(n.end) : ''}` : '';
   const rt = isRoutine(n);
+  const time = n.start ? `<time class="tr-time"><b>${faTime(n.start)}</b>${n.end ? `<small>${faTime(n.end)}</small>` : ''}</time>` : '';
   return `<li class="trow ${done ? 'done' : ''} ${rt ? 'routine' : ''} p-${n.priority || 'normal'}" style="--nc:${col}" data-note="${n.id}" data-date="${date}">
     <button class="chk ${done ? 'on' : ''}" data-act="toggle" aria-label="${done ? 'برگرداندن به انجام‌نشده' : 'انجام شد'}">
       <svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.3 4.3L18.7 7.8"/></svg>
@@ -44,13 +44,13 @@ export function taskRow(o, { showDate = false, today } = {}) {
     <div class="tr-main" data-act="edit">
       <div class="tr-title">${rt ? `<span class="rt-badge">${icon('repeat')}${REPEATS[n.repeat.type]}</span>` : ''}${n.pinned ? `<span class="pinmark">${icon('pin')}</span>` : ''}${esc(n.title || 'بدون عنوان')}</div>
       <div class="tr-meta">
-        ${time ? `<span class="mt">${icon('clock')}${time}</span>` : ''}
         ${n.priority && n.priority !== 'normal' ? `<span class="mt pr-${n.priority}">${priorityIcon(n.priority)}${PRIORITIES[n.priority].label}</span>` : ''}
         ${n.reminder?.on ? `<span class="mt">${icon('bell')}</span>` : ''}
         ${sp.total ? `<span class="mt">${icon('list')}${fa(sp.done)}/${fa(sp.total)}</span>` : ''}
         ${showDate ? `<span class="mt">${esc(showDate)}</span>` : ''}
       </div>
     </div>
+    ${time}
   </li>`;
 }
 

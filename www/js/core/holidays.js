@@ -96,8 +96,10 @@ export function dayInfo(iso) {
 }
 
 const GM = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-export const gregText = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${GM[m - 1]} ${y}`; };
+const GMF = ['ژانویه', 'فوریه', 'مارس', 'آوریل', 'مه', 'ژوئن', 'ژوئیه', 'اوت', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر'];
+const faD = (v) => String(v).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+export const gregText = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${faD(d)} ${GMF[m - 1]} ${faD(y)}`; };
 export const gregMonthRange = (from, to) => {
   const [y1, m1] = from.split('-').map(Number), [y2, m2] = to.split('-').map(Number);
-  return m1 === m2 && y1 === y2 ? `${GM[m1 - 1]} ${y1}` : y1 === y2 ? `${GM[m1 - 1]} – ${GM[m2 - 1]} ${y1}` : `${GM[m1 - 1]} ${y1} – ${GM[m2 - 1]} ${y2}`;
+  return m1 === m2 && y1 === y2 ? `${GMF[m1 - 1]} ${faD(y1)}` : y1 === y2 ? `${GMF[m1 - 1]} و ${GMF[m2 - 1]} ${faD(y1)}` : `${GMF[m1 - 1]} ${faD(y1)} و ${GMF[m2 - 1]} ${faD(y2)}`;
 };

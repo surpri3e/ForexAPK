@@ -139,6 +139,7 @@ class DaftarchePlugin : Plugin() {
             "large" -> LargeWidget::class.java
             "weather" -> WeatherWidget::class.java
             "weekwx" -> WeatherWeekWidget::class.java
+            "memo" -> MemoWidget::class.java
             else -> SmallWidget::class.java
         }
         val mgr = AppWidgetManager.getInstance(context)

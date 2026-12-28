@@ -36,6 +36,9 @@ object WidgetUpdater {
         val big = mgr.getAppWidgetIds(ComponentName(c, LargeWidget::class.java))
         for (id in big) mgr.updateAppWidget(id, tasks(c, day, id, true))
         if (big.isNotEmpty()) mgr.notifyAppWidgetViewDataChanged(big, R.id.w_list)
+        val memoIds = mgr.getAppWidgetIds(ComponentName(c, MemoWidget::class.java))
+        for (id in memoIds) mgr.updateAppWidget(id, memo(c, id))
+        if (memoIds.isNotEmpty()) mgr.notifyAppWidgetViewDataChanged(memoIds, R.id.w_list)
         Weather.renderAll(c)
     }
 
@@ -44,6 +47,10 @@ object WidgetUpdater {
         for (id in ids) {
             when (kind) {
                 "small" -> mgr.updateAppWidget(id, small(c, day))
+                "memo" -> {
+                    mgr.updateAppWidget(id, memo(c, id))
+                    mgr.notifyAppWidgetViewDataChanged(id, R.id.w_list)
+                }
                 else -> {
                     mgr.updateAppWidget(id, tasks(c, day, id, kind == "large"))
                     mgr.notifyAppWidgetViewDataChanged(id, R.id.w_list)
@@ -106,9 +113,9 @@ object WidgetUpdater {
         v.setImageViewResource(R.id.w_del, if (delMode) R.drawable.ic_trash_on else R.drawable.ic_trash)
         if (delMode) {
             v.setTextViewText(R.id.w_pct, "حذف سریع")
-            v.setTextColor(R.id.w_pct, 0xFFFF6B73.toInt())
+            v.setTextColor(R.id.w_pct, 0xFFFF7088.toInt())
         } else {
-            v.setTextColor(R.id.w_pct, 0xFF5EEAD4.toInt())
+            v.setTextColor(R.id.w_pct, 0xFF4FD8C4.toInt())
         }
         v.setOnClickPendingIntent(R.id.w_range, rangeToggle(c, if (big) 7 else 6))
 
@@ -122,6 +129,64 @@ object WidgetUpdater {
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
         v.setPendingIntentTemplate(R.id.w_list, PendingIntent.getBroadcast(c, 9001, tpl, flags))
         return v
+    }
+
+    /* ---------- ویجت یادداشت: کارت‌های جدا (فقط عنوان) و نمای باز با ویرایش، سنجاق و حذف ---------- */
+    private fun memo(c: Context, widgetId: Int): RemoteViews {
+        val hidden = Store.hidden(c)
+        val open = if (hidden) null else Store.findMemo(c, Store.memoOpen(c))
+        if (!hidden && open == null && Store.memoOpen(c).isNotEmpty()) Store.setMemoOpen(c, "")
+        val svc = Intent(c, MemoListService::class.java).apply {
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+            data = Uri.parse("daftarche://memos/$widgetId")
+        }
+        if (open != null) {
+            val v = RemoteViews(c.packageName, R.layout.widget_memo_detail)
+            v.setInt(R.id.bgimg, "setImageAlpha", Store.glassAlpha(c))
+            v.setTextViewText(R.id.d_title, open.label)
+            v.setImageViewResource(R.id.d_pin, if (open.pinned) R.drawable.ic_pin_on else R.drawable.ic_pin)
+            val confirm = Store.memoConfirm(c) == open.id
+            v.setViewVisibility(R.id.d_hint, if (confirm) android.view.View.VISIBLE else android.view.View.GONE)
+            v.setImageViewResource(R.id.d_del, if (confirm) R.drawable.ic_trash_on else R.drawable.ic_trash)
+            v.setOnClickPendingIntent(R.id.d_close, memoAction(c, WidgetActionReceiver.ACTION_MEMO_CLOSE, widgetId, ""))
+            v.setOnClickPendingIntent(R.id.d_pin, memoAction(c, WidgetActionReceiver.ACTION_MEMO_PIN, widgetId, open.id))
+            v.setOnClickPendingIntent(R.id.d_del, memoAction(c, WidgetActionReceiver.ACTION_MEMO_DEL, widgetId, open.id))
+            v.setOnClickPendingIntent(R.id.d_edit, memoEditor(c, open.id, 100 + widgetId))
+            v.setRemoteAdapter(R.id.w_list, svc)
+            return v
+        }
+        val v = RemoteViews(c.packageName, R.layout.widget_memo)
+        v.setInt(R.id.bgimg, "setImageAlpha", Store.glassAlpha(c))
+        val n = Store.memos(c).size
+        v.setTextViewText(R.id.m_count, if (hidden) "🔒 مخفی" else if (n == 0) "خالی" else Fmt.fa("$n یادداشت"))
+        v.setImageViewResource(R.id.w_eye, if (hidden) R.drawable.ic_eye_off else R.drawable.ic_eye)
+        v.setOnClickPendingIntent(R.id.w_eye, hideToggle(c, 20 + widgetId % 50))
+        v.setOnClickPendingIntent(R.id.w_add, memoEditor(c, "", 200 + widgetId))
+        v.setOnClickPendingIntent(R.id.w_head, openApp(c, "notes", 30 + widgetId % 50))
+        v.setRemoteAdapter(R.id.w_list, svc)
+        v.setEmptyView(R.id.w_list, R.id.w_empty)
+        val tpl = Intent(c, WidgetActionReceiver::class.java).apply { action = WidgetActionReceiver.ACTION_MEMO_OPEN }
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
+        v.setPendingIntentTemplate(R.id.w_list, PendingIntent.getBroadcast(c, 9002, tpl, flags))
+        return v
+    }
+
+    private fun memoAction(c: Context, action: String, widgetId: Int, id: String): PendingIntent {
+        val i = Intent(c, WidgetActionReceiver::class.java).apply {
+            this.action = action
+            data = Uri.parse("daftarche://memo/$action/$widgetId")
+            putExtra("id", id)
+        }
+        return PendingIntent.getBroadcast(c, (action.hashCode() and 0xFFF) * 1000 + widgetId % 1000, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
+    private fun memoEditor(c: Context, id: String, code: Int): PendingIntent {
+        val i = Intent(c, MemoActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK
+            putExtra("id", id)
+            data = Uri.parse("daftarche://memoedit/$code")
+        }
+        return PendingIntent.getActivity(c, 8400 + code, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
     private fun quickEdit(c: Context, code: Int): PendingIntent {

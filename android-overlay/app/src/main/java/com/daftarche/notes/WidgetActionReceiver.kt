@@ -12,6 +12,10 @@ class WidgetActionReceiver : BroadcastReceiver() {
         const val ACTION_HIDE = "com.daftarche.notes.HIDE"
         const val ACTION_DELMODE = "com.daftarche.notes.DELMODE"
         const val ACTION_REFRESH = "com.daftarche.notes.REFRESH"
+        const val ACTION_MEMO_OPEN = "com.daftarche.notes.MEMO_OPEN"
+        const val ACTION_MEMO_CLOSE = "com.daftarche.notes.MEMO_CLOSE"
+        const val ACTION_MEMO_DEL = "com.daftarche.notes.MEMO_DEL"
+        const val ACTION_MEMO_PIN = "com.daftarche.notes.MEMO_PIN"
     }
 
     override fun onReceive(c: Context, i: Intent) {
@@ -35,6 +39,35 @@ class WidgetActionReceiver : BroadcastReceiver() {
                     return
                 }
                 Store.setDone(c, key, !Store.isDone(c, key))
+                WidgetUpdater.updateAll(c)
+            }
+            ACTION_MEMO_OPEN -> {
+                if (Store.hidden(c)) return
+                val id = i.getStringExtra("id") ?: return
+                if (id.isEmpty()) return
+                Store.setMemoOpen(c, id)
+                WidgetUpdater.updateAll(c)
+            }
+            ACTION_MEMO_CLOSE -> {
+                Store.setMemoOpen(c, "")
+                WidgetUpdater.updateAll(c)
+            }
+            ACTION_MEMO_PIN -> {
+                val id = i.getStringExtra("id") ?: return
+                if (id.isEmpty()) return
+                Store.pinMemo(c, id)
+                WidgetUpdater.updateAll(c)
+            }
+            ACTION_MEMO_DEL -> {
+                // حذف با دو لمس: لمس اول فقط هشدار می‌دهد
+                val id = i.getStringExtra("id") ?: return
+                if (id.isEmpty()) return
+                if (Store.memoConfirm(c) == id) {
+                    Store.deleteMemo(c, id)
+                    Store.setMemoOpen(c, "")
+                } else {
+                    Store.setMemoConfirm(c, id)
+                }
                 WidgetUpdater.updateAll(c)
             }
             ACTION_CLOSE -> {

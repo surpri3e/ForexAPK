@@ -19,6 +19,51 @@ class LargeWidget : AppWidgetProvider() {
     override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) = WidgetUpdater.updateSome(c, m, ids, "large")
 }
 
+class MemoWidget : AppWidgetProvider() {
+    override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) = WidgetUpdater.updateSome(c, m, ids, "memo")
+}
+
+/** فهرست کارتی یادداشت‌ها، یا خطوط متن یک یادداشت بازشده */
+class MemoListService : RemoteViewsService() {
+    override fun onGetViewFactory(intent: Intent): RemoteViewsService.RemoteViewsFactory = Factory(applicationContext)
+
+    private class Factory(private val c: Context) : RemoteViewsService.RemoteViewsFactory {
+        private var memos: List<Memo> = emptyList()
+        private var lines: List<String> = emptyList()
+        private var detail = false
+        private var hide = false
+
+        override fun onCreate() {}
+        override fun onDataSetChanged() {
+            hide = Store.hidden(c)
+            val open = if (hide) null else Store.findMemo(c, Store.memoOpen(c))
+            detail = open != null
+            lines = open?.body?.split("\n")?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList()
+            memos = if (detail) emptyList() else Store.memos(c)
+        }
+        override fun onDestroy() {}
+        override fun getCount(): Int = if (detail) lines.size else memos.size
+        override fun getViewAt(position: Int): RemoteViews {
+            if (detail) {
+                val lv = RemoteViews(c.packageName, R.layout.widget_line)
+                lv.setTextViewText(R.id.l_text, Fmt.fa(lines.getOrElse(position) { "" }))
+                return lv
+            }
+            val m = memos[position]
+            val v = RemoteViews(c.packageName, R.layout.widget_memo_row)
+            v.setTextViewText(R.id.m_title, if (hide) "• • • • • •" else m.label)
+            v.setInt(R.id.m_bar, "setBackgroundColor", if (m.color.isEmpty()) 0xFF4FD8C4.toInt() else WidgetUpdater.parseColor(m.color))
+            v.setViewVisibility(R.id.m_pin, if (m.pinned && !hide) android.view.View.VISIBLE else android.view.View.GONE)
+            v.setOnClickFillInIntent(R.id.m_root, Intent().putExtra("id", m.id).putExtra("hidden", hide))
+            return v
+        }
+        override fun getLoadingView(): RemoteViews? = null
+        override fun getViewTypeCount(): Int = 2
+        override fun getItemId(position: Int): Long = position.toLong()
+        override fun hasStableIds(): Boolean = false
+    }
+}
+
 class WidgetListService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsService.RemoteViewsFactory = Factory(applicationContext)
 
@@ -58,7 +103,7 @@ class WidgetListService : RemoteViewsService() {
                 v.setImageViewResource(R.id.r_check, R.drawable.ic_check_off)
                 v.setInt(R.id.r_root, "setBackgroundResource", R.drawable.widget_card)
                 v.setTextViewText(R.id.r_title, "• • • • • • •".substring(0, 6 + (it.title.length % 4) * 2))
-                v.setTextColor(R.id.r_title, 0xFFB9C4F2.toInt())
+                v.setTextColor(R.id.r_title, 0xFFAAB6E6.toInt())
                 v.setViewVisibility(R.id.r_time, android.view.View.GONE)
                 v.setViewVisibility(R.id.r_note, android.view.View.GONE)
                 v.setViewVisibility(R.id.r_flag, android.view.View.GONE)
@@ -70,7 +115,7 @@ class WidgetListService : RemoteViewsService() {
             // کارت: حالت حذف = قرمز، تکرارشونده = رنگی و متمایز، ساده = شیشه‌ای
             v.setInt(R.id.r_root, "setBackgroundResource", if (delMode) R.drawable.widget_card_del else if (it.routine && !it.done) R.drawable.widget_card_routine else R.drawable.widget_card)
             v.setTextViewText(R.id.r_title, WidgetUpdater.title(it))
-            v.setTextColor(R.id.r_title, if (it.done) 0xFFB9C4F2.toInt() else 0xFFF4F7FF.toInt())
+            v.setTextColor(R.id.r_title, if (it.done) 0xFFAAB6E6.toInt() else 0xFFEEF1FA.toInt())
             val clock = if (it.start.isEmpty()) "" else Fmt.faHm(it.start) + (if (it.end.isEmpty()) "" else " – " + Fmt.faHm(it.end))
             val base = if (it.date.isEmpty()) "بدون تاریخ" else if (Store.range(c) == "week" && it.date != Store.todayIso()) (Fmt.dayName(it.date) + (if (clock.isEmpty()) "" else " · $clock")) else clock
             val repName = when (it.rep) { "daily" -> "هر روز"; "weekly" -> "هر هفته"; "monthly" -> "هر ماه"; else -> "" }
