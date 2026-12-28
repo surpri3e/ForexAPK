@@ -354,7 +354,7 @@ async function playIntro() {
   if (skip) return el.remove();
   sessionStorage.setItem('dft-intro', '1');
   el.classList.add('play');
-  await new Promise((r) => setTimeout(r, 650));
+  await new Promise((r) => setTimeout(r, state.settings.theme === 'violet' ? 1500 : 650));
   el.classList.add('out');
   setTimeout(() => el.remove(), 320);
 }

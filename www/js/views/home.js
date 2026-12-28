@@ -9,6 +9,7 @@ import { dayInfo, gregText } from '../core/holidays.js';
 import { nextPrayer, leftText, hm } from '../core/prayer.js';
 import { loadWeather } from '../core/weather.js';
 import { isMemo } from './memos.js';
+import { heroScene } from '../ui/art.js';
 import { agendaOn, agendaRange, dayStats, overdueNotes, isDone, isLive, isRoutine } from '../core/agenda.js';
 
 export function clockText() {
@@ -58,16 +59,19 @@ export const home = {
     const sumSub = open.length && nextTask ? `${nextTask.note.start ? 'بعدی' : 'اولین'}: ${esc(nextTask.note.title || 'بدون عنوان')}${nextTask.note.start ? ' · ' + fa(nextTask.note.start) : ''}` : occs.length ? '' : 'با نوار پایین چیزی اضافه کنید';
 
     return `<section class="home simple view-in">
-      <header class="h-top">
+      <header class="h-top hero">
+        ${heroScene()}
+        <div class="h-acts">
+          <button class="icon-btn glassy" data-act="search" aria-label="جست‌وجو">${icon('search')}</button>
+          <button class="icon-btn glassy" data-act="menu" aria-label="منو">${icon('menu')}</button>
+        </div>
         <div class="h-date">
+          <small class="h-hi">سلام، امروز را شروع کنیم</small>
           <h1>${WEEKDAYS[weekdayIdx(today)]}، ${fa(j.jd)} ${MONTHS[j.jm - 1]}</h1>
           <p>${gregText(today)} · ${fa(di.hijriText || '')}</p>
           ${occasion ? `<p class="h-occ ${di.holidays.length ? 'hol' : ''}">${esc(occasion)}</p>` : ''}
         </div>
-        <div class="h-acts">
-          <button class="icon-btn" data-act="search" aria-label="جست‌وجو">${icon('search')}</button>
-          <button class="icon-btn" data-act="menu" aria-label="منو">${icon('menu')}</button>
-        </div>
+        <button class="hero-new" data-act="new">${icon('edit')}<span>یادداشت جدید</span></button>
       </header>
 
       <div class="today">
@@ -82,10 +86,10 @@ export const home = {
       </div>
 
       <div class="stats" aria-label="خلاصه‌ی امروز">
-        <div class="stat st-ok">${icon('check')}<b>${fa(st.done)}</b><small>انجام‌شده</small></div>
-        <div class="stat st-wait">${icon('clock')}<b>${fa(open.length)}</b><small>در انتظار</small></div>
-        <div class="stat st-hot">${icon('alert')}<b>${fa(nImportant)}</b><small>مهم و فوری</small></div>
-        <div class="stat st-free">${icon('list')}<b>${fa(undated.length)}</b><small>بدون تاریخ</small></div>
+        <div class="stat st-ok"><i>${icon('check')}</i><span><b>${fa(st.done)}</b><small>کارهای انجام‌شده</small></span></div>
+        <div class="stat st-wait"><i>${icon('clock')}</i><span><b>${fa(open.length)}</b><small>در انتظار</small></span></div>
+        <div class="stat st-hot"><i>${icon('alert')}</i><span><b>${fa(nImportant)}</b><small>مهم و فوری</small></span></div>
+        <div class="stat st-free"><i>${icon('list')}</i><span><b>${fa(undated.length)}</b><small>بدون تاریخ</small></span></div>
       </div>
 
       <form class="quick-add" data-form="quick-today" data-day="0" data-time="">
