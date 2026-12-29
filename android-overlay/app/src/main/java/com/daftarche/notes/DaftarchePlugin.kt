@@ -350,7 +350,7 @@ class DaftarchePlugin : Plugin() {
 
     @PluginMethod
     fun setBars(call: PluginCall) {
-        val color = call.getString("color") ?: "#07050D"
+        val color = call.getString("color") ?: "#F7FCFF"
         val light = call.getBoolean("light", false) ?: false
         activity.runOnUiThread { (activity as? MainActivity)?.setBars(color, light) }
         call.resolve()

@@ -33,12 +33,12 @@ export const memosView = {
     list.forEach((n, i) => (i % 2 ? right : left).push(card(n)));
     return `<section class="memov view-in">
       <header class="topbar">
-        ${deco('ink_bottle_pen', 'deco-top')}
+        ${deco('ink', 'deco-top')}
         <h1 class="page-title">یادداشت‌ها</h1>
         <button class="icon-btn" data-act="menu" aria-label="منو">${icon('menu')}</button>
       </header>
       <div class="memo-search">${icon('search')}<input id="memo-q" placeholder="جست‌وجو در یادداشت‌ها" value="${esc(memoState.q)}" autocomplete="off"/></div>
-      ${list.length ? `<div class="memo-cols"><div>${left.join('')}</div><div>${right.join('')}</div></div>` : emptyState({ ic: 'edit', img: 'paper_stack', title: q ? 'چیزی پیدا نشد' : 'هنوز یادداشتی ندارید', text: q ? '' : 'با دکمه‌ی + هر چیزی را سریع بنویسید؛ بدون تاریخ و یادآور' })}
+      ${list.length ? `<div class="memo-cols"><div>${left.join('')}</div><div>${right.join('')}</div></div>` : emptyState({ ic: 'edit', img: 'paper', title: q ? 'چیزی پیدا نشد' : 'هنوز یادداشتی ندارید', text: q ? '' : 'با دکمه‌ی + هر چیزی را سریع بنویسید؛ بدون تاریخ و یادآور' })}
     </section>`;
   },
   mount(root, rerender) {

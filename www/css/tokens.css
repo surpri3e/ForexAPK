@@ -14,20 +14,21 @@
   --orb1: transparent; --orb2: transparent; --orb3: transparent;
 }
 
-/* ---- بنفش (تیره، پیش‌فرض): سرمه‌ای بسیار تیره با بنفش و ارغوانی ---- */
-:root, [data-theme='violet'] {
-  --bg: #0a0820; --bg-2: #0f0c2b; --bg-3: #151039;
-  --s1: #14103a; --s2: #1d1750; --s3: #2a2166;
-  --ink: #f2efff; --ink-2: #bab3e3; --ink-3: #8a82bd;
-  --accent: #8b5cf6; --accent-2: #a37bff; --accent-3: #c6b2ff; --accent-ink: #ffffff;
-  --grad: linear-gradient(135deg, #7c4dff 0%, #a855f7 60%, #c26bff 100%); --grad-r: var(--grad);
-  --glass: var(--s1); --glass-2: rgba(160, 130, 255, .09);
-  --line: rgba(160, 130, 255, .16); --line-2: rgba(160, 130, 255, .32);
-  --ring-track: rgba(160, 130, 255, .18);
-  --shadow: 0 14px 34px -14px rgba(5, 2, 30, .85);
+/* ---- یخی (روشن، پیش‌فرض): سفید برفی و آبی یخی ---- */
+:root, [data-theme='frost'] {
+  --bg: #f7fcff; --bg-2: #ffffff; --bg-3: #eaf7ff;
+  --s1: #ffffff; --s2: #eaf7ff; --s3: #d9effb;
+  --ink: #183b55; --ink-2: #3f6079; --ink-3: #64849a;
+  --accent: #35a9e8; --accent-2: #55b9ee; --accent-3: #1b86c4; --accent-ink: #ffffff;
+  --grad: linear-gradient(135deg, #55d6e8 0%, #35a9e8 100%); --grad-r: var(--grad);
+  --glass: rgba(255, 255, 255, .78); --glass-2: rgba(53, 169, 232, .08);
+  --line: rgba(53, 169, 232, .16); --line-2: rgba(53, 169, 232, .32);
+  --ring-track: rgba(53, 169, 232, .16);
+  --gold: #1b86c4; --gold-2: #35a9e8; --gold-3: #1b86c4;
+  --shadow: 0 12px 30px -16px rgba(40, 110, 160, .42);
   --paper: var(--s1); --paper-2: var(--bg-2); --paper-ink: var(--ink); --paper-dim: var(--ink-3); --paper-line: var(--line);
-  --ok: #34d399; --warn: #f5c451; --bad: #ff5f7e;
-  color-scheme: dark;
+  --ok: #1fb5a5; --warn: #35a9e8; --bad: #e5566d;
+  color-scheme: light;
 }
 /* ---- لاجورد (تیره): آبی لاجوردی، فیروزه‌ای و رگه‌ی طلایی ---- */
 [data-theme='aurora'] {

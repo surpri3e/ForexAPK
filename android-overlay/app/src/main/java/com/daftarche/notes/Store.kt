@@ -130,7 +130,7 @@ object Store {
         val o = JSONObject()
         o.put("k", k); o.put("id", k.substringBefore("@")); o.put("date", date)
         o.put("start", time); o.put("end", ""); o.put("title", title); o.put("done", false)
-        o.put("pri", "normal"); o.put("color", "#8B5CF6"); o.put("body", ""); o.put("ck", JSONArray())
+        o.put("pri", "normal"); o.put("color", "#35A9E8"); o.put("body", ""); o.put("ck", JSONArray())
         o.put("rp", if (date.isEmpty()) "none" else rep)
         arr.put(o)
         snap.put("agenda", arr)
@@ -315,7 +315,7 @@ object Store {
                     end = o.optString("end"),
                     done = o.optBoolean("done"),
                     pri = o.optString("pri", "normal"),
-                    color = o.optString("color", "#8b5cf6"),
+                    color = o.optString("color", "#35a9e8"),
                     subTotal = sub?.optInt("total") ?: 0,
                     subDone = sub?.optInt("done") ?: 0,
                     date = o.optString("date"),

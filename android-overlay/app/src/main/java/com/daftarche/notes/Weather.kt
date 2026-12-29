@@ -331,8 +331,8 @@ object Weather {
             val hi = nx.first == k && !nx.third
             v.setTextViewText(PR_IDS[k][0], PR_NAMES[k])
             v.setTextViewText(PR_IDS[k][1], hmText(d[PR_IDX[k]]))
-            v.setTextColor(PR_IDS[k][0], if (hi) 0xFFB79CFF.toInt() else 0xFFCFE0FF.toInt())
-            v.setTextColor(PR_IDS[k][1], if (hi) 0xFFB79CFF.toInt() else 0xFFFFFFFF.toInt())
+            v.setTextColor(PR_IDS[k][0], if (hi) 0xFFBDEBFF.toInt() else 0xFFE6F6FF.toInt())
+            v.setTextColor(PR_IDS[k][1], if (hi) 0xFFBDEBFF.toInt() else 0xFFFFFFFF.toInt())
         }
         val left = nx.second - now
         if (Build.VERSION.SDK_INT >= 24) {

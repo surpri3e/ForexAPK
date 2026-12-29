@@ -45,18 +45,18 @@ class ReminderActivity : Activity() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            background = box(Color.parseColor("#111A35"), 32)
+            background = box(Color.parseColor("#FFFFFF"), 32)
             setPadding(dp(24), dp(28), dp(24), dp(20))
         }
         card.addView(TextView(this).apply {
             text = "یادآور کار"
-            setTextColor(Color.parseColor("#B79CFF"))
+            setTextColor(Color.parseColor("#1B86C4"))
             textSize = 14f
             gravity = Gravity.CENTER
         })
         card.addView(TextView(this).apply {
             text = r.title
-            setTextColor(Color.parseColor("#F2EFFF"))
+            setTextColor(Color.parseColor("#183B55"))
             textSize = 22f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
@@ -64,7 +64,7 @@ class ReminderActivity : Activity() {
         })
         if (r.text.isNotEmpty()) card.addView(TextView(this).apply {
             text = r.text
-            setTextColor(Color.parseColor("#BAB3E3"))
+            setTextColor(Color.parseColor("#64849A"))
             textSize = 14f
             gravity = Gravity.CENTER
         })
@@ -79,15 +79,15 @@ class ReminderActivity : Activity() {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(52)).apply { topMargin = dp(12) }
         }
 
-        card.addView(btn("باشه", "#8B5CF6", "#FFFFFF") {
+        card.addView(btn("باشه", "#35A9E8", "#FFFFFF") {
             Notifier.cancel(this, notifId)
             finish()
         }.also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(22) })
-        card.addView(btn("۱۰ دقیقه دیگر یادآوری کن", "#241C63", "#E6E0FF") {
+        card.addView(btn("۱۰ دقیقه دیگر یادآوری کن", "#EAF7FF", "#183B55") {
             AlarmReceiver.snooze(this, r, notifId)
             finish()
         })
-        if (r.occ.isNotEmpty()) card.addView(btn("انجام شد", "#8B5CF6", "#FFFFFF") {
+        if (r.occ.isNotEmpty()) card.addView(btn("انجام شد", "#35A9E8", "#FFFFFF") {
             AlarmReceiver.done(this, r, notifId)
             finish()
         })

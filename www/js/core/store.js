@@ -5,7 +5,7 @@ import { todayISO } from './jalali.js';
 
 export const DEFAULT_SETTINGS = {
   name: '',
-  theme: 'violet',
+  theme: 'frost',
   intro: true,
   focusMin: 25,
   breakMin: 5,
@@ -133,8 +133,8 @@ export async function load() {
   state.notes = notes;
   state.settings = { ...DEFAULT_SETTINGS, ...(settings || {}) };
   state.log = (await metaGet('log', [])) || [];
-  if (!['violet', 'aurora', 'ice', 'deep', 'noir'].includes(state.settings.theme)) state.settings.theme = 'violet';
-  if (!state.settings.themeV3) { state.settings.themeV3 = true; state.settings.theme = 'violet'; metaSet('settings', state.settings); }
+  if (!['frost', 'aurora', 'ice', 'deep', 'noir'].includes(state.settings.theme)) state.settings.theme = 'frost';
+  if (!state.settings.themeV4) { state.settings.themeV4 = true; state.settings.theme = 'frost'; metaSet('settings', state.settings); }
   // یادداشت راهنمای قدیمی دیگر نمایش داده نمی‌شود
   const old = state.notes.filter((n) => n.title === 'با دفترچه آشنا شوید ✦' && !n.deleted);
   if (old.length) { old.forEach((n) => ((n.deleted = true), (n.deletedAt = 1))); dbPutMany('notes', old); }

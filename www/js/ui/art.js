@@ -2,7 +2,7 @@ import { state } from '../core/store.js';
 
 /* تصویرهای آماده‌ی برنامه (فایل‌های مستقل WebP در www/assets/images) */
 export const IMG = (name) => `assets/images/${name}.webp`;
-const COVERS = ['purple_journal', 'stacked_books', 'ring_notebook', 'ink_bottle_pen', 'desk_lamp', 'fountain_pen'];
+const COVERS = ['journal', 'books', 'bulb', 'clipboard', 'rocket', 'target', 'trophy'];
 
 /** تصویر جلد هر دفترچه: به ترتیب دفترچه‌ها، تا تصویر تکراری پشت‌سرهم نیاید */
 export function coverImage(nb) {

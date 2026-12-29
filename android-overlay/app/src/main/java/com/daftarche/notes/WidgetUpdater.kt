@@ -115,7 +115,7 @@ object WidgetUpdater {
             v.setTextViewText(R.id.w_pct, "حذف سریع")
             v.setTextColor(R.id.w_pct, 0xFFFF7088.toInt())
         } else {
-            v.setTextColor(R.id.w_pct, 0xFFB79CFF.toInt())
+            v.setTextColor(R.id.w_pct, 0xFF1B86C4.toInt())
         }
         v.setOnClickPendingIntent(R.id.w_range, rangeToggle(c, if (big) 7 else 6))
 
@@ -258,7 +258,7 @@ object WidgetUpdater {
     fun parseColor(hex: String): Int = try {
         Color.parseColor(hex)
     } catch (e: Exception) {
-        Color.parseColor("#8B5CF6")
+        Color.parseColor("#35A9E8")
     }
 
     private fun sameDay(a: Long, b: Long): Boolean {

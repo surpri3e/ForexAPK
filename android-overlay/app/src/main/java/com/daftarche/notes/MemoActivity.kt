@@ -50,10 +50,10 @@ class MemoActivity : Activity() {
 
     private fun field(hint: String, lines: Int): EditText = EditText(this).apply {
         this.hint = hint
-        setHintTextColor(Color.parseColor("#8A82BD"))
-        setTextColor(Color.parseColor("#F2EFFF"))
+        setHintTextColor(Color.parseColor("#64849A"))
+        setTextColor(Color.parseColor("#183B55"))
         textSize = if (lines == 1) 16f else 15f
-        background = bg("#241C63", 14)
+        background = bg("#EAF7FF", 14)
         setPadding(dp(14), dp(11), dp(14), dp(11))
         layoutDirection = View.LAYOUT_DIRECTION_RTL
         gravity = Gravity.START or (if (lines == 1) Gravity.CENTER_VERTICAL else Gravity.TOP)
@@ -97,9 +97,9 @@ class MemoActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(dp(18), dp(16), dp(18), dp(18))
-            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.parseColor("#17124A"), Color.parseColor("#0B0928"))).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.parseColor("#FFFFFF"), Color.parseColor("#E4F5FF"))).apply {
                 cornerRadius = dp(26).toFloat()
-                setStroke(dp(1), Color.parseColor("#668B5CF6"))
+                setStroke(dp(1), Color.parseColor("#6676CEFA"))
             }
         }
         outer.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -107,7 +107,7 @@ class MemoActivity : Activity() {
 
         card.addView(TextView(this).apply {
             text = if (existing == null) "یادداشت تازه" else "ویرایش یادداشت"
-            setTextColor(Color.parseColor("#F2EFFF"))
+            setTextColor(Color.parseColor("#183B55"))
             textSize = 18f
             setTypeface(typeface, Typeface.BOLD)
         })
@@ -120,8 +120,8 @@ class MemoActivity : Activity() {
             card.addView(it, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
         }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
-        val save = button("ذخیره", "#8B5CF6", "#FFFFFF").apply { setOnClickListener { doSave() } }
-        val cancel = button("انصراف", "#26FFFFFF", "#F2EFFF").apply { setOnClickListener { finish() } }
+        val save = button("ذخیره", "#35A9E8", "#FFFFFF").apply { setOnClickListener { doSave() } }
+        val cancel = button("انصراف", "#2635A9E8", "#183B55").apply { setOnClickListener { finish() } }
         row.addView(save, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 2f).apply { marginEnd = dp(8) })
         row.addView(cancel, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         card.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(14) })

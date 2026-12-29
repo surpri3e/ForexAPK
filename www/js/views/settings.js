@@ -8,10 +8,10 @@ import { isNative } from '../core/native.js';
 import { soundName } from '../core/sounds.js';
 import { cityById } from '../core/weather.js';
 
-export const APP_VERSION = '۱٫۹٫۲';
+export const APP_VERSION = '۱٫۹٫۳';
 
 export const THEMES = [
-  { id: 'violet', n: 'بنفش', c: ['#0a0820', '#8b5cf6', '#c26bff'] },
+  { id: 'frost', n: 'یخی', c: ['#f7fcff', '#35a9e8', '#bdebff'] },
   { id: 'aurora', n: 'لاجورد', c: ['#0a0f1e', '#4fd8c4', '#f2c057'] },
   { id: 'ice', n: 'سپید', c: ['#f1f3f9', '#1f4fd8', '#b7791f'] },
   { id: 'deep', n: 'گرافیت', c: ['#0d0f13', '#7fb0ff', '#f2c057'] },
@@ -79,7 +79,7 @@ export const trashView = {
     const list = state.notes.filter((n) => n.deleted).sort((a, b) => b.deletedAt - a.deletedAt);
     return `<section class="arcv view-in">
       <header class="topbar"><a class="icon-btn" href="#/settings" aria-label="بازگشت">${icon('arrowR')}</a><h1 class="page-title">سطل زباله</h1>${list.length ? `<button class="icon-btn" data-act="empty-trash" aria-label="خالی کردن">${icon('trash')}</button>` : '<span class="icon-btn ghost-i"></span>'}</header>
-      ${list.length ? `<p class="hint-top">یادداشت‌ها پس از ۳۰ روز به‌طور خودکار پاک می‌شوند.</p><ul class="alist">${list.map((n) => listRow(n, `<button class="icon-btn sm" data-act="restore" aria-label="بازگردانی">${icon('restore')}</button><button class="icon-btn sm danger-i" data-act="purge" aria-label="حذف همیشگی">${icon('x')}</button>`)).join('')}</ul>` : emptyState({ ic: 'trash', title: 'سطل زباله خالی است' })}
+      ${list.length ? `<p class="hint-top">یادداشت‌ها پس از ۳۰ روز به‌طور خودکار پاک می‌شوند.</p><ul class="alist">${list.map((n) => listRow(n, `<button class="icon-btn sm" data-act="restore" aria-label="بازگردانی">${icon('restore')}</button><button class="icon-btn sm danger-i" data-act="purge" aria-label="حذف همیشگی">${icon('x')}</button>`)).join('')}</ul>` : emptyState({ ic: 'trash', img: 'bin', title: 'سطل زباله خالی است' })}
     </section>`;
   },
 };

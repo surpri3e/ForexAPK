@@ -18,7 +18,7 @@ export const notebooksView = {
     live.forEach((n) => (counts[n.notebookId] = (counts[n.notebookId] || 0) + 1));
     return `<section class="nbv view-in">
       <header class="topbar">
-        ${deco('stacked_books', 'deco-top')}
+        ${deco('folder', 'deco-top')}
         <h1 class="page-title">دفترچه‌ها</h1>
         <button class="icon-btn" data-act="search" aria-label="جست‌وجو">${icon('search')}</button>
         <button class="icon-btn" data-act="menu" aria-label="منو">${icon('menu')}</button>
@@ -93,7 +93,7 @@ export const notebookDetail = {
               .join('')
           : emptyState({
               ic: 'quill',
-              img: 'ring_notebook',
+              img: 'folder',
               title: total ? 'موردی با این فیلتر نیست' : 'هنوز یادداشتی ندارید',
               text: total ? '' : 'اولین یادداشت این دفترچه را بنویسید',
               action: total ? '' : `<button class="btn primary" data-act="new-in-nb" data-nb="${nb?.id || ''}">${icon('plus')}یادداشت جدید</button>`,

@@ -57,15 +57,15 @@ class QuickAddActivity : Activity() {
     }
 
     private fun applySel(t: TextView, on: Boolean) {
-        t.setTextColor(if (on) Color.parseColor("#FFFFFF") else Color.parseColor("#E6E0FF"))
-        t.background = if (on) bg("#8B5CF6", 14) else bg("#241C63", 14, "#448B5CF6")
+        t.setTextColor(if (on) Color.parseColor("#FFFFFF") else Color.parseColor("#1B86C4"))
+        t.background = if (on) bg("#35A9E8", 14) else bg("#EAF7FF", 14, "#6676CEFA")
     }
 
     private fun gap(h: Int) = View(this).apply { layoutParams = LinearLayout.LayoutParams(1, dp(h)) }
 
     private fun heading(t: String) = TextView(this).apply {
         text = t
-        setTextColor(Color.parseColor("#F2EFFF"))
+        setTextColor(Color.parseColor("#183B55"))
         textSize = 17f
         setTypeface(typeface, Typeface.BOLD)
     }
@@ -110,9 +110,9 @@ class QuickAddActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(dp(18), dp(16), dp(18), dp(18))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#17124A"), Color.parseColor("#0B0928"))).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#FFFFFF"), Color.parseColor("#E4F5FF"))).apply {
                 cornerRadius = dp(26).toFloat()
-                setStroke(dp(1), Color.parseColor("#668B5CF6"))
+                setStroke(dp(1), Color.parseColor("#6676CEFA"))
             }
         }
         outer.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -141,7 +141,7 @@ class QuickAddActivity : Activity() {
         if (items.isEmpty()) {
             card.addView(TextView(this).apply {
                 text = "کاری برای ویرایش نیست"
-                setTextColor(Color.parseColor("#BAB3E3"))
+                setTextColor(Color.parseColor("#64849A"))
                 textSize = 14f
                 setPadding(0, dp(12), 0, dp(12))
             })
@@ -150,13 +150,13 @@ class QuickAddActivity : Activity() {
             for (task in items) {
                 val row = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
-                    background = bg("#17124A", 14, "#338B5CF6")
+                    background = bg("#EAF7FF", 14, "#6676CEFA")
                     setPadding(dp(14), dp(10), dp(14), dp(10))
                     layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(8) }
                 }
                 row.addView(TextView(this).apply {
                     text = task.title
-                    setTextColor(Color.parseColor("#F2EFFF"))
+                    setTextColor(Color.parseColor("#183B55"))
                     textSize = 14f
                     setTypeface(typeface, Typeface.BOLD)
                     maxLines = 2
@@ -166,7 +166,7 @@ class QuickAddActivity : Activity() {
                 val sub = dateLabel(task.date) + (if (task.start.isEmpty()) "" else " · " + Fmt.faHm(task.start)) + (if (repName.isEmpty()) "" else " · ↻ " + repName)
                 row.addView(TextView(this).apply {
                     text = sub
-                    setTextColor(Color.parseColor("#B79CFF"))
+                    setTextColor(Color.parseColor("#1B86C4"))
                     textSize = 11f
                 })
                 row.setOnClickListener { showForm(task) }
@@ -199,12 +199,12 @@ class QuickAddActivity : Activity() {
         card.addView(gap(10))
         val input = EditText(this).apply {
             hint = "چه کاری دارید؟"
-            setHintTextColor(Color.parseColor("#8A82BD"))
-            setTextColor(Color.parseColor("#F2EFFF"))
+            setHintTextColor(Color.parseColor("#64849A"))
+            setTextColor(Color.parseColor("#183B55"))
             textSize = 16f
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             maxLines = 3
-            background = bg("#17124A", 16, "#448B5CF6")
+            background = bg("#EAF7FF", 16, "#6676CEFA")
             setPadding(dp(14), dp(12), dp(14), dp(12))
             gravity = Gravity.START or Gravity.CENTER_VERTICAL
             textDirection = View.TEXT_DIRECTION_RTL
@@ -298,7 +298,7 @@ class QuickAddActivity : Activity() {
             textSize = 15f
             setTypeface(typeface, Typeface.BOLD)
             gravity = Gravity.CENTER
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.parseColor("#7C4DFF"), Color.parseColor("#A855F7"))).apply { cornerRadius = dp(16).toFloat() }
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.parseColor("#55D6E8"), Color.parseColor("#35A9E8"))).apply { cornerRadius = dp(16).toFloat() }
             layoutParams = LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginStart = dp(10) }
         }
         row2.addView(timeChip)
@@ -310,10 +310,10 @@ class QuickAddActivity : Activity() {
             var armed = false
             val del = TextView(this).apply {
                 text = "حذف این کار"
-                setTextColor(Color.parseColor("#FF8A8F"))
+                setTextColor(Color.parseColor("#E5566D"))
                 textSize = 13f
                 gravity = Gravity.CENTER
-                background = bg("#2A1B3A", 14, "#55FF6B73")
+                background = bg("#FDECEF", 14, "#55FF6B73")
                 setPadding(dp(14), dp(10), dp(14), dp(10))
             }
             del.setOnClickListener {

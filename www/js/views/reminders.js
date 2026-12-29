@@ -49,13 +49,13 @@ export const remindersView = {
 
     return `<section class="remv view-in">
       <header class="topbar">
-        ${deco('analog_clock', 'deco-top')}
+        ${deco('bell', 'deco-top')}
         <h1 class="page-title">یادآورها</h1>
         <button class="icon-btn" data-act="menu" aria-label="منو">${icon('menu')}</button>
       </header>
       ${permCard}
       <h3 class="sec-t">${icon('bell')}فعال<em>${fa(sorted.length)}</em></h3>
-      ${sorted.length ? `<ul class="rlist">${sorted.map((n) => row(n, true)).join('')}</ul>` : emptyState({ ic: 'bell', img: 'analog_clock', title: 'یادآور فعالی ندارید', text: 'برای هر یادداشت می‌توانید یک یادآور تنظیم کنید', action: `<button class="btn primary" data-act="new-reminder">${icon('plus')}یادآور جدید</button>` })}
+      ${sorted.length ? `<ul class="rlist">${sorted.map((n) => row(n, true)).join('')}</ul>` : emptyState({ ic: 'bell', img: 'clock', title: 'یادآور فعالی ندارید', text: 'برای هر یادداشت می‌توانید یک یادآور تنظیم کنید', action: `<button class="btn primary" data-act="new-reminder">${icon('plus')}یادآور جدید</button>` })}
       ${off.length ? `<h3 class="sec-t">${icon('bellOff')}خاموش<em>${fa(off.length)}</em></h3><ul class="rlist">${off.map((n) => row(n, false)).join('')}</ul>` : ''}
     </section>`;
   },

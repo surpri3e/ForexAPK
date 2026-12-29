@@ -52,7 +52,7 @@ class MemoListService : RemoteViewsService() {
             val m = memos[position]
             val v = RemoteViews(c.packageName, R.layout.widget_memo_row)
             v.setTextViewText(R.id.m_title, if (hide) "• • • • • •" else m.label)
-            v.setInt(R.id.m_bar, "setBackgroundColor", if (m.color.isEmpty()) 0xFF8B5CF6.toInt() else WidgetUpdater.parseColor(m.color))
+            v.setInt(R.id.m_bar, "setBackgroundColor", if (m.color.isEmpty()) 0xFF35A9E8.toInt() else WidgetUpdater.parseColor(m.color))
             v.setViewVisibility(R.id.m_pin, if (m.pinned && !hide) android.view.View.VISIBLE else android.view.View.GONE)
             v.setOnClickFillInIntent(R.id.m_root, Intent().putExtra("id", m.id).putExtra("hidden", hide))
             return v
@@ -103,11 +103,11 @@ class WidgetListService : RemoteViewsService() {
                 v.setImageViewResource(R.id.r_check, R.drawable.ic_check_off)
                 v.setInt(R.id.r_root, "setBackgroundResource", R.drawable.widget_card)
                 v.setTextViewText(R.id.r_title, "• • • • • • •".substring(0, 6 + (it.title.length % 4) * 2))
-                v.setTextColor(R.id.r_title, 0xFFAAB6E6.toInt())
+                v.setTextColor(R.id.r_title, 0xFF8FB3C8.toInt())
                 v.setViewVisibility(R.id.r_time, android.view.View.GONE)
                 v.setViewVisibility(R.id.r_note, android.view.View.GONE)
                 v.setViewVisibility(R.id.r_flag, android.view.View.GONE)
-                v.setInt(R.id.r_bar, "setBackgroundColor", 0xFF4A5599.toInt())
+                v.setInt(R.id.r_bar, "setBackgroundColor", 0xFFBDEBFF.toInt())
                 v.setOnClickFillInIntent(R.id.r_root, Intent().putExtra("key", "").putExtra("hidden", true))
                 return v
             }
@@ -115,7 +115,7 @@ class WidgetListService : RemoteViewsService() {
             // کارت: حالت حذف = قرمز، تکرارشونده = رنگی و متمایز، ساده = شیشه‌ای
             v.setInt(R.id.r_root, "setBackgroundResource", if (delMode) R.drawable.widget_card_del else if (it.routine && !it.done) R.drawable.widget_card_routine else R.drawable.widget_card)
             v.setTextViewText(R.id.r_title, WidgetUpdater.title(it))
-            v.setTextColor(R.id.r_title, if (it.done) 0xFFAAB6E6.toInt() else 0xFFEEF1FA.toInt())
+            v.setTextColor(R.id.r_title, if (it.done) 0xFF8FB3C8.toInt() else 0xFF183B55.toInt())
             val clock = if (it.start.isEmpty()) "" else Fmt.faHm(it.start) + (if (it.end.isEmpty()) "" else " – " + Fmt.faHm(it.end))
             val base = if (it.date.isEmpty()) "بدون تاریخ" else if (Store.range(c) == "week" && it.date != Store.todayIso()) (Fmt.dayName(it.date) + (if (clock.isEmpty()) "" else " · $clock")) else clock
             val repName = when (it.rep) { "daily" -> "هر روز"; "weekly" -> "هر هفته"; "monthly" -> "هر ماه"; else -> "" }

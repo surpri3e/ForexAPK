@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><radialGradient id="bg" cx=".5" cy=".32" r=".8"><stop offset="0" stop-color="#3B2399"/><stop offset=".6" stop-color="#150E45"/><stop offset="1" stop-color="#0A0820"/></radialGradient></defs><rect width="512" height="512" rx="112" fill="url(#bg)"/><defs>
-<linearGradient id="cv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B79CFF"/><stop offset=".55" stop-color="#7C4DFF"/><stop offset="1" stop-color="#5A2FD6"/></linearGradient>
-<linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A2BB8"/><stop offset="1" stop-color="#2A1A78"/></linearGradient>
-<linearGradient id="qf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D9CCFF"/></linearGradient>
-<linearGradient id="or" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C26BFF" stop-opacity="0"/><stop offset=".5" stop-color="#E4D4FF"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></linearGradient>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><radialGradient id="bg" cx=".5" cy=".28" r=".85"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#DDF3FF"/><stop offset="1" stop-color="#A9E2FA"/></radialGradient></defs><rect width="512" height="512" rx="112" fill="url(#bg)"/><defs>
+<linearGradient id="cv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9BDCFF"/><stop offset=".55" stop-color="#35A9E8"/><stop offset="1" stop-color="#1B86C4"/></linearGradient>
+<linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A8FCB"/><stop offset="1" stop-color="#14658F"/></linearGradient>
+<linearGradient id="qf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DDF3FF"/></linearGradient>
+<linearGradient id="or" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#55D6E8" stop-opacity="0"/><stop offset=".5" stop-color="#FFFFFF"/><stop offset="1" stop-color="#76CEFA" stop-opacity="0"/></linearGradient>
 </defs>
 <g transform="rotate(-8 256 266)">
  <rect x="150" y="96" width="216" height="288" rx="34" fill="url(#pg)" transform="translate(-14 10)"/>
  <rect x="150" y="96" width="216" height="288" rx="34" fill="url(#cv)"/>
  <path d="M150 130c0-19 15-34 34-34h26v288h-26c-19 0-34-15-34-34z" fill="#fff" opacity=".14"/>
- <g fill="#2A1A78" opacity=".55"><rect x="338" y="138" width="34" height="14" rx="7"/><rect x="338" y="196" width="34" height="14" rx="7"/><rect x="338" y="254" width="34" height="14" rx="7"/><rect x="338" y="312" width="34" height="14" rx="7"/></g>
+ <g fill="#14658F" opacity=".55"><rect x="338" y="138" width="34" height="14" rx="7"/><rect x="338" y="196" width="34" height="14" rx="7"/><rect x="338" y="254" width="34" height="14" rx="7"/><rect x="338" y="312" width="34" height="14" rx="7"/></g>
  <g transform="translate(206 142) scale(1.5)">
   <path d="M78 8C40 14 14 44 12 88c18-6 28-14 38-26C70 50 80 30 78 8z" fill="url(#qf)"/>
-  <path d="M14 92 64 38" stroke="#7C4DFF" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M14 92 64 38" stroke="#35A9E8" stroke-width="4" stroke-linecap="round" fill="none"/>
  </g>
 </g>
 <ellipse cx="256" cy="290" rx="206" ry="62" transform="rotate(-14 256 290)" fill="none" stroke="url(#or)" stroke-width="7" stroke-linecap="round"/>
