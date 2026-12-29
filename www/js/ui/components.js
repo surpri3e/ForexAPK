@@ -3,6 +3,7 @@ import { icon } from './icons.js';
 import { esc, fa, faTime, faPct, hexA } from '../core/util.js';
 import { isDone, isRoutine, subProgress, PRIORITIES, REPEATS } from '../core/agenda.js';
 import { getNotebook } from '../core/store.js';
+import { coverImage, IMG } from './art.js';
 
 let ringSeq = 0;
 
@@ -54,8 +55,8 @@ export function taskRow(o, { showDate = false, today } = {}) {
   </li>`;
 }
 
-export function emptyState({ ic = 'feather', title, text = '', action = '' }) {
-  return `<div class="empty"><div class="empty-ic">${icon(ic === 'feather' ? 'quill' : ic)}</div><h4>${esc(title)}</h4>${text ? `<p>${esc(text)}</p>` : ''}${action}</div>`;
+export function emptyState({ ic = 'feather', img = '', title, text = '', action = '' }) {
+  return `<div class="empty ${img ? 'has-img' : ''}">${img ? `<img class="empty-img" src="${IMG(img)}" alt="" loading="lazy" decoding="async" />` : ''}<div class="empty-ic">${icon(ic === 'feather' ? 'quill' : ic)}</div><h4>${esc(title)}</h4>${text ? `<p>${esc(text)}</p>` : ''}${action}</div>`;
 }
 
 export function sectionHead(title, right = '') {
@@ -100,6 +101,7 @@ export function noteCard(n, dateLabel = '') {
 
 export function notebookCover(nb, { count = 0, big = false } = {}) {
   return `<div class="cover cv-${nb.cover || 'leather'} ${big ? 'big' : ''}" style="--nb:${nb.color};--nbg:${hexA(nb.color, 0.35)}" data-nb="${nb.id}" data-act="open-nb">
+    <img class="cv-img" src="${coverImage(nb)}" alt="" loading="lazy" decoding="async" />
     <i class="cv-spine"></i><i class="cv-band"></i>
     <div class="cv-emblem">${icon(nb.icon)}</div>
     <div class="cv-title">${esc(nb.name)}</div>

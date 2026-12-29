@@ -1,4 +1,5 @@
 /* تقویم شمسی */
+import { deco } from '../ui/art.js';
 import { icon } from '../ui/icons.js';
 import { monthGrid, shiftMonth } from '../ui/pickers.js';
 import { taskRow, emptyState } from '../ui/components.js';
@@ -75,6 +76,7 @@ export const calendar = {
     const monthCount = Object.keys(marks).length;
     return `<section class="calv view-in">
       <header class="topbar">
+        ${deco('desk_lamp', 'deco-top')}
         <h1 class="page-title">تقویم</h1>
         <button class="icon-btn" data-act="cal-today" aria-label="امروز">${icon('calendar')}</button>
         <button class="icon-btn" data-act="menu" aria-label="منو">${icon('menu')}</button>
@@ -93,7 +95,7 @@ export const calendar = {
           <div><h2>${esc2(relDate(sel))}</h2>${st.total ? `<small class="sub">${fa(st.done)} از ${fa(st.total)} انجام شد</small>` : ''}</div>
         </div>
         ${dayBlock(sel)}
-        ${occs.length ? `<ul class="tlist">${occs.map((o) => taskRow(o)).join('')}</ul>` : emptyState({ ic: 'calendar', title: 'برنامه‌ای برای این روز نیست', text: 'با دکمه‌ی + چیزی اضافه کنید' })}
+        ${occs.length ? `<ul class="tlist">${occs.map((o) => taskRow(o)).join('')}</ul>` : emptyState({ ic: 'calendar', img: 'desk_lamp', title: 'برنامه‌ای برای این روز نیست', text: 'با دکمه‌ی + چیزی اضافه کنید' })}
       </section>
       ${(() => {
         const ev = monthEvents(from, to);

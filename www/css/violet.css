@@ -83,12 +83,13 @@
 [data-theme='violet'] .memo small { color: rgba(255, 255, 255, .6); }
 [data-theme='violet'] .memo.tint::before { display: none; }
 [data-theme='violet'] .cover::before { display: none; }
-[data-theme='violet'] .cover:not(.cv-new) { min-height: 140px; background: linear-gradient(150deg, color-mix(in srgb, var(--nb) 80%, #1b1160), color-mix(in srgb, var(--nb) 36%, #0f0a33)); border-color: color-mix(in srgb, var(--nb) 55%, transparent); box-shadow: 0 14px 28px -16px var(--nb); }
-[data-theme='violet'] .cover:not(.cv-new) .cv-title { color: #fff; font-size: 17px; }
+[data-theme='violet'] .cover:not(.cv-new) { min-height: 168px; padding: 14px; background: #0f0a33; border-color: color-mix(in srgb, var(--nb) 60%, transparent); box-shadow: 0 14px 28px -16px var(--nb); isolation: isolate; }
+[data-theme='violet'] .cv-img { display: block; position: absolute; inset: -4% -4% 18% -4%; width: 108%; height: 86%; object-fit: cover; object-position: 50% 32%; z-index: -2; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
+[data-theme='violet'] .cover:not(.cv-new)::after { display: block; content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 38%, rgba(10, 6, 36, .92) 82%), radial-gradient(80% 60% at 50% 0%, color-mix(in srgb, var(--nb) 35%, transparent), transparent 70%); }
+[data-theme='violet'] .cover:not(.cv-new) .cv-title { color: #fff; font-size: 16.5px; text-shadow: 0 2px 10px rgba(0, 0, 0, .6); }
 [data-theme='violet'] .cover:not(.cv-new) .cv-count { color: rgba(255, 255, 255, .72); }
-[data-theme='violet'] .cover:not(.cv-new) .cv-emblem { width: 52px; height: 52px; border-radius: 18px; background: rgba(255, 255, 255, .2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3); }
-[data-theme='violet'] .cover:not(.cv-new) .cv-emblem { color: #fff; }
-[data-theme='violet'] .cover:not(.cv-new) .cv-emblem .i { width: 28px; height: 28px; }
+[data-theme='violet'] .cover:not(.cv-new) .cv-emblem { top: 10px; inset-inline-end: 10px; width: 36px; height: 36px; border-radius: 12px; color: #fff; background: color-mix(in srgb, var(--nb) 70%, #1b1160); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 6px 14px -6px var(--nb); }
+[data-theme='violet'] .cover:not(.cv-new) .cv-emblem .i { width: 20px; height: 20px; }
 [data-theme='violet'] .cv-new { background: transparent; border: 1.5px dashed var(--line-2); }
 
 /* لایه‌ها و برگه‌ها */
@@ -102,13 +103,13 @@
 
 
 /* ---------- سربرگ تصویری صفحه‌ی اصلی ---------- */
-.hero-art, .hero-new, .h-hi { display: none; }
+.hero-img, .hero-new, .h-hi, .cv-img, .deco, .empty-img { display: none; }
 .h-acts { order: 2; }
 [data-theme='violet'] .home .h-top.hero {
   position: relative; display: block; margin: calc(-1 * (var(--safe-t) + 6px)) -16px 0; padding: calc(var(--safe-t) + 16px) 20px 84px;
   min-height: 270px; overflow: hidden; border-radius: 0 0 30px 30px; box-shadow: 0 22px 44px -26px rgba(124, 77, 255, .8);
+  background: radial-gradient(90% 90% at 18% 70%, rgba(139, 92, 246, .55), transparent 70%), linear-gradient(180deg, #1c1160 0%, #150e48 60%, #0f0a33 100%);
 }
-[data-theme='violet'] .hero-art { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 [data-theme='violet'] .hero .h-acts { position: absolute; z-index: 2; top: calc(var(--safe-t) + 12px); inset-inline-start: 14px; margin: 0; gap: 8px; }
 [data-theme='violet'] .icon-btn.glassy { background: rgba(255, 255, 255, .13); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); color: #fff; }
 [data-theme='violet'] .hero .h-date { position: relative; z-index: 2; margin-top: 46px; text-align: start; }
@@ -124,10 +125,6 @@
 [data-theme='violet'] .hero-new .i { width: 20px; height: 20px; }
 [data-theme='violet'] .hero-new:active { transform: scale(.97); }
 [data-theme='violet'] .home .today { margin-top: 16px; }
-@keyframes twinkle { 50% { opacity: .15; } }
-[data-theme='violet'] .stars .tw0 { animation: twinkle 3.4s ease-in-out infinite; }
-[data-theme='violet'] .stars .tw1 { animation: twinkle 4.6s ease-in-out .8s infinite; }
-[data-theme='violet'] .stars .tw2 { animation: twinkle 5.4s ease-in-out 1.6s infinite; }
 
 /* ---------- کاشی‌های آمار ---------- */
 .stats { display: none; }
@@ -174,3 +171,15 @@
 @media (prefers-reduced-motion: reduce) {
   [data-theme='violet'] *, [data-theme='violet'] *::before { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* ---------- تصویرهای آماده ---------- */
+[data-theme='violet'] .hero-img { display: block; position: absolute; z-index: 1; bottom: -6px; inset-inline-end: auto; left: -34px; height: 112%; width: auto; max-width: none; opacity: .92; pointer-events: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 52%, transparent 100%); mask-image: radial-gradient(closest-side, #000 52%, transparent 100%); }
+[data-theme='violet'] .hero .h-date, [data-theme='violet'] .hero-new { z-index: 2; }
+[data-theme='violet'] .topbar { position: relative; }
+[data-theme='violet'] .deco.deco-top { display: block; position: absolute; z-index: -1; top: -10px; left: 104px; height: 92px; width: auto; opacity: .85; pointer-events: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent 100%); mask-image: radial-gradient(closest-side, #000 45%, transparent 100%); }
+[data-theme='violet'] .empty.has-img { padding-top: 12px; }
+[data-theme='violet'] .empty.has-img .empty-ic { display: none; }
+[data-theme='violet'] .empty-img { display: block; width: 168px; height: auto; margin: 0 auto 6px; opacity: .95; pointer-events: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); }

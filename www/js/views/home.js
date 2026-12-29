@@ -9,7 +9,7 @@ import { dayInfo, gregText } from '../core/holidays.js';
 import { nextPrayer, leftText, hm } from '../core/prayer.js';
 import { loadWeather } from '../core/weather.js';
 import { isMemo } from './memos.js';
-import { heroScene } from '../ui/art.js';
+import { IMG } from '../ui/art.js';
 import { agendaOn, agendaRange, dayStats, overdueNotes, isDone, isLive, isRoutine } from '../core/agenda.js';
 
 export function clockText() {
@@ -60,7 +60,7 @@ export const home = {
 
     return `<section class="home simple view-in">
       <header class="h-top hero">
-        ${heroScene()}
+        <img class="hero-img" src="${IMG('desk_lamp')}" alt="" decoding="async" />
         <div class="h-acts">
           <button class="icon-btn glassy" data-act="search" aria-label="جست‌وجو">${icon('search')}</button>
           <button class="icon-btn glassy" data-act="menu" aria-label="منو">${icon('menu')}</button>
@@ -113,7 +113,7 @@ export const home = {
         occs.length
           ? `${open.length ? `<h3 class="s-sec">امروز<em>${fa(open.length)}</em></h3><ul class="tlist flat">${open.map((o) => taskRow(o)).join('')}</ul>` : ''}
              ${done.length ? `<h3 class="s-sec">انجام‌شده<em>${fa(done.length)}</em></h3><ul class="tlist flat">${done.map((o) => taskRow(o)).join('')}</ul>` : ''}`
-          : emptyState({ ic: 'quill', title: 'امروز کاری ندارید', text: 'اولین کار را در کادر بالا بنویسید' })
+          : emptyState({ ic: 'quill', img: 'fountain_pen', title: 'امروز کاری ندارید', text: 'اولین کار را در کادر بالا بنویسید' })
       }
 
       ${

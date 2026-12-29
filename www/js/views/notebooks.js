@@ -1,6 +1,7 @@
 /* دفترچه‌ها: فهرست جلدها، فهرست یادداشت‌های هر دفترچه، ویرایش دفترچه */
 import { icon } from '../ui/icons.js';
 import { notebookCover, noteCard, emptyState } from '../ui/components.js';
+import { deco } from '../ui/art.js';
 import { openLayer, confirmDialog, toast } from '../ui/layers.js';
 import { esc, fa } from '../core/util.js';
 import { todayISO, relDate, addDays } from '../core/jalali.js';
@@ -17,6 +18,7 @@ export const notebooksView = {
     live.forEach((n) => (counts[n.notebookId] = (counts[n.notebookId] || 0) + 1));
     return `<section class="nbv view-in">
       <header class="topbar">
+        ${deco('stacked_books', 'deco-top')}
         <h1 class="page-title">دفترچه‌ها</h1>
         <button class="icon-btn" data-act="search" aria-label="جست‌وجو">${icon('search')}</button>
         <button class="icon-btn" data-act="menu" aria-label="منو">${icon('menu')}</button>
@@ -91,6 +93,7 @@ export const notebookDetail = {
               .join('')
           : emptyState({
               ic: 'quill',
+              img: 'ring_notebook',
               title: total ? 'موردی با این فیلتر نیست' : 'هنوز یادداشتی ندارید',
               text: total ? '' : 'اولین یادداشت این دفترچه را بنویسید',
               action: total ? '' : `<button class="btn primary" data-act="new-in-nb" data-nb="${nb?.id || ''}">${icon('plus')}یادداشت جدید</button>`,
