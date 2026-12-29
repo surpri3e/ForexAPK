@@ -60,7 +60,7 @@ export const home = {
 
     return `<section class="home simple view-in">
       <header class="h-top hero">
-        <img class="hero-img" src="${IMG('lamp')}" alt="" decoding="async" />
+        <img class="hero-img" src="${IMG('spellbook')}" alt="" decoding="async" />
         <div class="h-acts">
           <button class="icon-btn glassy" data-act="search" aria-label="جست‌وجو">${icon('search')}</button>
           <button class="icon-btn glassy" data-act="menu" aria-label="منو">${icon('menu')}</button>
@@ -113,7 +113,7 @@ export const home = {
         occs.length
           ? `${open.length ? `<h3 class="s-sec">امروز<em>${fa(open.length)}</em></h3><ul class="tlist flat">${open.map((o) => taskRow(o)).join('')}</ul>` : ''}
              ${done.length ? `<h3 class="s-sec">انجام‌شده<em>${fa(done.length)}</em></h3><ul class="tlist flat">${done.map((o) => taskRow(o)).join('')}</ul>` : ''}`
-          : emptyState({ ic: 'quill', img: 'pen', title: 'امروز کاری ندارید', text: 'اولین کار را در کادر بالا بنویسید' })
+          : emptyState({ ic: 'quill', img: 'feather', title: 'امروز کاری ندارید', text: 'اولین کار را در کادر بالا بنویسید' })
       }
 
       ${

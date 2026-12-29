@@ -51,7 +51,7 @@ export const historyView = {
         .map(([v, n]) => `<button class="${filter === v ? 'on' : ''}" data-hist="f" data-v="${v}">${n}</button>`).join('')}</div>
       ${groups.length
         ? groups.map((g) => `<h3 class="s-sec h-day">${esc(relDate(g.d))}<small>${fa(g.items.length)} مورد</small></h3><ul class="hlist glass">${g.items.map(row).join('')}</ul>`).join('')
-        : emptyState({ ic: 'check', img: 'star', title: 'هنوز چیزی ثبت نشده', text: 'هر کاری را که تیک بزنید یا حذف کنید، اینجا می‌ماند.' })}
+        : emptyState({ ic: 'check', img: 'bookmark', title: 'هنوز چیزی ثبت نشده', text: 'هر کاری را که تیک بزنید یا حذف کنید، اینجا می‌ماند.' })}
       <p class="hint-top">تاریخچه همراه پشتیبان ذخیره می‌شود و حداکثر ۱٬۵۰۰ مورد آخر نگه داشته می‌شود.</p>
     </section>`;
   },

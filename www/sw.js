@@ -1,25 +1,18 @@
 /* Service Worker «دفترچه» — کار آفلاین کامل. فهرست فایل‌ها را scripts/gen-precache.mjs به‌روز می‌کند. */
-const VERSION = 'dft-628ae139';
+const VERSION = 'dft-0bb4faf2';
 // PRECACHE-START
 const PRECACHE = [
   "./",
   "./assets/images/bell.webp",
   "./assets/images/bin.webp",
-  "./assets/images/books.webp",
-  "./assets/images/bulb.webp",
-  "./assets/images/calendar.webp",
-  "./assets/images/clipboard.webp",
+  "./assets/images/bookmark.webp",
   "./assets/images/clock.webp",
-  "./assets/images/folder.webp",
-  "./assets/images/ink.webp",
-  "./assets/images/journal.webp",
-  "./assets/images/lamp.webp",
-  "./assets/images/paper.webp",
-  "./assets/images/pen.webp",
-  "./assets/images/rocket.webp",
-  "./assets/images/star.webp",
-  "./assets/images/target.webp",
-  "./assets/images/trophy.webp",
+  "./assets/images/feather.webp",
+  "./assets/images/inkwell.webp",
+  "./assets/images/moon.webp",
+  "./assets/images/owl.webp",
+  "./assets/images/scroll.webp",
+  "./assets/images/spellbook.webp",
   "./css/base.css",
   "./css/components.css",
   "./css/frost.css",

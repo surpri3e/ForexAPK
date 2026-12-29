@@ -10,6 +10,7 @@ import { agendaOn, isDone, setDone, isLive } from '../core/agenda.js';
 import { chime } from '../core/reminders.js';
 import { isNative, testNative } from '../core/native.js';
 import { openEditor } from './editor.js';
+import { IMG } from '../ui/art.js';
 
 /* ---------- منوی کناری ---------- */
 export function openMenu({ canInstall, onTheme, onInstall }) {
@@ -24,7 +25,7 @@ export function openMenu({ canInstall, onTheme, onInstall }) {
   ];
   return openLayer({
     kind: 'drawer',
-    html: `<div class="dr-head"><img src="icons/logo.png" width="64" height="64" alt=""/><div><b>دفترچه</b><small>همه‌چیز فقط روی دستگاه شما</small></div></div>
+    html: `<div class="dr-head"><img src="icons/logo.png" width="64" height="64" alt=""/><div><b>دفترچه</b><small>همه‌چیز فقط روی دستگاه شما</small></div><img class="dr-owl" src="${IMG('owl')}" alt="" decoding="async" /></div>
       <nav class="dr-nav">${items
         .map(([go, t, ic]) => `<button class="dr-item" data-go="${go}"><span class="dr-ic">${icon(ic)}</span><div><b>${t}</b></div></button>`)
         .join('')}

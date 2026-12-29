@@ -1,6 +1,7 @@
 /* تنظیمات، آرشیو و سطل زباله */
 import { icon } from '../ui/icons.js';
 import { switchEl, emptyState } from '../ui/components.js';
+import { deco } from '../ui/art.js';
 import { esc, fa } from '../core/util.js';
 import { fmtDate, relDate } from '../core/jalali.js';
 import { state, getNotebook } from '../core/store.js';
@@ -8,7 +9,7 @@ import { isNative } from '../core/native.js';
 import { soundName } from '../core/sounds.js';
 import { cityById } from '../core/weather.js';
 
-export const APP_VERSION = '۱٫۹٫۳';
+export const APP_VERSION = '۱٫۹٫۴';
 
 export const THEMES = [
   { id: 'frost', n: 'یخی', c: ['#f7fcff', '#35a9e8', '#bdebff'] },
@@ -32,6 +33,7 @@ export const settingsView = {
     const s = state.settings;
     return `<section class="setv view-in">
       <header class="topbar">
+        ${deco('inkwell', 'deco-top deco-sm')}
         <h1 class="page-title">تنظیمات</h1>
         <button class="icon-btn" data-act="menu" aria-label="منو">${icon('menu')}</button>
       </header>

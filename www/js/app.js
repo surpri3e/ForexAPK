@@ -137,7 +137,7 @@ async function toggleTask(row) {
 function todayMenu() {
   openLayer({
     kind: 'sheet',
-    html: `<div class="grab"></div><div class="pk-top"><h3>برنامه‌ی امروز</h3></div>
+    html: `<div class="grab"></div><div class="pk-top"><h3>برنامه‌ی امروز</h3><img class="pk-deco" src="assets/images/feather.webp" alt="" decoding="async" /></div>
       <div class="menu-list">
         <button data-m="tomorrow"><span class="dr-ic">${icon('swap')}</span><div><b>انتقال انجام‌نشده‌ها به فردا</b><small>کارهای باقی‌مانده‌ی امروز</small></div></button>
         <button data-m="calendar"><span class="dr-ic">${icon('calendar')}</span><div><b>دیدن تقویم</b></div></button>
