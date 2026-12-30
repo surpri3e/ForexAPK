@@ -12,6 +12,6 @@
         <TextView style="@style/WTxt" android:id="@+id/d_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:ellipsize="end" android:maxLines="2" android:textColor="#183B55" android:textSize="17sp" android:textStyle="bold" />
         <TextView style="@style/WTxt" android:id="@+id/d_hint" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:background="@drawable/widget_card_del" android:paddingStart="10dp" android:paddingTop="3dp" android:paddingEnd="10dp" android:paddingBottom="3dp" android:text="برای حذف، دوباره سطل را بزنید" android:textColor="#FFB3BD" android:textSize="11sp" android:visibility="gone" />
         <FrameLayout android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="8dp" android:layout_marginBottom="6dp" android:background="#2635A9E8" />
-        <ListView android:id="@+id/w_list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:divider="@null" android:scrollbars="none" android:listSelector="@android:color/transparent" />
+        <ListView android:id="@+id/w_list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:divider="@null" android:scrollbars="none" android:paddingBottom="12dp" android:clipToPadding="true" android:listSelector="@android:color/transparent" />
     </LinearLayout>
 </FrameLayout>

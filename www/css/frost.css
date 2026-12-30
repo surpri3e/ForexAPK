@@ -206,3 +206,15 @@
 [data-theme='frost'] .dr-head > div { flex: 1; min-width: 0; margin-inline-end: 78px; }
 [data-theme='frost'] .dr-head small { display: block; line-height: 1.6; }
 [data-theme='frost'] .dr-owl { height: 112px; }
+
+/* ===== پس‌زمینه‌ی تمام‌سطح هر بخش (تصویر آماده + لایه‌ی روشن برای خوانایی) ===== */
+[data-theme='frost'] body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, rgba(247, 252, 255, .86) 0%, rgba(240, 249, 255, .8) 30%, rgba(247, 252, 255, .9) 62%, #f7fcff 100%), var(--pg, none) center top / cover no-repeat; }
+[data-theme='frost'][data-page='home'] { --pg: url(../assets/images/bg_home.webp); }
+[data-theme='frost'][data-page='notebooks'] { --pg: url(../assets/images/bg_notebooks.webp); }
+[data-theme='frost'][data-page='notes'] { --pg: url(../assets/images/bg_notes.webp); }
+[data-theme='frost'][data-page='calendar'] { --pg: url(../assets/images/bg_calendar.webp); }
+[data-theme='frost'][data-page='settings'] { --pg: url(../assets/images/bg_settings.webp); }
+[data-theme='frost'] .layer.editor .panel { background: linear-gradient(180deg, rgba(247, 252, 255, .78), rgba(247, 252, 255, .94) 40%, #f7fcff), url(../assets/images/bg_editor.webp) center top / cover no-repeat; }
+[data-theme='frost'] .layer.drawer .panel { background: linear-gradient(180deg, rgba(234, 247, 255, .7) 0%, rgba(247, 252, 255, .93) 45%, #fff 100%), url(../assets/images/bg_menu.webp) center top / cover no-repeat; }
+[data-theme='frost'] .dr-head { background: transparent; }
+[data-theme='frost'] #ambient { display: none; }

@@ -1,9 +1,16 @@
 /* Service Worker «دفترچه» — کار آفلاین کامل. فهرست فایل‌ها را scripts/gen-precache.mjs به‌روز می‌کند. */
-const VERSION = 'dft-0bb4faf2';
+const VERSION = 'dft-3eb7761a';
 // PRECACHE-START
 const PRECACHE = [
   "./",
   "./assets/images/bell.webp",
+  "./assets/images/bg_calendar.webp",
+  "./assets/images/bg_editor.webp",
+  "./assets/images/bg_home.webp",
+  "./assets/images/bg_menu.webp",
+  "./assets/images/bg_notebooks.webp",
+  "./assets/images/bg_notes.webp",
+  "./assets/images/bg_settings.webp",
   "./assets/images/bin.webp",
   "./assets/images/bookmark.webp",
   "./assets/images/clock.webp",

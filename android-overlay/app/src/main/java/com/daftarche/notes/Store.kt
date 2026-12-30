@@ -68,9 +68,9 @@ object Store {
     fun todayIso(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
 
     /** شفافیت پس‌زمینه‌ی ویجت‌ها: ۰ تا ۱۰۰ (۱۰۰ = کاملاً پررنگ) */
-    fun glass(c: Context): Int = p(c).getInt("w_glass", 85)
+    fun glass(c: Context): Int = p(c).getInt("w_glass", 96)
     fun setGlass(c: Context, v: Int) { p(c).edit().putInt("w_glass", v.coerceIn(0, 100)).apply() }
-    fun glassAlpha(c: Context): Int = glass(c) * 255 / 100
+    fun glassAlpha(c: Context): Int = maxOf(glass(c), 80) * 255 / 100
 
     /** اوقات شرعی یک روز (دقیقه‌ی روز): [صبح، طلوع، ظهر، غروب، مغرب، عشا، نیمه‌شب] — محاسبه‌شده در برنامه برای شهر انتخابی */
     fun prayerDay(c: Context, iso: String): IntArray? {

@@ -191,7 +191,7 @@ const WIDGETS = [
 ];
 
 export function pushWidgetPrefs() {
-  return setWidgetPrefs({ range: state.settings.widgetRange || 'today', weatherEvery: everyMin(), glass: state.settings.widgetGlass ?? 85 });
+  return setWidgetPrefs({ range: state.settings.widgetRange || 'today', weatherEvery: everyMin(), glass: state.settings.widgetGlass ?? 95 });
 }
 
 export function openWidgets() {
@@ -204,9 +204,9 @@ export function openWidgets() {
       const draw = () => {
         const range = state.settings.widgetRange || 'today';
         const ev = everyMin();
-        const glass = state.settings.widgetGlass ?? 85;
+        const glass = state.settings.widgetGlass ?? 95;
         body.innerHTML = `<div class="pk-top"><h3>ویجت‌ها</h3></div>
-          <div class="wd-set"><b>شفافیت پس‌زمینه‌ی ویجت <span class="wd-val">${fa(100 - glass)}٪</span></b><input type="range" class="wd-range" min="0" max="100" step="5" value="${100 - glass}"/><small>هرچه بیشتر، تصویر پشت ویجت (والپیپر) بیشتر دیده می‌شود</small></div>
+          <div class="wd-set"><b>شفافیت پس‌زمینه‌ی ویجت <span class="wd-val">${fa(100 - glass)}٪</span></b><input type="range" class="wd-range" min="0" max="20" step="5" value="${100 - glass}"/><small>برای خوانایی، حداکثر ۲۰٪ مجاز است</small></div>
           <div class="wd-set"><b>کارها در ویجت</b><div class="chips">${[['today', 'فقط امروز'], ['week', '۷ روز آینده']].map(([k, n]) => `<button class="chip ${range === k ? 'on' : ''}" data-range="${k}">${n}</button>`).join('')}</div></div>
           <div class="wd-set"><b>به‌روزرسانی هوا</b><div class="chips">${EVERY.map(([m, n]) => `<button class="chip ${ev === m ? 'on' : ''}" data-ev="${m}">${n}</button>`).join('')}</div>
             <small>${ev ? 'به‌روزرسانی کم‌مصرف و بدون بیدار کردن گوشی' : 'فقط وقتی دکمه‌ی ⟳ یا «تازه‌سازی» را بزنید'}</small></div>

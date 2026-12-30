@@ -74,6 +74,7 @@ async function render({ keepScroll = false } = {}) {
   const token = ++renderToken;
   const { name, param } = route();
   const def = ROUTES[name];
+  document.documentElement.dataset.page = { notebook: 'notebooks', reminders: 'settings', trash: 'settings', history: 'settings' }[name] || name;
   const key = `${name}/${param}`;
   const sc = keepScroll && key === curKey ? $view.scrollTop : 0;
   const html = await def.v.render(param, { canInstall: !!installEvt });
