@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0e17">
+<meta name="description" content="استودیوی ضبط ویدیوی ری‌اکشن در مرورگر، بدون آپلود فایل">
+<title>استودیو ری‌اکشن</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23151a29'/><circle cx='16' cy='16' r='7' fill='%23ff3d60'/></svg>">
+<style>
+:root{color-scheme:dark;--bg:#0b0e17;--card:#151a29;--card2:#1e2539;--ink:#eef1fa;--mute:#939db8;--line:#2a3350;--acc:#7c6cff;--rec:#ff3d60;--ok:#35d39a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 Vazirmatn,Tahoma,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)}
+h1{font-size:16px;margin:0}
+#badge{font-size:12px;padding:2px 10px;border-radius:99px;background:var(--card2);color:var(--mute);font-variant-numeric:tabular-nums}
+#badge.on{background:var(--rec);color:#fff}
+main{display:grid;gap:12px;max-width:1100px;margin:auto;padding:12px 12px 100px}
+@media(min-width:820px){main{grid-template-columns:1fr 400px;align-items:start}.view{position:sticky;top:12px}}
+.wrap{position:relative;width:fit-content;max-width:100%;margin:auto}
+#stage{display:block;max-width:100%;max-height:62vh;background:#000;border-radius:16px;touch-action:none;cursor:grab}
+#count{position:absolute;inset:0;display:grid;place-items:center;font-size:96px;font-weight:bold;text-shadow:0 4px 20px #000;pointer-events:none}
+#msg{color:var(--mute);text-align:center;margin:8px 0;min-height:1.7em}
+.seek{display:flex;gap:8px;align-items:center;direction:ltr;font-size:12px;color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--bg);padding:4px;border-radius:12px}
+.tabs button{border:0;background:none;color:var(--mute);padding:7px 2px}
+.tabs button[aria-selected=true]{background:var(--acc);color:#fff}
+section{display:none}section.on{display:block}
+button,.pick,select,input[type=text]{font:inherit;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;cursor:pointer;text-align:center}
+button:disabled,select:disabled,.off{opacity:.4;pointer-events:none}
+.f{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center;margin-top:10px}
+.f input[type=text]{text-align:start;cursor:text;width:100%}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);justify-self:start}
+input[type=color]{width:48px;height:32px;background:none;border:0}
+.row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
+.meter{height:8px;background:var(--bg);border-radius:9px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--ok)}
+.hint{color:var(--mute);font-size:12px;margin:10px 0 0}
+.bar{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#0b0e17f2;border-top:1px solid var(--line);z-index:5}
+.bar>*{flex:1;max-width:180px}
+#rec{background:var(--rec);border-color:var(--rec);font-weight:bold}
+.take{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.take video{width:100%;max-height:50vh;background:#000;border-radius:12px}
+.take a{text-decoration:none}
+.hidden{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;top:0;left:0}
+</style>
+</head>
+<body>
+<header><h1>🎬 استودیو ری‌اکشن</h1><span id="badge">آماده</span></header>
+<main>
+<div class="view">
+  <div class="wrap"><canvas id="stage" width="720" height="1280"></canvas><div id="count"></div></div>
+  <p id="msg" aria-live="polite">ویدیو را انتخاب کن و دوربین را روشن کن.</p>
+  <div class="seek"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="زمان ویدیو"><span id="dur">0:00</span></div>
+  <div class="row">
+    <label class="pick">📁 انتخاب ویدیو<input id="file" type="file" accept="video/*" hidden></label>
+    <button id="camBtn">📷 روشن کردن دوربین</button>
+  </div>
+</div>
+
+<div>
+<div class="panel">
+  <div class="tabs" role="tablist">
+    <button data-t="layout" aria-selected="true">چیدمان</button><button data-t="camera" aria-selected="false">دوربین</button><button data-t="audio" aria-selected="false">صدا</button><button data-t="record" aria-selected="false">ضبط</button>
+  </div>
+
+  <section id="layout" class="on">
+    <label class="f">قاب خروجی<select id="ratio" class="lock"><option value="9:16">عمودی ۹:۱۶ (ریلز، شورتس)</option><option value="16:9">افقی ۱۶:۹ (یوتیوب)</option><option value="1:1">مربع ۱:۱</option><option value="4:5">پست ۴:۵</option><option value="src">هم‌اندازه ویدیو</option></select></label>
+    <label class="f">چیدمان<select id="mode"><option value="pip">چهره روی ویدیو</option><option value="split">بالا و پایین</option><option value="side">کنار هم</option></select></label>
+    <label class="f">اندازه چهره<input id="size" type="range" min="15" max="130" value="55"></label>
+    <div class="row"><button data-pos=".27,.2">↖ چپ بالا</button><button data-pos=".73,.2">راست بالا ↗</button></div>
+    <div class="row"><button data-pos=".27,.78">↙ چپ پایین</button><button data-pos=".73,.78">راست پایین ↘</button></div>
+    <label class="f">پس‌زمینه قاب<select id="fill"><option value="blur">ویدیوی تار</option><option value="color">رنگ ثابت</option></select></label>
+    <label class="f">رنگ<input id="color" type="color" value="#000000"></label>
+    <label class="f">متن روی ویدیو<input id="title" type="text" maxlength="40" placeholder="مثلاً @نام_کانال"></label>
+    <p class="hint">در حالت «چهره روی ویدیو» با انگشت جابه‌جا و با دو انگشت بزرگ و کوچک کن.</p>
+  </section>
+
+  <section id="camera">
+    <label class="f">دوربین<select id="facing" class="lock"><option value="user">جلو</option><option value="environment">پشت</option></select></label>
+    <label class="f">شکل تصویر<select id="shape"><option value="cut">حذف پس‌زمینه</option><option value="rect">کادر گوشه‌گرد</option><option value="circle">دایره</option></select></label>
+    <label class="f">نرمی لبه<input id="feather" type="range" min="0" max="8" value="2"></label>
+    <label class="f">روشنایی<input id="bright" type="range" min="60" max="160" value="100"></label>
+    <label class="f">رنگ‌پردازی<input id="sat" type="range" min="0" max="180" value="100"></label>
+    <label class="f">شفافیت<input id="alpha" type="range" min="30" max="100" value="100"></label>
+    <label class="f">آینه<input id="mirror" type="checkbox" checked></label>
+  </section>
+
+  <section id="audio">
+    <label class="f">صدای ویدیو در ضبط<input id="vRec" type="checkbox" checked></label>
+    <label class="f">حجم در ضبط<input id="vVol" type="range" min="0" max="150" value="70"></label>
+    <label class="f">شنیدن ویدیو<input id="monitor" type="checkbox" checked></label>
+    <label class="f">میکروفن در ضبط<input id="mRec" type="checkbox" checked></label>
+    <label class="f">حجم میکروفن<input id="mVol" type="range" min="0" max="250" value="100"></label>
+    <div class="f">سطح صدای من<div class="meter"><i id="level"></i></div></div>
+    <label class="f">حذف نویز<input id="noise" class="lock" type="checkbox" checked></label>
+    <label class="f">حذف اکو<input id="echo" class="lock" type="checkbox" checked></label>
+    <p class="hint">با هدفون ضبط کن، وگرنه صدای اسپیکر وارد میکروفن می‌شود؛ حتی وقتی صدای ویدیو در ضبط خاموش است.</p>
+  </section>
+
+  <section id="record">
+    <label class="f">کیفیت<select id="res" class="lock"><option value="480">480p (سبک)</option><option value="720" selected>720p (پیشنهادی)</option><option value="1080">1080p (گوشی قوی)</option></select></label>
+    <label class="f">فریم بر ثانیه<select id="fps" class="lock"><option>24</option><option selected>30</option><option>60</option></select></label>
+    <label class="f">بیت‌ریت<select id="rate" class="lock"><option value="2500000">کم: 2.5Mbps</option><option value="5000000" selected>متوسط: 5Mbps</option><option value="8000000">زیاد: 8Mbps</option><option value="12000000">خیلی زیاد: 12Mbps</option></select></label>
+    <label class="f">فرمت<select id="format" class="lock"><option value="mp4">MP4 (اگر پشتیبانی شود)</option><option value="webm">WebM</option></select></label>
+    <label class="f">شمارش معکوس<select id="delay" class="lock"><option value="0">بدون</option><option value="3" selected>۳ ثانیه</option><option value="5">۵ ثانیه</option></select></label>
+    <label class="f">توقف در پایان<input id="autoStop" type="checkbox" checked></label>
+    <p class="hint">حجم تقریبی هر دقیقه: <b id="est"></b></p>
+    <div class="row"><button id="reset" class="lock">بازنشانی تنظیمات</button></div>
+    <p class="hint">ویدیو و صدای تو روی همین دستگاه پردازش می‌شود و جایی آپلود نمی‌شود.</p>
+  </section>
+</div>
+<div id="takes"></div>
+</div>
+</main>
+
+<nav class="bar">
+  <button id="play" disabled>▶ پخش</button>
+  <button id="rec" disabled>⏺ شروع ضبط</button>
+  <button id="pause" disabled>⏸ مکث ضبط</button>
+</nav>
+<video id="video" class="hidden" playsinline></video>
+<video id="cam" class="hidden" playsinline muted></video>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/selfie_segmentation.js" crossorigin="anonymous"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), all=q=>document.querySelectorAll(q);
+const stage=$('stage'),ctx=stage.getContext('2d'),video=$('video'),cam=$('cam');
+const person=document.createElement('canvas'),pctx=person.getContext('2d');
+const KEYS=['ratio','mode','size','fill','color','title','facing','shape','feather','bright','sat','alpha','mirror','vRec','vVol','monitor','mRec','mVol','noise','echo','res','fps','rate','format','delay','autoStop'];
+let pos={x:.73,y:.76},ac,dest,vRecGain,vMonGain,mGain,mSrc,analyser,stream,seg,segBusy=false;
+let hasVideo=false,camOn=false,hasMask=false,recorder=null,chunks=[],starting=false,wake=null,recMs=0,lastTick=0,lastDraw=0;
+
+const say=t=>$('msg').textContent=t;
+const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
+const recording=()=>recorder&&recorder.state!=='inactive';
+
+/* ---------- تنظیمات ---------- */
+const val=id=>$(id).type==='checkbox'?$(id).checked:$(id).value;
+const setVal=(id,v)=>{const e=$(id);e.type==='checkbox'?e.checked=v:e.value=v;};
+const defaults=Object.fromEntries(KEYS.map(k=>[k,val(k)]));
+function save(){try{localStorage.setItem('reaction',JSON.stringify({s:Object.fromEntries(KEYS.map(k=>[k,val(k)])),pos}));}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem('reaction'));if(d){KEYS.forEach(k=>k in d.s&&setVal(k,d.s[k]));pos=d.pos||pos;}}catch(e){}
+
+/* ---------- صدا ---------- */
+function audio(){
+  if(!ac){
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    dest=ac.createMediaStreamDestination();
+    vRecGain=ac.createGain();vMonGain=ac.createGain();mGain=ac.createGain();
+    const src=ac.createMediaElementSource(video);
+    src.connect(vRecGain).connect(dest);             // مسیر ضبط
+    src.connect(vMonGain).connect(ac.destination);   // مسیر شنیدن
+    analyser=ac.createAnalyser();analyser.fftSize=512;
+    mGain.connect(dest);                             // میکروفن فقط ضبط می‌شود
+    levels();
+  }
+  ac.resume();
+}
+function levels(){
+  if(!ac)return;
+  vRecGain.gain.value=$('vRec').checked?$('vVol').value/100:0;
+  vMonGain.gain.value=$('monitor').checked?1:0;
+  mGain.gain.value=$('mRec').checked?$('mVol').value/100:0;
+}
+
+/* ---------- ابعاد ---------- */
+function setSize(){
+  if(recording()||starting)return;
+  let a=9/16;const r=$('ratio').value;
+  if(r==='src')a=video.videoWidth?video.videoWidth/video.videoHeight:9/16;
+  else{const [x,y]=r.split(':');a=x/y;}
+  const short=+$('res').value,even=n=>Math.round(n/2)*2;
+  let w=a>=1?short*a:short,h=a>=1?short:short/a;
+  const k=Math.min(1,1920/Math.max(w,h));
+  stage.width=even(w*k);stage.height=even(h*k);
+}
+
+/* ---------- ویدیو ---------- */
+$('file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  audio();
+  if(video.src)URL.revokeObjectURL(video.src);
+  hasVideo=false;ui();
+  video.src=URL.createObjectURL(f);video.load();
+};
+video.onloadeddata=()=>{hasVideo=true;$('dur').textContent=fmt(video.duration);setSize();ui();say('ویدیو آماده است.');};
+video.onerror=()=>say('این ویدیو باز نشد. فایل MP4 (H.264) امتحان کن.');
+video.ontimeupdate=()=>{$('cur').textContent=fmt(video.currentTime);$('seek').value=video.currentTime/video.duration*1000||0;};
+$('seek').oninput=e=>{if(hasVideo&&!recording())video.currentTime=e.target.value/1000*video.duration;};
+$('play').onclick=()=>{audio();video.paused?video.play():video.pause();};
+video.onplay=video.onpause=()=>$('play').textContent=video.paused?'▶ پخش':'⏸ توقف ویدیو';
+video.onended=()=>{if($('autoStop').checked)stopRec();};
+
+/* ---------- دوربین ---------- */
+function camError(e){
+  if(e.name==='NotAllowedError')return 'دسترسی رد شده. آیکن کنار آدرس ← Permissions ← دوربین و میکروفن را Allow کن. اگر صفحه داخل تلگرام یا اینستاگرام باز شده، آن را در کروم باز کن.';
+  if(e.name==='NotFoundError')return 'دوربین یا میکروفن پیدا نشد.';
+  if(e.name==='NotReadableError')return 'دوربین در اختیار برنامه دیگری است؛ آن را ببند.';
+  return 'دوربین روشن نشد: '+e.message;
+}
+function stopCam(){
+  camOn=false;hasMask=false;
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  if(mSrc)mSrc.disconnect();
+  stream=mSrc=null;cam.srcObject=null;
+}
+async function startCam(){
+  if(!navigator.mediaDevices)return say('دوربین فقط روی آدرس https (مثل گیت‌هاب پیجز) کار می‌کند، نه فایل داخل گوشی.');
+  $('camBtn').disabled=true;say('در حال روشن کردن دوربین…');
+  try{
+    audio();stopCam();
+    stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:$('facing').value,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},
+      audio:{echoCancellation:$('echo').checked,noiseSuppression:$('noise').checked}});
+    cam.srcObject=stream;await cam.play();
+    mSrc=ac.createMediaStreamSource(stream);mSrc.connect(mGain);mSrc.connect(analyser);
+    camOn=true;say('دوربین روشن شد.');
+    loadModel();
+  }catch(e){stopCam();say(camError(e));}
+  $('camBtn').disabled=false;ui();
+}
+async function loadModel(){
+  if(seg||$('shape').value!=='cut')return;
+  try{
+    if(!window.SelfieSegmentation)throw new Error();
+    const s=new SelfieSegmentation({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/'+f});
+    s.setOptions({modelSelection:1});s.onResults(cut);
+    seg=s;say('در حال بارگیری مدل حذف پس‌زمینه…');
+    await s.initialize();say('آماده ضبط.');
+  }catch(e){seg=null;$('shape').value='rect';ui();say('مدل حذف پس‌زمینه بارگیری نشد (اینترنت یا فیلترشکن). فعلاً کادر ساده فعال شد.');}
+}
+function cut(r){
+  const w=r.image.width,h=r.image.height;
+  if(person.width!==w||person.height!==h){person.width=w;person.height=h;}
+  pctx.save();pctx.clearRect(0,0,w,h);
+  pctx.filter='blur('+$('feather').value+'px)';
+  pctx.drawImage(r.segmentationMask,0,0,w,h);
+  pctx.filter='none';pctx.globalCompositeOperation='source-in';
+  pctx.drawImage(r.image,0,0,w,h);
+  pctx.restore();hasMask=true;
+}
+async function segment(){
+  if(!seg||segBusy||!camOn||$('shape').value!=='cut'||cam.readyState<2)return;
+  segBusy=true;
+  try{await seg.send({image:cam});}catch(e){seg=null;$('shape').value='rect';say('حذف پس‌زمینه متوقف شد؛ کادر ساده فعال شد.');}
+  segBusy=false;
+}
+$('camBtn').onclick=startCam;
+
+/* ---------- ترسیم ---------- */
+// تصویر را داخل مستطیل می‌نشاند: cover پر می‌کند، contain کامل نشان می‌دهد
+function fit(img,iw,ih,x,y,w,h,cover){
+  const k=(cover?Math.max:Math.min)(w/iw,h/ih),dw=iw*k,dh=ih*k;
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);ctx.restore();
+}
+function drawCam(x,y,w,h,split){
+  const shape=$('shape').value,useCut=shape==='cut'&&hasMask;
+  if(shape==='cut'&&seg&&!hasMask)return;
+  const img=useCut?person:cam,iw=useCut?person.width:cam.videoWidth,ih=useCut?person.height:cam.videoHeight;
+  if(!iw)return;
+  ctx.save();
+  ctx.globalAlpha=$('alpha').value/100;
+  ctx.filter=`brightness(${$('bright').value}%) saturate(${$('sat').value}%)`;
+  ctx.translate(x+w/2,y+h/2);
+  if($('mirror').checked)ctx.scale(-1,1);
+  if(!split&&shape!=='cut'){
+    ctx.beginPath();
+    if(shape==='circle')ctx.arc(0,0,Math.min(w,h)/2,0,7);
+    else if(ctx.roundRect)ctx.roundRect(-w/2,-h/2,w,h,w*.08);
+    else ctx.rect(-w/2,-h/2,w,h);
+    ctx.clip();
+  }
+  fit(img,iw,ih,-w/2,-h/2,w,h,true);
+  ctx.restore();
+}
+function render(){
+  const W=stage.width,H=stage.height,mode=$('mode').value,vw=video.videoWidth,vh=video.videoHeight;
+  ctx.fillStyle=$('color').value;ctx.fillRect(0,0,W,H);
+  let box=[0,0,W,H],cbox=null;
+  if(mode==='split'){box=[0,0,W,H/2];cbox=[0,H/2,W,H/2];}
+  if(mode==='side'){box=[0,0,W/2,H];cbox=[W/2,0,W/2,H];}
+  if(hasVideo&&vw){
+    if($('fill').value==='blur'){
+      ctx.save();ctx.filter='blur(24px) brightness(55%)';fit(video,vw,vh,...box,true);ctx.restore();
+    }
+    fit(video,vw,vh,...box,false);
+  }
+  if(camOn&&cam.videoWidth){
+    if(cbox)drawCam(...cbox,true);
+    else{
+      const w=Math.min(W,H)*$('size').value/100;
+      const h=$('shape').value==='circle'?w:w*cam.videoHeight/cam.videoWidth;
+      drawCam(pos.x*W-w/2,pos.y*H-h/2,w,h,false);
+    }
+  }
+  const t=$('title').value.trim();
+  if(t){
+    const s=Math.round(Math.min(W,H)*.045);
+    ctx.save();ctx.font=`bold ${s}px Vazirmatn,Tahoma,sans-serif`;ctx.textAlign='center';ctx.direction='rtl';
+    ctx.lineWidth=s/5;ctx.strokeStyle='#000a';ctx.fillStyle='#fff';ctx.lineJoin='round';
+    ctx.strokeText(t,W/2,s*2);ctx.fillText(t,W/2,s*2);ctx.restore();
+  }
+}
+const samples=new Uint8Array(512);
+function loop(now){
+  requestAnimationFrame(loop);
+  if(recorder&&recorder.state==='recording')recMs+=now-lastTick;
+  lastTick=now;
+  if(recording())$('badge').textContent='● '+fmt(recMs/1000);
+  if(now-lastDraw<1000/$('fps').value-4)return;
+  lastDraw=now;segment();render();
+  if(analyser&&camOn){
+    analyser.getByteTimeDomainData(samples);
+    const peak=samples.reduce((m,v)=>Math.max(m,Math.abs(v-128)),0)/128;
+    $('level').style.width=Math.min(100,peak*140)+'%';
+  }
+}
+
+/* ---------- ضبط ---------- */
+function ui(){
+  const on=recording(),busy=on||starting;
+  $('play').disabled=!hasVideo||busy;
+  $('rec').disabled=starting||!(hasVideo&&camOn);
+  $('rec').textContent=on?'⏹ پایان ضبط':'⏺ شروع ضبط';
+  $('pause').disabled=!on;
+  $('pause').textContent=on&&recorder.state==='paused'?'⏵ ادامه':'⏸ مکث ضبط';
+  all('.lock,#file,#camBtn,#seek').forEach(e=>e.disabled=busy);
+  $('badge').classList.toggle('on',on);
+  if(!on)$('badge').textContent='آماده';
+  $('size').disabled=$('mode').value!=='pip';
+  const br=+$('rate').value;
+  $('est').textContent=Math.round((br+128000)*60/8/1e6)+' مگابایت';
+}
+function pickType(){
+  const mp4=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4'];
+  const webm=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  return ($('format').value==='mp4'?[...mp4,...webm]:webm).find(t=>MediaRecorder.isTypeSupported(t));
+}
+async function startRec(){
+  if(!window.MediaRecorder||!stage.captureStream)return say('این مرورگر ضبط را پشتیبانی نمی‌کند؛ کروم به‌روز را امتحان کن.');
+  starting=true;ui();
+  try{
+    audio();video.pause();video.currentTime=0;
+    for(let n=+$('delay').value;n>0;n--){
+      $('count').textContent=n;await new Promise(r=>setTimeout(r,1000));
+      if(document.hidden)throw new Error('صفحه ترک شد');
+    }
+    $('count').textContent='';
+    const out=new MediaStream([...stage.captureStream(+$('fps').value).getVideoTracks(),...dest.stream.getAudioTracks().map(t=>t.clone())]);
+    recorder=new MediaRecorder(out,{mimeType:pickType(),videoBitsPerSecond:+$('rate').value,audioBitsPerSecond:128000});
+    chunks=[];recMs=0;
+    recorder.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+    recorder.onstop=()=>{out.getTracks().forEach(t=>t.stop());finish();};
+    await video.play();
+    recorder.start(1000);
+    say('در حال ضبط… صفحه را ترک نکن.');
+    if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>wake=l).catch(()=>{});
+  }catch(e){$('count').textContent='';say('ضبط شروع نشد: '+e.message);}
+  starting=false;ui();
+}
+function stopRec(){if(recording()){recorder.stop();video.pause();ui();}}
+function finish(){
+  if(wake){wake.release().catch(()=>{});wake=null;}
+  const mp4=recorder.mimeType.includes('mp4'),ext=mp4?'mp4':'webm';
+  const file=new File(chunks,'reaction-'+Date.now()+'.'+ext,{type:mp4?'video/mp4':'video/webm'});
+  chunks=[];
+  const url=URL.createObjectURL(file),el=document.createElement('div');
+  el.className='panel take';
+  el.innerHTML=`<video controls playsinline src="${url}"></video>
+    <p class="hint">${ext.toUpperCase()} • ${(file.size/1e6).toFixed(1)} مگابایت • ${fmt(recMs/1000)}</p>
+    <div class="row"><a href="${url}" download="${file.name}"><button style="width:100%">⬇ دانلود</button></a><button data-a="share">اشتراک</button><button data-a="del">حذف</button></div>`;
+  el.querySelector('[data-a=share]').onclick=()=>{
+    if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});
+    else say('اشتراک در این مرورگر نیست؛ دانلود را بزن.');
+  };
+  el.querySelector('[data-a=del]').onclick=()=>{if(confirm('این ضبط حذف شود؟')){URL.revokeObjectURL(url);el.remove();}};
+  $('takes').prepend(el);
+  say('ضبط آماده است؛ قبل از بستن صفحه دانلودش کن.'+($('format').value==='mp4'&&!mp4?' (مرورگر MP4 نداد)':''));
+  ui();
+}
+$('rec').onclick=()=>recording()?stopRec():startRec();
+$('pause').onclick=()=>{
+  if(!recording())return;
+  if(recorder.state==='paused'){recorder.resume();video.play();}
+  else{recorder.pause();video.pause();}
+  ui();
+};
+
+/* ---------- رابط ---------- */
+all('.tabs button').forEach(b=>b.onclick=()=>{
+  all('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  all('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
+});
+all('[data-pos]').forEach(b=>b.onclick=()=>{const [x,y]=b.dataset.pos.split(',');pos={x:+x,y:+y};$('mode').value='pip';ui();save();});
+KEYS.forEach(k=>$(k).addEventListener('input',()=>{levels();save();ui();}));
+$('ratio').onchange=$('res').onchange=setSize;
+$('facing').onchange=$('noise').onchange=$('echo').onchange=()=>{if(camOn)startCam();};
+$('shape').onchange=()=>{hasMask=false;if(camOn)loadModel();};
+$('reset').onclick=()=>{KEYS.forEach(k=>setVal(k,defaults[k]));pos={x:.73,y:.76};levels();setSize();save();ui();if(camOn)startCam();};
+
+const pts=new Map();let pinch=0;
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);pinch=0;};
+stage.onpointermove=e=>{
+  const old=pts.get(e.pointerId);if(!old||$('mode').value!=='pip')return;
+  pts.set(e.pointerId,e);
+  const b=stage.getBoundingClientRect(),clamp=v=>Math.min(1,Math.max(0,v));
+  if(pts.size===1){pos.x=clamp(pos.x+(e.clientX-old.clientX)/b.width);pos.y=clamp(pos.y+(e.clientY-old.clientY)/b.height);}
+  else{
+    const [p,q]=[...pts.values()],d=Math.hypot(p.clientX-q.clientX,p.clientY-q.clientY);
+    if(pinch)$('size').value=Math.round($('size').value*d/pinch);
+    pinch=d;
+  }
+};
+stage.onpointerup=stage.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0;save();};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopRec();video.pause();}});
+addEventListener('beforeunload',e=>{if(recording()||$('takes').children.length)e.preventDefault();});
+
+setSize();ui();requestAnimationFrame(t=>{lastTick=t;loop(t);});
+</script>
+</body>
+</html>
