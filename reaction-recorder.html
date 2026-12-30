@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Surpri3e Reaction Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#090b14;--panel:#131827;--line:#283149;--purple:#8b5cf6;--cyan:#22d3ee}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#25204b 0,transparent 35%),var(--bg);color:#f4f5ff;font-family:Tahoma,Arial,sans-serif}
+main{width:min(1100px,100%);margin:auto;padding:20px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{font-weight:900;font-size:22px;letter-spacing:.3px}.brand span{color:#a78bfa}.sub{color:#9ba6bf;font-size:12px;margin-top:5px}
+.panel{background:linear-gradient(145deg,#171e31,#101522);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 18px 50px #0005;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 12px;color:#ddd6fe}.stage{position:relative;width:100%;aspect-ratio:16/9;background:#05070d;border:1px solid #303a54;border-radius:16px;overflow:hidden}
+#videoBg{width:100%;height:100%;object-fit:contain;display:block}#mix{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+button,.file{border:1px solid #3a4562;background:#202a40;color:#fff;padding:11px 15px;border-radius:12px;font:inherit;font-size:13px;cursor:pointer}
+button.primary{background:linear-gradient(120deg,#7c3aed,#4f46e5);border:0}button:disabled{opacity:.45;cursor:not-allowed}
+input[type=file]{display:none}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
+label{display:block;color:#aab4ca;font-size:12px;margin-bottom:7px}input[type=range]{width:100%;accent-color:#a78bfa}
+.status{color:#aab4ca;font-size:12px;margin-top:10px;min-height:18px}.hint{font-size:11px;color:#8490aa;line-height:1.8}
+#cam{display:none}video{max-width:100%}.pill{font-size:11px;color:#c4b5fd;background:#30245a;padding:6px 10px;border-radius:30px}
+@media(max-width:600px){main{padding:12px}.panel{padding:12px}.brand{font-size:19px}.stage{aspect-ratio:9/16;max-height:68vh}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div><div class="brand">Surpri3e <span>Reaction Studio</span></div><div class="sub">ضبط واکنش با حذف هوشمند پس‌زمینه دوربین</div></div><span class="pill">BETA · WEB STUDIO</span></header>
+<section class="panel">
+<h2>پیش‌نمایش خروجی</h2>
+<div class="stage"><video id="videoBg" playsinline></video><canvas id="mix"></canvas></div>
+<div class="controls">
+<label class="file" for="videoFile">انتخاب ویدیوی پس‌زمینه</label><input id="videoFile" type="file" accept="video/*">
+<button id="camBtn" class="primary">فعال‌سازی دوربین</button><button id="recordBtn" disabled>شروع ضبط</button><button id="stopBtn" disabled>توقف ضبط</button>
+</div><div class="status" id="status">ابتدا یک ویدیو انتخاب کن و سپس دوربین را فعال کن.</div>
+</section>
+<section class="panel"><h2>تنظیمات دوربین</h2><div class="grid">
+<div><label>اندازه تصویر چهره: <b id="sizeVal">30%</b></label><input id="size" type="range" min="15" max="65" value="30"></div>
+<div><label>جایگاه افقی: <b id="xVal">78%</b></label><input id="posX" type="range" min="5" max="95" value="78"></div>
+<div><label>جایگاه عمودی: <b id="yVal">75%</b></label><input id="posY" type="range" min="5" max="95" value="75"></div>
+<div><label>آینه‌ای کردن دوربین</label><button id="mirrorBtn">آینه: خاموش</button></div>
+</div><p class="hint">برای بهترین نتیجه، نور روبه‌رو داشته باش. پردازش حذف پس‌زمینه با مدل MediaPipe انجام می‌شود و برای بار اول به اینترنت نیاز دارد.</p></section>
+<video id="cam" autoplay muted playsinline></video>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous"></script>
+<script>
+const $=id=>document.getElementById(id), bg=$('videoBg'), cam=$('cam'), canvas=$('mix'), ctx=canvas.getContext('2d');
+let stream=null,recorder=null,chunks=[],segmenter=null,mirror=false,raf=0,camReady=false,recording=false,lastMask=null;
+function status(t){$('status').textContent=t}
+function resize(){const r=canvas.getBoundingClientRect();const w=Math.max(1,Math.round(r.width*devicePixelRatio)),h=Math.max(1,Math.round(r.height*devicePixelRatio));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}}
+function drawFallback(){resize();const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);if(bg.readyState>=2){const s=Math.min(w/bg.videoWidth,h/bg.videoHeight),dw=bg.videoWidth*s,dh=bg.videoHeight*s;ctx.drawImage(bg,(w-dw)/2,(h-dh)/2,dw,dh)}}
+async function initModel(){if(segmenter)return; if(typeof SelfieSegmentation==='undefined')throw Error('مدل حذف پس‌زمینه بارگذاری نشد؛ اتصال اینترنت را بررسی کن.');segmenter=new SelfieSegmentation({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/'+f});segmenter.setOptions({modelSelection:1});segmenter.onResults(results=>{lastMask=results;render(results)});await segmenter.initialize()}
+function render(res){resize();const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);if(bg.readyState>=2){const s=Math.min(w/bg.videoWidth,h/bg.videoHeight),dw=bg.videoWidth*s,dh=bg.videoHeight*s;ctx.drawImage(bg,(w-dw)/2,(h-dh)/2,dw,dh)}
+if(!res||!res.segmentationMask)return;
+const size=+$('size').value/100,scale=size,boxW=w*scale,boxH=boxW*(cam.videoHeight/cam.videoWidth),cx=w*(+$('posX').value/100),cy=h*(+$('posY').value/100);
+const temp=document.createElement('canvas');temp.width=cam.videoWidth;temp.height=cam.videoHeight;const t=temp.getContext('2d');
+t.save();if(mirror){t.translate(temp.width,0);t.scale(-1,1)}t.drawImage(res.image,0,0,temp.width,temp.height);t.globalCompositeOperation='destination-in';t.drawImage(res.segmentationMask,0,0,temp.width,temp.height);t.restore();
+ctx.drawImage(temp,cx-boxW/2,cy-boxH/2,boxW,boxH)}
+let busy=false;async function loop(){if(!camReady)return;if(segmenter&&!busy&&cam.readyState>=2){busy=true;try{await segmenter.send({image:cam})}catch(e){status('خطا در پردازش تصویر دوربین')}busy=false}raf=requestAnimationFrame(loop)}
+$('videoFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;bg.src=URL.createObjectURL(f);bg.loop=true;bg.muted=true;bg.play().catch(()=>{});status('ویدیو انتخاب شد. برای ترکیب تصویر، دوربین را فعال کن.')});
+$('camBtn').onclick=async()=>{try{status('در حال راه‌اندازی دوربین و مدل حذف پس‌زمینه...');stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:true});cam.srcObject=stream;await cam.play();await initModel();camReady=true;loop();$('recordBtn').disabled=false;$('camBtn').disabled=true;status('دوربین فعال است. آماده ضبط هستی.')}catch(e){status('دسترسی دوربین/میکروفون ناموفق بود: '+e.message)}};
+$('recordBtn').onclick=()=>{if(!canvas.captureStream){status('مرورگر از ضبط تصویر پشتیبانی نمی‌کند.');return}const mixed=new MediaStream([...canvas.captureStream(30).getVideoTracks(),...stream.getAudioTracks()]);chunks=[];const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')?'video/webm;codecs=vp9,opus':'video/webm';recorder=new MediaRecorder(mixed,{mimeType:mime});recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const blob=new Blob(chunks,{type:'video/webm'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='surpri3e-reaction.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('ضبط تمام شد؛ فایل خروجی دانلود شد.')};recorder.start(500);recording=true;$('recordBtn').disabled=true;$('stopBtn').disabled=false;status('در حال ضبط...')};
+$('stopBtn').onclick=()=>{if(recorder&&recorder.state!=='inactive')recorder.stop();recording=false;$('stopBtn').disabled=true;$('recordBtn').disabled=false};
+$('size').oninput=e=>$('sizeVal').textContent=e.target.value+'%';$('posX').oninput=e=>$('xVal').textContent=e.target.value+'%';$('posY').oninput=e=>$('yVal').textContent=e.target.value+'%';
+$('mirrorBtn').onclick=()=>{mirror=!mirror;$('mirrorBtn').textContent='آینه: '+(mirror?'روشن':'خاموش')};
+window.addEventListener('resize',()=>{if(!camReady)drawFallback()});drawFallback();
+</script>
+</body></html>
