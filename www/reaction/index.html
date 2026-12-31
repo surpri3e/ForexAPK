@@ -3,142 +3,157 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f7fcff">
-<meta name="description" content="استودیوی ضبط ویدیوی ری‌اکشن در مرورگر، بدون آپلود فایل">
+<meta name="theme-color" content="#eaf7ff">
 <title>استودیو ری‌اکشن</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23151a29'/><circle cx='16' cy='16' r='7' fill='%23ff3d60'/></svg>">
 <style>
-@font-face{font-family:Shabnam;src:url(../fonts/Shabnam-Regular.ttf);font-weight:100 450}@font-face{font-family:Shabnam;src:url(../fonts/Shabnam-Bold.ttf);font-weight:451 900}
-:root{color-scheme:light;--ink:#183b55;--mute:#64849a;--sheet:#ffffff;--chip:#eaf7ff;--line:#bdebff;--acc:#35a9e8;--rec:#e5566d}
+@font-face{font-family:Shabnam;src:url(../fonts/Shabnam-Regular.ttf);font-weight:100 450}
+@font-face{font-family:Shabnam;src:url(../fonts/Shabnam-Bold.ttf);font-weight:451 900}
+:root{color-scheme:light;--ink:#183b55;--mute:#64849a;--chip:#eaf7ff;--line:#bdebff;--acc:#35a9e8;--acc2:#55d6e8;--rec:#e5566d;--glass:rgba(255,255,255,.74);--st:0px;--sb:0px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(180deg,#f7fcff,#eaf7ff);color:var(--ink);font:13px/1.7 Shabnam,Vazirmatn,Tahoma,sans-serif}
-button,.chip,select,input{font:inherit;color:inherit}
-button,.chip{border:0;background:var(--chip);cursor:pointer;border-radius:99px;padding:6px 14px}
-button:disabled,select:disabled,.off{opacity:.35;pointer-events:none}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:linear-gradient(180deg,#f7fcff,#bdebff);color:var(--ink);font:13px/1.7 Shabnam,Vazirmatn,Tahoma,sans-serif;position:fixed;inset:0}
+button,select,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;padding:0}
+button:disabled,.off{opacity:.38;pointer-events:none}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-header{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
-.chip{display:flex;gap:6px;align-items:center}
-.chip svg{width:18px;height:18px}
-#badge{font-variant-numeric:tabular-nums;color:var(--mute);padding:4px 12px;border-radius:99px}
-#badge.on{background:var(--rec);color:#fff}
-.view{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 8px}
-.wrap{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
-#stage{max-width:100%;max-height:100%;border-radius:18px;background:#d9effb;box-shadow:0 10px 30px -14px rgba(53,169,232,.55);touch-action:none;cursor:grab}
-#count{position:absolute;inset:0;display:grid;place-items:center;font-size:110px;font-weight:800;color:#fff;text-shadow:0 4px 24px rgba(24,59,85,.7);pointer-events:none}
-#msg{position:absolute;top:8px;left:8px;right:8px;margin:auto;width:fit-content;max-width:92%;text-align:center;background:rgba(255,255,255,.92);color:var(--ink);box-shadow:0 4px 16px -8px rgba(53,169,232,.6);border-radius:14px;padding:5px 12px;pointer-events:none;transition:opacity .4s}
+.glass{background:var(--glass);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.8);box-shadow:0 8px 24px -12px rgba(24,59,85,.45)}
+/* صحنه‌ی تمام‌صفحه */
+#stage{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;touch-action:none;cursor:grab;z-index:0}
+#count{position:fixed;inset:0;display:grid;place-items:center;font-size:130px;font-weight:800;color:#fff;text-shadow:0 6px 30px rgba(24,59,85,.75);pointer-events:none;z-index:6}
+/* نوار بالا */
+.top{position:fixed;z-index:5;inset-inline:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + var(--st)) 12px 8px;pointer-events:none}
+.top>*{pointer-events:auto}
+.round{width:46px;height:46px;border-radius:50%;display:grid;place-items:center}
+.pill{display:flex;align-items:center;gap:6px;border-radius:99px;padding:9px 16px;font-weight:600}
+.pill svg{width:18px;height:18px}
+#badge{font-variant-numeric:tabular-nums;color:var(--mute);padding:7px 16px;border-radius:99px;font-weight:600;transition:.25s}
+#badge.on{background:var(--rec);color:#fff;border-color:transparent;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.78}}
+#msg{position:fixed;z-index:7;top:calc(66px + var(--st));left:12px;right:12px;margin:auto;width:fit-content;max-width:92%;text-align:center;background:rgba(255,255,255,.95);box-shadow:0 8px 24px -10px rgba(24,59,85,.5);border-radius:16px;padding:7px 14px;pointer-events:none;transition:opacity .4s}
 #msg:empty,#msg.gone{opacity:0}
-.seek{display:flex;gap:8px;align-items:center;direction:ltr;color:var(--mute);font-size:11px;padding:2px 6px}
-.shutter{display:flex;justify-content:center;align-items:center;gap:36px;padding:6px 0}
-.round{width:48px;height:48px;padding:0;display:grid;place-items:center}
-#rec{width:72px;height:72px;padding:0;background:#fff;border:4px solid var(--acc);display:grid;place-items:center}
-#rec i{width:54px;height:54px;border-radius:50%;background:var(--rec);transition:.2s}
-#rec.on i{width:28px;height:28px;border-radius:7px}
+/* ریل ابزار */
+nav{position:fixed;z-index:5;inset-inline-start:10px;top:calc(72px + var(--st));display:flex;flex-direction:column;gap:10px}
+nav button{position:relative;width:50px;padding:7px 0 5px;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;color:var(--ink);transition:transform .2s,background .2s}
+nav button:active{transform:scale(.9)}
+nav button.on,nav button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:transparent}
+nav svg{width:21px;height:21px}
+#n{position:absolute;top:-4px;inset-inline-end:-4px;background:var(--rec);color:#fff;border-radius:99px;font-size:10px;padding:0 6px}
+#n:empty{display:none}
+/* پایین: عدسی‌ها + شاتر */
+.bottom{position:fixed;z-index:5;inset-inline:0;bottom:0;padding:0 0 calc(12px + var(--sb));display:flex;flex-direction:column;gap:8px;background:linear-gradient(0deg,rgba(247,252,255,.92),rgba(247,252,255,0))}
+.seek{display:flex;gap:8px;align-items:center;direction:ltr;color:var(--ink);font-size:11px;padding:0 18px}
+.lens{display:flex;gap:12px;overflow-x:auto;padding:6px 18px 4px;scrollbar-width:none;scroll-snap-type:x proximity}
+.lens::-webkit-scrollbar{display:none}
+.lens button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;scroll-snap-align:center;font-size:10.5px;color:var(--ink);min-width:58px}
+.lens i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;border:2.5px solid #fff;box-shadow:0 6px 16px -8px rgba(24,59,85,.6);transition:transform .25s cubic-bezier(.3,1.5,.5,1),box-shadow .25s}
+.lens i svg{width:24px;height:24px;stroke:#fff;fill:none}
+.lens button[aria-pressed=true] i{transform:scale(1.14);box-shadow:0 0 0 3px var(--acc),0 8px 18px -6px rgba(53,169,232,.8)}
+.lens button[aria-pressed=true]{font-weight:700}
+.lens .gap{flex:0 0 1px;align-self:stretch;margin:6px 2px;background:rgba(24,59,85,.18)}
+.shutter{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 26px}
+.shutter .round{justify-self:center}
+#rec{position:relative;width:92px;height:92px;display:grid;place-items:center;border-radius:50%;justify-self:center}
+#rec svg{position:absolute;inset:0;width:92px;height:92px;transform:rotate(-90deg);stroke-width:5;filter:drop-shadow(0 6px 12px rgba(24,59,85,.35))}
+#rec .trk{stroke:#fff;stroke-width:6}
+#rec .prg{stroke:url(#pg);stroke-dasharray:264;stroke-dashoffset:264;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+#rec i{width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8da0,var(--rec) 60%,#c93a53);box-shadow:inset 0 2px 4px rgba(255,255,255,.55),0 8px 18px -6px rgba(229,86,109,.8);transition:all .28s cubic-bezier(.3,1.4,.5,1)}
+#rec.on i{width:34px;height:34px;border-radius:10px}
+#rec.on::after{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(229,86,109,.55);animation:ping 1.5s ease-out infinite}
+@keyframes ping{from{transform:scale(.86);opacity:1}to{transform:scale(1.2);opacity:0}}
 .ic-pause,#play.playing .ic-play,#pause .ic-go,#pause.paused .ic-hold{display:none}
 #play.playing .ic-pause,#pause.paused .ic-go{display:block}
-nav{display:grid;grid-template-columns:repeat(5,1fr);padding:4px 4px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.95);border-top:1px solid var(--line)}
-nav button{background:none;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute);border-radius:12px;padding:5px 0;font-size:11px;position:relative}
-nav button.on{color:var(--acc)}
-#n{position:absolute;top:0;right:calc(50% - 20px);background:var(--acc);color:#fff;border-radius:99px;font-size:10px;padding:0 5px}
-#n:empty{display:none}
-#sheet{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));overflow:auto;background:rgba(255,255,255,.97);border-radius:22px 22px 0 0;border-top:1px solid var(--line);box-shadow:0 -14px 30px -18px rgba(53,169,232,.5);padding:0 16px 16px;transform:translateY(130%);visibility:hidden;transition:.25s;z-index:5}
+/* شروع */
+#start{position:fixed;z-index:4;left:0;right:0;top:50%;transform:translateY(-62%);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:0 40px}
+#start[hidden],.slide[hidden],#retry[hidden]{display:none}
+#start b{font-size:22px}#start span{color:var(--mute)}
+#start .go{width:240px;padding:13px;border-radius:18px;font-weight:700}
+#start .go:first-of-type{background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;border:0}
+#retry{position:fixed;z-index:7;bottom:calc(210px + var(--sb));inset-inline:0;margin:auto;width:fit-content;border-radius:99px;padding:8px 16px;background:var(--acc);color:#fff}
+/* برگه‌ی تنظیمات */
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:58dvh;overflow:auto;background:rgba(255,255,255,.97);border-radius:26px 26px 0 0;border-top:1px solid var(--line);padding:0 16px calc(16px + var(--sb));transform:translateY(110%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.9,.3,1),visibility .28s;z-index:12;box-shadow:0 -18px 40px -22px rgba(24,59,85,.55)}
 #sheet.open{transform:none;visibility:visible}
-.head{position:sticky;top:0;background:var(--sheet);display:flex;justify-content:space-between;align-items:center;padding:10px 0;z-index:1}
-.head b{font-size:15px}
+body.open .bottom{opacity:0;pointer-events:none}
+.head{position:sticky;top:0;background:inherit;display:flex;justify-content:space-between;align-items:center;padding:12px 0;z-index:1}
+.head b{font-size:16px}
+.head button{background:var(--chip);border-radius:99px;padding:6px 16px}
 section{display:none}section.on{display:block}
-.f{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:center;margin-top:12px;color:var(--mute)}
-select{display:none}
-.seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-.seg button{flex:1 0 auto;border-radius:12px;border:1.5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 11px;white-space:nowrap}
-.seg button[aria-pressed=true]{border-color:var(--acc);background:#35a9e822;color:var(--ink)}
-.seg svg{width:30px;height:30px}
-input[type=checkbox]{appearance:none;width:44px;height:26px;border-radius:99px;background:var(--line);position:relative;margin:0;justify-self:end;cursor:pointer}
-input[type=checkbox]::after{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
-input[type=checkbox]:checked{background:var(--acc)}
-input[type=checkbox]:checked::after{left:21px}
-input[type=range]{appearance:none;width:100%;height:26px;background:none;margin:0}
-input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:9px;background:var(--line)}
-input[type=range]::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid var(--acc);margin-top:-8px}
-input[type=range]::-moz-range-track{height:4px;background:var(--line)}
-input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--acc)}
-input[type=text]{width:100%;background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
-input[type=color]{width:44px;height:32px;background:none;border:0;justify-self:end}
-.row{display:flex;gap:8px;margin-top:12px}.row>*{flex:1;text-align:center}
-.meter{height:6px;background:var(--line);border-radius:9px;overflow:hidden}
-.meter i{display:block;height:100%;width:0;background:#35d39a}
-.hint{color:var(--mute);font-size:12px;margin:12px 0 0}
-.take{margin-bottom:16px}
-.take video{width:100%;max-height:30dvh;background:#183b55;border-radius:14px}
-.take a{text-decoration:none}
-.hidden{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;top:0;left:0}
-@media(max-width:859px){body.open .seek,body.open .shutter{display:none}}
-@media(min-width:860px){
-body{padding-left:400px}
-#sheet{right:auto;width:400px;top:0;bottom:0;height:auto;border-radius:0;transform:none;visibility:visible}
-#close{display:none}
-}
-
-/* چیدمان جدید پنل */
-.f{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0 0 14px;color:var(--mute);font-size:12px}
+.f{display:flex;flex-direction:column;gap:6px;margin:0 0 14px;color:var(--mute);font-size:12px}
 label.f:has(input[type=checkbox]),label.f:has(input[type=color]){flex-direction:row;justify-content:space-between;align-items:center;background:var(--chip);border-radius:14px;padding:10px 14px;margin-bottom:8px;font-size:13px;color:var(--ink)}
-.seg{gap:4px;background:var(--chip);border-radius:14px;padding:4px}
-.seg button{background:none;color:var(--ink);border:0;border-radius:11px;flex:1 0 auto;padding:7px 8px}
+select{display:none}
+.seg{display:flex;gap:4px;background:var(--chip);border-radius:14px;padding:4px;overflow-x:auto;scrollbar-width:none}
+.seg button{background:none;color:var(--ink);border:0;border-radius:11px;flex:1 0 auto;padding:7px 8px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:3px}
 .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.seg svg{width:28px;height:28px}
 .seg.small{background:none;padding:0;gap:6px}
 .seg.small button{flex:0 0 auto;background:var(--chip);border-radius:99px;padding:5px 14px}
-.seg.small button[aria-pressed=true]{background:var(--acc);color:#fff}
+input[type=checkbox]{appearance:none;width:44px;height:26px;border-radius:99px;background:#cfe6f4;position:relative;margin:0;cursor:pointer;transition:.2s}
+input[type=checkbox]::after{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;right:3px;transition:.2s;box-shadow:0 1px 4px rgba(24,59,85,.3)}
+input[type=checkbox]:checked{background:var(--acc)}
+input[type=checkbox]:checked::after{right:21px}
+input[type=range]{appearance:none;width:100%;height:26px;background:none;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--acc) var(--p,50%),#cfe6f4 var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:0;margin-top:-9px;box-shadow:0 2px 8px rgba(24,59,85,.4)}
+input[type=text]{width:100%;background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+input[type=color]{width:44px;height:32px;background:none;border:0}
+.row{display:flex;gap:8px;margin-top:12px}.row>*{flex:1;text-align:center}
+.row button{background:var(--chip);border-radius:14px;padding:9px}
+.meter{height:6px;background:#cfe6f4;border-radius:9px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:#35d39a}
+.hint{color:var(--mute);font-size:12px;margin:12px 0 0}
 .adj{margin:0 0 14px}
 .slide{display:flex;direction:ltr;align-items:center;gap:10px;margin-top:10px}
-.slide[hidden],#start[hidden],#retry[hidden]{display:none}
 .slide output{width:34px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
-.slide button{width:34px;height:34px;padding:0;border-radius:50%}
-.slide input[type=range]{flex:1;height:40px}
-.slide input[type=range]::-webkit-slider-runnable-track{height:8px;background:linear-gradient(90deg,var(--acc) var(--p),var(--line) var(--p))}
-.slide input[type=range]::-webkit-slider-thumb{width:26px;height:26px;margin-top:-9px;border:0;box-shadow:0 1px 8px rgba(24,59,85,.35)}
-.slide input[type=range]::-moz-range-progress{height:8px;background:var(--acc)}
-#start{position:absolute;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
-#start b{font-size:20px}#start span{color:var(--mute)}
-#start button{width:220px;padding:12px}
-#start button:first-of-type{background:var(--acc)}
-#retry{position:absolute;bottom:10px;background:var(--acc)}
-.head{justify-content:space-between}
-@media(max-width:859px){
-#sheet{height:auto;max-height:44dvh}
-body.open .view{padding-bottom:var(--sh)}
-}
+.slide button{width:34px;height:34px;border-radius:50%;background:var(--chip)}
+.take{margin-bottom:16px}
+.take video{width:100%;max-height:30dvh;background:#183b55;border-radius:14px}
+.take a{text-decoration:none;color:inherit;background:var(--chip);border-radius:14px;padding:9px;display:flex;justify-content:center}
+.hidden{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;top:0;left:0}
+/* پنجره‌ی پایان ضبط */
 #done{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(24,59,85,.45)}
 #done.on{display:flex}
-#done .box{width:min(100%,460px);background:#fff;border-radius:26px 26px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -20px 40px -20px rgba(24,59,85,.5);animation:up .3s cubic-bezier(.2,.9,.3,1)}
+#done .box{width:min(100%,460px);background:#fff;border-radius:26px 26px 0 0;padding:16px 16px calc(16px + var(--sb));box-shadow:0 -20px 40px -20px rgba(24,59,85,.5);animation:up .3s cubic-bezier(.2,.9,.3,1)}
 #done h3{margin:0 0 4px;font-size:16px}
 #done video{width:100%;max-height:42dvh;background:#183b55;border-radius:16px;margin:8px 0}
 #done .st{min-height:20px;color:var(--mute);font-size:12px;margin:0 0 6px}
-#done .row button{padding:11px 10px;border-radius:14px}
+#done .row button{padding:12px 10px;border-radius:14px}
 #done .row .pri{background:var(--acc);color:#fff;font-weight:700}
 #done .row .del{background:#fdecef;color:var(--rec)}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<header>
-  <label class="chip"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M12 9v6M9 12h6"/></svg>ویدیو<input id="file" type="file" accept="video/*" hidden></label>
-  <span id="badge">آماده</span>
-  <button id="camBtn" class="chip"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>دوربین</button>
+<canvas id="stage" width="720" height="1280"></canvas>
+<div id="count"></div>
+<header class="top">
+  <button id="exit" class="round glass" aria-label="خروج از ری‌اکشن"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <span id="badge" class="glass">آماده</span>
+  <label class="pill glass"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M12 9v6M9 12h6"/></svg>ویدیو<input id="file" type="file" accept="video/*" hidden></label>
 </header>
-<div class="view">
-  <div class="wrap"><canvas id="stage" width="720" height="1280"></canvas><div id="count"></div><div id="start"><b>ری‌اکشنت را بساز</b><span>دو قدم تا ضبط</span><button data-go="file">۱. انتخاب ویدیو</button><button data-go="camBtn">۲. روشن کردن دوربین</button></div><button id="retry" class="chip" hidden>تلاش دوباره برای حذف پس‌زمینه</button><p id="msg" aria-live="polite">ویدیو را انتخاب کن و دوربین را روشن کن</p></div>
+<p id="msg" aria-live="polite">ویدیو را انتخاب کن و دوربین را روشن کن</p>
+<div id="start"><b>ری‌اکشنت را بساز</b><span>دو قدم تا ضبط</span><button class="go glass" data-go="file">۱. انتخاب ویدیو</button><button class="go glass" data-go="camBtn">۲. روشن کردن دوربین</button></div>
+<button id="retry" hidden>تلاش دوباره برای حذف پس‌زمینه</button>
+
+<nav aria-label="ابزارها">
+  <button id="camBtn" class="glass"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>دوربین</button>
+  <button id="flip" class="glass lock"><svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 0114-3l2 2M20 15a8 8 0 01-14 3l-2-2M20 4v4h-4M4 20v-4h4"/></svg>چرخش</button>
+  <button data-t="layout" class="glass"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><rect x="12" y="13" width="5" height="5" rx="1"/></svg>چیدمان</button>
+  <button data-t="camera" class="glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>چهره</button>
+  <button data-t="audio" class="glass"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>صدا</button>
+  <button data-t="record" class="glass"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>کیفیت</button>
+  <button data-t="lib" class="glass"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="14" rx="3"/><path d="M7 3h11a3 3 0 013 3v11M9 10l4 3-4 3z"/></svg>ضبط‌ها<em id="n"></em></button>
+</nav>
+
+<div class="bottom">
   <div class="seek"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="زمان ویدیو"><span id="dur">0:00</span></div>
+  <div class="lens" id="lens" aria-label="فیلترها و افکت‌ها"></div>
   <div class="shutter">
-    <button id="pause" class="round" disabled aria-label="مکث ضبط"><svg class="ic-hold" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg><svg class="ic-go" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg></button>
-    <button id="rec" disabled aria-label="ضبط"><i></i></button>
-    <button id="play" class="round" disabled aria-label="پخش ویدیو"><svg class="ic-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg><svg class="ic-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+    <button id="pause" class="round glass" disabled aria-label="مکث ضبط"><svg class="ic-hold" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg><svg class="ic-go" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg></button>
+    <button id="rec" disabled aria-label="ضبط"><svg viewBox="0 0 96 96"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#55d6e8"/><stop offset="1" stop-color="#35a9e8"/></linearGradient></defs><circle class="trk" cx="48" cy="48" r="42"/><circle class="prg" id="prg" cx="48" cy="48" r="42"/></svg><i></i></button>
+    <button id="play" class="round glass" disabled aria-label="پخش ویدیو"><svg class="ic-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg><svg class="ic-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
   </div>
 </div>
-<nav>
-<button data-t="layout"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><rect x="12" y="13" width="5" height="5" rx="1"/></svg><span>چیدمان</span></button>
-<button data-t="camera"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span>چهره</span></button>
-<button data-t="audio"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg><span>صدا</span></button>
-<button data-t="record"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg><span>کیفیت</span></button>
-<button data-t="lib"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="14" rx="3"/><path d="M7 3h11a3 3 0 013 3v11M9 10l4 3-4 3z"/></svg><span>ضبط‌ها</span><em id="n"></em></button>
-</nav>
+
 <div id="sheet">
 <div class="head"><b id="sheetTitle">چیدمان</b><button id="close">بستن</button></div>
 <section id="layout" class="on">
@@ -153,6 +168,7 @@ body.open .view{padding-bottom:var(--sh)}
 <section id="camera">
 <div class="f">شکل<select id="shape" aria-label="شکل"><option value="cut" selected>بدون پس‌زمینه</option><option value="rect">کادر</option><option value="circle">دایره</option></select></div>
 <div class="f">دوربین<select id="facing" class=lock aria-label="دوربین"><option value="user" selected>جلو</option><option value="environment">پشت</option></select></div>
+<label class="f">فیلتر روی کل صحنه<input id="fxAll" type="checkbox"></label>
 <label class="f">خط دور<input id="outline" type="range" min="0" max="12" value="0"></label>
 <label class="f">نرمی لبه<input id="feather" type="range" min="0" max="8" value="2"></label>
 <label class="f">روشنایی<input id="bright" type="range" min="60" max="160" value="100"></label>
@@ -178,13 +194,15 @@ body.open .view{padding-bottom:var(--sh)}
 <div class="f">بیت‌ریت<select id="rate" class=lock aria-label="بیت‌ریت"><option value="2500000">2.5M</option><option value="5000000" selected>5M</option><option value="8000000">8M</option><option value="12000000">12M</option></select></div>
 <div class="f">فرمت<select id="format" class=lock aria-label="فرمت"><option value="mp4" selected>MP4</option><option value="webm">WebM</option></select></div>
 <div class="f">شمارش معکوس<select id="delay" class=lock aria-label="شمارش معکوس"><option value="0">بدون</option><option value="3" selected>۳ ثانیه</option><option value="5">۵ ثانیه</option></select></div>
-<label class="f">توقف در پایان<input id="autoStop" type="checkbox" checked></label>
+<label class="f">توقف خودکار با پایان ویدیو<input id="autoStop" type="checkbox"></label>
 <p class="hint">حجم تقریبی هر دقیقه: <b id="est"></b></p>
+<p class="hint">ضبط با مکث یا پایان ویدیو قطع نمی‌شود؛ فقط با دکمه‌ی ضبط تمام می‌شود.</p>
 <div class="row"><button id="reset" class="lock">بازنشانی تنظیمات</button></div>
 <p class="hint">همه چیز روی همین دستگاه پردازش می‌شود و جایی آپلود نمی‌شود.</p>
 </section>
 <section id="lib"><div id="takes"></div><p class="hint" id="empty">هنوز ضبطی نداری.</p></section>
 </div>
+
 <div id="done" role="dialog" aria-modal="true" aria-label="ضبط تمام شد"><div class="box"><h3>ضبط شما آماده است</h3><video id="doneVid" controls playsinline></video><p class="st" id="doneSt"></p><div class="row"><button class="pri" id="doneSave">ذخیره در گالری</button><button id="doneShare">اشتراک</button><button class="del" id="doneDel">حذف</button></div></div></div>
 <video id="video" class="hidden" playsinline></video>
 <video id="cam" class="hidden" playsinline muted></video>
@@ -193,12 +211,14 @@ body.open .view{padding-bottom:var(--sh)}
 <script>
 'use strict';
 const $=id=>document.getElementById(id), all=q=>document.querySelectorAll(q);
+{const q=new URLSearchParams(location.search);document.documentElement.style.setProperty('--st',(+q.get('st')||0)+'px');document.documentElement.style.setProperty('--sb',(+q.get('sb')||0)+'px');}
 const stage=$('stage'),ctx=stage.getContext('2d'),video=$('video'),cam=$('cam');
 const person=document.createElement('canvas'),pctx=person.getContext('2d');
-const KEYS=['ratio','mode','size','fill','color','title','facing','feather','bright','sat','alpha','outline','duck','mirror','vRec','vVol','monitor','mRec','mVol','noise','echo','res','fps','rate','format','delay','autoStop'];
+const KEYS=['ratio','mode','size','fill','color','title','facing','feather','bright','sat','alpha','outline','duck','mirror','fxAll','vRec','vVol','monitor','mRec','mVol','noise','echo','res','fps','rate','format','delay','autoStop'];
 const tint=document.createElement('canvas'),tctx=tint.getContext('2d');
 let duckGain,spoke=0,pos={x:.73,y:.76},ac,dest,vRecGain,vMonGain,mGain,mSrc,analyser,stream,seg,segBusy=false;
 let hasVideo=false,camOn=false,hasMask=false,recorder=null,chunks=[],starting=false,wake=null,recMs=0,lastTick=0,lastDraw=0;
+let look='none',fx='none',ar='none',lastBox=null,lm=null,faceLm=null,faceLoading=false,frameN=0;
 
 let msgT;
 const say=t=>{const m=$('msg');m.textContent=t;m.classList.remove('gone');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.add('gone'),6000);};
@@ -209,8 +229,8 @@ const recording=()=>recorder&&recorder.state!=='inactive';
 const val=id=>$(id).type==='checkbox'?$(id).checked:$(id).value;
 const setVal=(id,v)=>{const e=$(id);e.type==='checkbox'?e.checked=v:e.value=v;};
 const defaults=Object.fromEntries(KEYS.map(k=>[k,val(k)]));
-function save(){try{localStorage.setItem('reaction2',JSON.stringify({s:Object.fromEntries(KEYS.map(k=>[k,val(k)])),pos}));}catch(e){}}
-try{const d=JSON.parse(localStorage.getItem('reaction2'));if(d){KEYS.forEach(k=>k in d.s&&setVal(k,d.s[k]));pos=d.pos||pos;}}catch(e){}
+function save(){try{localStorage.setItem('reaction3',JSON.stringify({s:Object.fromEntries(KEYS.map(k=>[k,val(k)])),pos}));}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem('reaction3'));if(d){KEYS.forEach(k=>k in d.s&&setVal(k,d.s[k]));pos=d.pos||pos;}}catch(e){}
 
 /* ---------- صدا ---------- */
 function audio(){
@@ -220,10 +240,10 @@ function audio(){
     vRecGain=ac.createGain();vMonGain=ac.createGain();mGain=ac.createGain();
     const src=ac.createMediaElementSource(video);
     duckGain=ac.createGain();
-    src.connect(vRecGain).connect(duckGain).connect(dest); // مسیر ضبط
-    src.connect(vMonGain).connect(ac.destination);   // مسیر شنیدن
+    src.connect(vRecGain).connect(duckGain).connect(dest);
+    src.connect(vMonGain).connect(ac.destination);
     analyser=ac.createAnalyser();analyser.fftSize=512;
-    mGain.connect(dest);                             // میکروفن فقط ضبط می‌شود
+    mGain.connect(dest);
     levels();
   }
   ac.resume();
@@ -258,26 +278,27 @@ $('file').onchange=e=>{
 video.onloadeddata=()=>{hasVideo=true;$('dur').textContent=fmt(video.duration);setSize();ui();say('ویدیو آماده است.');};
 video.onerror=()=>say('این ویدیو باز نشد. فایل MP4 (H.264) امتحان کن.');
 video.ontimeupdate=()=>{$('cur').textContent=fmt(video.currentTime);$('seek').value=video.currentTime/video.duration*1000||0;};
-$('seek').oninput=e=>{if(hasVideo&&!recording())video.currentTime=e.target.value/1000*video.duration;};
-$('play').onclick=()=>{audio();video.paused?video.play():video.pause();};
+$('seek').oninput=e=>{if(hasVideo)video.currentTime=e.target.value/1000*video.duration;};
+// پخش/مکث ویدیو در حین ضبط هم کار می‌کند و ضبط را قطع نمی‌کند
+$('play').onclick=()=>{audio();if(video.ended)video.currentTime=0;video.paused?video.play():video.pause();};
 video.onplay=video.onpause=()=>$('play').classList.toggle('playing',!video.paused);
-video.onended=()=>{if($('autoStop').checked)stopRec();};
+video.onended=()=>{$('play').classList.remove('playing');if($('autoStop').checked)stopRec();else if(recording())say('ویدیو تمام شد؛ ضبط ادامه دارد.');};
 
 /* ---------- دوربین ---------- */
 function camError(e){
-  if(e.name==='NotAllowedError')return 'دسترسی رد شده. آیکن کنار آدرس ← Permissions ← دوربین و میکروفن را Allow کن. اگر صفحه داخل تلگرام یا اینستاگرام باز شده، آن را در کروم باز کن.';
+  if(e.name==='NotAllowedError')return 'دسترسی رد شده. مجوز دوربین و میکروفون را در تنظیمات گوشی فعال کن.';
   if(e.name==='NotFoundError')return 'دوربین یا میکروفن پیدا نشد.';
   if(e.name==='NotReadableError')return 'دوربین در اختیار برنامه دیگری است؛ آن را ببند.';
   return 'دوربین روشن نشد: '+e.message;
 }
 function stopCam(){
-  camOn=false;hasMask=false;
+  camOn=false;hasMask=false;lm=null;
   if(stream)stream.getTracks().forEach(t=>t.stop());
   if(mSrc)mSrc.disconnect();
   stream=mSrc=null;cam.srcObject=null;
 }
 async function startCam(){
-  if(!navigator.mediaDevices)return say('دوربین فقط روی آدرس https (مثل گیت‌هاب پیجز) کار می‌کند، نه فایل داخل گوشی.');
+  if(!navigator.mediaDevices)return say('دوربین فقط روی آدرس امن کار می‌کند.');
   $('camBtn').disabled=true;say('در حال روشن کردن دوربین…');
   try{
     audio();stopCam();
@@ -303,20 +324,19 @@ function loadModel(){
       const m=new SelfieSegmentation({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/'+f});
       m.setOptions({modelSelection:0});m.onResults(cut);
       await m.initialize();
-      seg=m;            // فقط بعد از آماده شدن کامل استفاده می‌شود
+      seg=m;
     }catch(e){modelFailed(e);}
     segLoading=null;
   })();
 }
 function modelFailed(e){
   console.warn(e);seg=null;segFailed=true;hasMask=false;$('retry').hidden=false;
-  say('حذف پس‌زمینه بارگیری نشد. اینترنت یا فیلترشکن را بررسی کن و «تلاش دوباره» را بزن.');
+  say('حذف پس‌زمینه بارگیری نشد. اینترنت را بررسی کن و «تلاش دوباره» را بزن.');
 }
 const mask=document.createElement('canvas'),mctx=mask.getContext('2d');
 function cut(r){
   const w=r.image.width,h=r.image.height;if(!w||!h)return;
   for(const c of [person,tint,mask])if(c.width!==w||c.height!==h){c.width=w;c.height=h;hasMask=false;}
-  // میانگین با فریم قبل تا لبه‌ها نلرزد
   const a=hasMask?.7:1;
   mctx.globalCompositeOperation='destination-out';mctx.fillStyle=`rgba(0,0,0,${a})`;mctx.fillRect(0,0,w,h);
   mctx.globalCompositeOperation='lighter';mctx.globalAlpha=a;mctx.drawImage(r.segmentationMask,0,0,w,h);
@@ -338,10 +358,147 @@ async function segment(){
   try{await seg.send({image:cam});segErrors=0;}catch(e){if(++segErrors>30)modelFailed(e);}
   segBusy=false;
 }
-$('camBtn').onclick=startCam;
+$('camBtn').onclick=()=>{if(camOn&&!recording()){stopCam();ui();say('دوربین خاموش شد.');}else if(!camOn)startCam();};
+$('flip').onclick=()=>{$('facing').value=$('facing').value==='user'?'environment':'user';$('facing').dispatchEvent(new Event('change'));};
+
+/* ---------- فیلترها و افکت‌ها ---------- */
+const LOOKS=[
+  ['none','بدون','',['#ffffff','#cfe6f4']],
+  ['beauty','زیبایی','blur(1.1px) brightness(107%) saturate(112%)',['#ffd9e2','#ffb3c6']],
+  ['glow','درخشان','brightness(109%) saturate(128%) contrast(96%)',['#fff3c4','#ffd37a']],
+  ['warm','گرم','sepia(.28) saturate(140%) hue-rotate(-8deg) brightness(104%)',['#ffd199','#ff9a62']],
+  ['cool','سرد','saturate(120%) hue-rotate(14deg) brightness(105%)',['#bdebff','#35a9e8']],
+  ['bw','سیاه‌وسفید','grayscale(1) contrast(112%)',['#d9d9d9','#4a4a4a']],
+  ['retro','قدیمی','sepia(.55) contrast(110%) saturate(120%)',['#e9d3a6','#a97c50']],
+  ['pop','پاپ','contrast(130%) saturate(175%)',['#ff7ab8','#7a5cff']],
+  ['dream','رویایی','blur(.7px) brightness(113%) saturate(132%) hue-rotate(10deg)',['#d6c8ff','#9be7ff']],
+  ['neon','نئون','drop-shadow(0 0 6px #55d6e8) drop-shadow(0 0 14px #35a9e8)',['#55d6e8','#1b86c4']],
+];
+const FXS=[
+  ['sparkle','ستاره',['#fff6c9','#ffcf5c'],'<path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>'],
+  ['hearts','قلب',['#ffb3c6','#ff6f91'],'<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>'],
+  ['snow','برف',['#e6f6ff','#76cefa'],'<path d="M12 3v18M4 7.5l16 9M20 7.5l-16 9"/>'],
+  ['confetti','کنفتی',['#55d6e8','#ffcf5c'],'<path d="M5 19l4-12 8 8zM15 4l1 3M19 9l3 1"/>'],
+];
+const ARS=[
+  ['glasses','عینک',['#bdebff','#35a9e8'],'<circle cx="7" cy="13" r="4"/><circle cx="17" cy="13" r="4"/><path d="M11 13h2"/>'],
+  ['shades','آفتابی',['#4a6a85','#183b55'],'<rect x="2" y="10" width="8" height="6" rx="2"/><rect x="14" y="10" width="8" height="6" rx="2"/><path d="M10 12h4"/>'],
+  ['crown','تاج',['#ffe08a','#e0a93b'],'<path d="M4 18l-1-10 5 4 4-7 4 7 5-4-1 10z"/>'],
+  ['cat','گربه',['#ffd9e2','#f58fb0'],'<path d="M5 4l4 4h6l4-4v9a7 7 0 01-14 0z"/>'],
+  ['mustache','سبیل',['#8a6a52','#4b3426'],'<path d="M2 14c4-6 8-2 10-2s6-4 10 2c-4 2-7 0-10 0s-6 2-10 0z"/>'],
+];
+const lens=$('lens');
+function lensBtn(g,id,name,c,icon){
+  const b=document.createElement('button');b.type='button';b.dataset.g=g;b.dataset.id=id;
+  b.innerHTML=`<i style="background:linear-gradient(135deg,${c[0]},${c[1]})">${icon?'<svg viewBox="0 0 24 24">'+icon+'</svg>':''}</i><span>${name}</span>`;
+  b.onclick=()=>pickLens(g,id);lens.append(b);
+}
+LOOKS.forEach(l=>lensBtn('look',l[0],l[1],l[3],''));
+lens.append(Object.assign(document.createElement('div'),{className:'gap'}));
+FXS.forEach(l=>lensBtn('fx',l[0],l[1],l[2],l[3]));
+lens.append(Object.assign(document.createElement('div'),{className:'gap'}));
+ARS.forEach(l=>lensBtn('ar',l[0],l[1],l[2],l[3]));
+function markLens(){lens.querySelectorAll('button').forEach(b=>{const g=b.dataset.g,id=b.dataset.id,cur=g==='look'?look:g==='fx'?fx:ar;b.setAttribute('aria-pressed',cur===id||(cur==='none'&&g==='look'&&id==='none'));});}
+function pickLens(g,id){
+  if(g==='look')look=id;
+  else if(g==='fx')fx=fx===id?'none':id;
+  else{ar=ar===id?'none':id;lm=null;if(ar!=='none')loadFace();}
+  markLens();parts.length=0;
+}
+markLens();
+const lookStr=()=>{const l=LOOKS.find(x=>x[0]===look);return l?l[2]:'';};
+
+/* افکت‌های ذره‌ای (برداری، سبک) */
+const parts=[];
+const PAL={sparkle:['#fff6c9','#ffcf5c','#ffffff'],hearts:['#ff8fab','#ff6f91','#ffc2d1'],snow:['#ffffff','#e6f6ff'],confetti:['#55d6e8','#ffcf5c','#35a9e8','#ffffff','#ff8fab']};
+function drawFx(W,H){
+  if(fx==='none'){return;}
+  const k=Math.min(W,H)/720;
+  if(parts.length<(fx==='sparkle'?26:34)&&Math.random()<.5){
+    const c=PAL[fx][Math.floor(Math.random()*PAL[fx].length)];
+    let p={x:Math.random()*W,y:-20*k,vx:(Math.random()-.5)*40*k,vy:(60+Math.random()*90)*k,s:(8+Math.random()*14)*k,r:Math.random()*6,vr:(Math.random()-.5)*4,life:0,c};
+    if(fx==='hearts'){p.y=H+20*k;p.vy=-(70+Math.random()*90)*k;}
+    if(fx==='sparkle'){const b=lastBox;p.x=b?b.x+Math.random()*b.w:Math.random()*W;p.y=b?b.y+Math.random()*b.h:Math.random()*H;p.vx=p.vy=0;p.max=.9+Math.random()*.8;}
+    parts.push(p);
+  }
+  const dt=1/30;
+  for(let i=parts.length-1;i>=0;i--){
+    const p=parts[i];p.life+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;
+    if(p.y>H+30||p.y<-40||(fx==='sparkle'&&p.life>p.max)){parts.splice(i,1);continue;}
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);
+    ctx.globalAlpha=fx==='sparkle'?Math.sin(Math.min(1,p.life/p.max)*Math.PI):.92;
+    ctx.fillStyle=p.c;ctx.shadowColor=p.c;ctx.shadowBlur=fx==='sparkle'?10*k:0;
+    const s=p.s;
+    if(fx==='snow'){ctx.beginPath();ctx.arc(0,0,s*.35,0,7);ctx.fill();}
+    else if(fx==='confetti'){ctx.fillRect(-s/2,-s/4,s,s/2);}
+    else if(fx==='hearts'){ctx.beginPath();ctx.moveTo(0,s*.35);ctx.bezierCurveTo(-s,-s*.3,-s*.4,-s,0,-s*.4);ctx.bezierCurveTo(s*.4,-s,s,-s*.3,0,s*.35);ctx.fill();}
+    else{ctx.beginPath();ctx.moveTo(0,-s);ctx.quadraticCurveTo(0,0,s,0);ctx.quadraticCurveTo(0,0,0,s);ctx.quadraticCurveTo(0,0,-s,0);ctx.quadraticCurveTo(0,0,0,-s);ctx.fill();}
+    ctx.restore();
+  }
+}
+
+/* فیلترهای چهره (AR) با MediaPipe Face Landmarker */
+async function loadFace(){
+  if(faceLm||faceLoading||window.__fakeFace)return;
+  faceLoading=true;say('در حال آماده‌سازی فیلتر چهره… (بار اول به اینترنت نیاز دارد)');
+  try{
+    const B='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+    const mod=await import(B+'/vision_bundle.mjs');
+    const fs=await mod.FilesetResolver.forVisionTasks(B+'/wasm');
+    const mk=d=>mod.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:d},runningMode:'VIDEO',numFaces:1});
+    try{faceLm=await mk('GPU');}catch(e){faceLm=await mk('CPU');}
+    say('فیلتر چهره آماده شد.');
+  }catch(e){console.warn(e);ar='none';markLens();say('بارگیری فیلتر چهره ممکن نشد. اینترنت را بررسی کن.');}
+  faceLoading=false;
+}
+function detectFace(){
+  if(ar==='none'||!camOn||cam.readyState<2)return;
+  if(window.__fakeFace){lm=window.__fakeFace;return;}
+  if(!faceLm)return;
+  try{const r=faceLm.detectForVideo(cam,performance.now());lm=(r.faceLandmarks&&r.faceLandmarks[0])||null;}catch(e){}
+}
+function drawAR(){
+  if(ar==='none'||!lm||!lastBox)return;
+  const b=lastBox,k=Math.max(b.w/b.iw,b.h/b.ih),dw=b.iw*k,dh=b.ih*k,ox=b.x+(b.w-dw)/2,oy=b.y+(b.h-dh)/2;
+  const P=i=>({x:((b.mirror?1-lm[i].x:lm[i].x))*dw+ox,y:lm[i].y*dh+oy});
+  const av=(a,c)=>({x:(a.x+c.x)/2,y:(a.y+c.y)/2});
+  const eR=av(P(33),P(133)),eL=av(P(362),P(263));
+  const mid=av(eR,eL),ang=Math.atan2(eL.y-eR.y,eL.x-eR.x),d=Math.hypot(eL.x-eR.x,eL.y-eR.y);
+  const top=P(10),nose=P(1),lip=P(0);
+  const rel=p=>{const dx=p.x-mid.x,dy=p.y-mid.y,c=Math.cos(-ang),s=Math.sin(-ang);return{x:dx*c-dy*s,y:dx*s+dy*c};};
+  const fh=Math.max(d*.6,Math.hypot(top.x-mid.x,top.y-mid.y));
+  ctx.save();ctx.translate(mid.x,mid.y);ctx.rotate(ang);ctx.lineJoin='round';ctx.lineCap='round';
+  if(ar==='glasses'){
+    const r=d*.38,g=ctx.createLinearGradient(-d,0,d,0);g.addColorStop(0,'#bdebff');g.addColorStop(1,'#35a9e8');
+    ctx.lineWidth=d*.07;ctx.strokeStyle=g;ctx.fillStyle='rgba(189,235,255,.22)';
+    for(const sx of[-1,1]){ctx.beginPath();ctx.arc(sx*d/2,0,r,0,7);ctx.fill();ctx.stroke();}
+    ctx.beginPath();ctx.moveTo(-d/2+r,-r*.1);ctx.quadraticCurveTo(0,-r*.55,d/2-r,-r*.1);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-d/2-r,-r*.2);ctx.lineTo(-d/2-r*1.5,-r*.3);ctx.moveTo(d/2+r,-r*.2);ctx.lineTo(d/2+r*1.5,-r*.3);ctx.stroke();
+  }else if(ar==='shades'){
+    const w=d*.82,h=d*.5;ctx.fillStyle='rgba(12,22,34,.9)';
+    for(const sx of[-1,1]){ctx.beginPath();ctx.roundRect?ctx.roundRect(sx*d/2-w/2,-h/2.2,w,h,h*.35):ctx.rect(sx*d/2-w/2,-h/2.2,w,h);ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(sx*d/2-w*.38,-h*.32,w*.5,h*.1);ctx.fillStyle='rgba(12,22,34,.9)';}
+    ctx.lineWidth=d*.06;ctx.strokeStyle='#183b55';ctx.beginPath();ctx.moveTo(-d*.1,-h*.1);ctx.lineTo(d*.1,-h*.1);ctx.stroke();
+  }else if(ar==='crown'){
+    const cy=-fh*1.02,w=d*1.55,h=d*.75,g=ctx.createLinearGradient(0,cy-h,0,cy);g.addColorStop(0,'#ffe9a6');g.addColorStop(1,'#d99a2b');
+    ctx.fillStyle=g;ctx.strokeStyle='#b27a1c';ctx.lineWidth=d*.03;
+    ctx.beginPath();ctx.moveTo(-w/2,cy);ctx.lineTo(-w/2,cy-h*.55);ctx.lineTo(-w/4,cy-h*.25);ctx.lineTo(0,cy-h);ctx.lineTo(w/4,cy-h*.25);ctx.lineTo(w/2,cy-h*.55);ctx.lineTo(w/2,cy);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#55d6e8';for(const x of[-w/2,0,w/2]){ctx.beginPath();ctx.arc(x,x===0?cy-h:cy-h*.55,d*.06,0,7);ctx.fill();}
+  }else if(ar==='cat'){
+    const cy=-fh*.98,ew=d*.62,eh=d*.7;
+    for(const sx of[-1,1]){const cx=sx*d*.78;ctx.fillStyle='#f4f8fb';ctx.strokeStyle='#183b55';ctx.lineWidth=d*.03;ctx.beginPath();ctx.moveTo(cx-ew/2,cy+eh*.2);ctx.lineTo(cx+sx*ew*.1,cy-eh*.8);ctx.lineTo(cx+ew/2,cy+eh*.2);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#ffb3c6';ctx.beginPath();ctx.moveTo(cx-ew*.28,cy+eh*.15);ctx.lineTo(cx+sx*ew*.08,cy-eh*.5);ctx.lineTo(cx+ew*.28,cy+eh*.15);ctx.closePath();ctx.fill();}
+    const n=rel(nose);ctx.fillStyle='#ff8fab';ctx.beginPath();ctx.moveTo(n.x-d*.09,n.y-d*.04);ctx.lineTo(n.x+d*.09,n.y-d*.04);ctx.lineTo(n.x,n.y+d*.07);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(24,59,85,.75)';ctx.lineWidth=d*.018;
+    for(const sx of[-1,1])for(const o of[-.06,.05]){ctx.beginPath();ctx.moveTo(n.x+sx*d*.2,n.y+d*.03+o*d);ctx.lineTo(n.x+sx*d*.75,n.y+d*.03+o*d*3.4);ctx.stroke();}
+  }else if(ar==='mustache'){
+    const n=rel(nose),l=rel(lip),y=(n.y+l.y)/2+d*.02,w=d*.95;ctx.fillStyle='#3d2a20';
+    for(const sx of[-1,1]){ctx.beginPath();ctx.moveTo(0,y-d*.03);ctx.bezierCurveTo(sx*w*.2,y-d*.14,sx*w*.5,y-d*.12,sx*w*.55,y+d*.1);ctx.bezierCurveTo(sx*w*.35,y+d*.02,sx*w*.15,y+d*.08,0,y+d*.07);ctx.closePath();ctx.fill();}
+  }
+  ctx.restore();
+}
 
 /* ---------- ترسیم ---------- */
-// تصویر را داخل مستطیل می‌نشاند: cover پر می‌کند، contain کامل نشان می‌دهد
 function fit(img,iw,ih,x,y,w,h,cover){
   const k=(cover?Math.max:Math.min)(w/iw,h/ih),dw=iw*k,dh=ih*k;
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
@@ -350,13 +507,14 @@ function fit(img,iw,ih,x,y,w,h,cover){
 function drawCam(x,y,w,h,split){
   let shape=$('shape').value;
   if(shape==='cut'&&segFailed)shape='rect';
-  if(shape==='cut'&&!hasMask)return;   // تا آماده شدن مدل، پس‌زمینه دیده نمی‌شود
+  if(shape==='cut'&&!hasMask)return;
   const useCut=shape==='cut';
   const img=useCut?person:cam,iw=useCut?person.width:cam.videoWidth,ih=useCut?person.height:cam.videoHeight;
   if(!iw)return;
+  lastBox={x,y,w,h,iw:cam.videoWidth||iw,ih:cam.videoHeight||ih,mirror:$('mirror').checked};
   ctx.save();
   ctx.globalAlpha=$('alpha').value/100;
-  ctx.filter=`brightness(${$('bright').value}%) saturate(${$('sat').value}%)`;
+  ctx.filter=`brightness(${$('bright').value}%) saturate(${$('sat').value}%) ${lookStr()}`;
   ctx.translate(x+w/2,y+h/2);
   if($('mirror').checked)ctx.scale(-1,1);
   if(!split&&shape!=='cut'){
@@ -373,16 +531,21 @@ function drawCam(x,y,w,h,split){
 }
 function render(){
   const W=stage.width,H=stage.height,mode=$('mode').value,vw=video.videoWidth,vh=video.videoHeight;
-  ctx.fillStyle=$('color').value;ctx.fillRect(0,0,W,H);
+  ctx.filter='none';ctx.fillStyle=$('color').value;ctx.fillRect(0,0,W,H);
   let box=[0,0,W,H],cbox=null;
   if(mode==='split'){box=[0,0,W,H/2];cbox=[0,H/2,W,H/2];}
   if(mode==='side'){box=[0,0,W/2,H];cbox=[W/2,0,W/2,H];}
+  if(!hasVideo){ // صحنه‌ی خالی: زمینه‌ی یخی
+    const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#f7fcff');g.addColorStop(1,'#bdebff');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  }
+  const allF=$('fxAll').checked&&look!=='neon'?lookStr():'none';
   if(hasVideo&&vw){
     if($('fill').value==='blur'){
       ctx.save();ctx.filter='blur(24px) brightness(55%)';fit(video,vw,vh,...box,true);ctx.restore();
     }
-    fit(video,vw,vh,...box,false);
+    ctx.save();ctx.filter=allF||'none';fit(video,vw,vh,...box,false);ctx.restore();
   }
+  lastBox=null;
   if(camOn&&cam.videoWidth){
     if(cbox)drawCam(...cbox,true);
     else{
@@ -390,11 +553,13 @@ function render(){
       const h=$('shape').value==='circle'?w:w*cam.videoHeight/cam.videoWidth;
       drawCam(pos.x*W-w/2,pos.y*H-h/2,w,h,false);
     }
+    drawAR();
   }
+  drawFx(W,H);
   const t=$('title').value.trim();
   if(t){
     const s=Math.round(Math.min(W,H)*.045);
-    ctx.save();ctx.font=`bold ${s}px Vazirmatn,Tahoma,sans-serif`;ctx.textAlign='center';ctx.direction='rtl';
+    ctx.save();ctx.font=`bold ${s}px Shabnam,Vazirmatn,Tahoma,sans-serif`;ctx.textAlign='center';ctx.direction='rtl';
     ctx.lineWidth=s/5;ctx.strokeStyle='#000a';ctx.fillStyle='#fff';ctx.lineJoin='round';
     ctx.strokeText(t,W/2,s*2);ctx.fillText(t,W/2,s*2);ctx.restore();
   }
@@ -404,9 +569,13 @@ function loop(now){
   requestAnimationFrame(loop);
   if(recorder&&recorder.state==='recording')recMs+=now-lastTick;
   lastTick=now;
-  if(recording())$('badge').textContent='● '+fmt(recMs/1000);
+  if(recording()){
+    $('badge').textContent='● '+fmt(recMs/1000);
+    const total=(video.duration||60)*1000,p=Math.min(1,recMs/Math.max(5000,total));
+    $('prg').style.strokeDashoffset=264*(1-p);
+  }
   if(now-lastDraw<1000/$('fps').value-4)return;
-  lastDraw=now;segment();render();
+  lastDraw=now;frameN++;segment();if(frameN%2===0)detectFace();render();
   if(analyser&&camOn){
     analyser.getByteTimeDomainData(samples);
     const peak=samples.reduce((m,v)=>Math.max(m,Math.abs(v-128)),0)/128;
@@ -420,14 +589,15 @@ function loop(now){
 /* ---------- ضبط ---------- */
 function ui(){
   const on=recording(),busy=on||starting;
-  $('play').disabled=!hasVideo||busy;
+  $('play').disabled=!hasVideo||starting;
   $('rec').disabled=starting||!(hasVideo&&camOn);
   $('rec').classList.toggle('on',on);
   $('pause').disabled=!on;
   $('pause').classList.toggle('paused',on&&recorder.state==='paused');
-  all('.lock,#file,#camBtn,#seek').forEach(e=>e.disabled=busy);
+  all('.lock,#file').forEach(e=>e.disabled=busy);
+  $('camBtn').disabled=busy;
   $('badge').classList.toggle('on',on);
-  if(!on)$('badge').textContent=hasVideo&&camOn?'آماده':!hasVideo?'ویدیو انتخاب کن':'دوربین را روشن کن';
+  if(!on){$('prg').style.strokeDashoffset=264;$('badge').textContent=hasVideo&&camOn?'آماده':!hasVideo?'ویدیو انتخاب کن':'دوربین را روشن کن';}
   $('start').hidden=hasVideo||camOn;
   $('size').disabled=$('mode').value!=='pip';
   sync();count();
@@ -443,7 +613,7 @@ async function startRec(){
   if(!window.MediaRecorder||!stage.captureStream)return say('این مرورگر ضبط را پشتیبانی نمی‌کند؛ کروم به‌روز را امتحان کن.');
   starting=true;ui();
   try{
-    audio();await video.play();video.pause();video.currentTime=0;   // باز کردن پخش در همان لمس
+    audio();await video.play();video.pause();video.currentTime=0;
     for(let n=+$('delay').value;n>0;n--){
       $('count').textContent=n;await new Promise(r=>setTimeout(r,1000));
       if(document.hidden)throw new Error('صفحه ترک شد');
@@ -456,7 +626,7 @@ async function startRec(){
     recorder.onstop=()=>{out.getTracks().forEach(t=>t.stop());finish();};
     await video.play();
     recorder.start(1000);
-    say('در حال ضبط… صفحه را ترک نکن.');
+    say('در حال ضبط… می‌توانی ویدیو را مکث کنی؛ ضبط ادامه دارد.');
     if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>wake=l).catch(()=>{});
   }catch(e){$('count').textContent='';say('ضبط شروع نشد: '+e.message);}
   starting=false;ui();
@@ -471,7 +641,7 @@ function finish(){
   el.className='take';
   el.innerHTML=`<video controls playsinline src="${url}"></video>
     <p class="hint">${ext.toUpperCase()} • ${(file.size/1e6).toFixed(1)} مگابایت • ${fmt(recMs/1000)}</p>
-    <div class="row"><a class="chip" style="justify-content:center" href="${url}" download="${file.name}">دانلود</a><button data-a="gal">گالری</button><button data-a="share">اشتراک</button><button data-a="del">حذف</button></div>`;
+    <div class="row"><a href="${url}" download="${file.name}">دانلود</a><button data-a="gal">گالری</button><button data-a="share">اشتراک</button><button data-a="del">حذف</button></div>`;
   el.querySelector('[data-a=gal]').onclick=()=>{if(parent!==window)parent.postMessage({type:'rx-save',name:file.name,file},'*');else say('برای ذخیره، دکمه‌ی دانلود را بزن.');};
   el.querySelector('[data-a=share]').onclick=()=>{
     if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});
@@ -479,8 +649,7 @@ function finish(){
   };
   el.querySelector('[data-a=del]').onclick=()=>{if(confirm('این ضبط حذف شود؟')){URL.revokeObjectURL(url);el.remove();count();}};
   $('takes').prepend(el);
-  say('ضبط آماده است؛ قبل از بستن صفحه دانلودش کن.'+($('format').value==='mp4'&&!mp4?' (مرورگر MP4 نداد)':''));
-  ui();openSheet('lib');closeSheet();showDone(file,url,el);
+  ui();closeSheet();showDone(file,url,el);
 }
 let curDone=null;
 function showDone(file,url,el){
@@ -495,7 +664,7 @@ $('doneSave').onclick=()=>{
 };
 addEventListener('message',e=>{
   const d=e.data;if(!d||d.type!=='rx-saved')return;
-  $('doneSave').textContent=d.ok?'ذخیره شد ✓':'ذخیره نشد؛ دوباره';$('doneSave').disabled=d.ok;
+  $('doneSave').textContent=d.ok?'ذخیره شد':'ذخیره نشد؛ دوباره';$('doneSave').disabled=d.ok;
   $('doneSt').textContent=d.ok?'ذخیره شد در: '+(d.path||'گالری'):'ذخیره‌ی ویدیو ممکن نشد. مجوز ذخیره‌سازی را بررسی کنید.';
   if(d.ok)setTimeout(hideDone,1800);
 });
@@ -509,6 +678,11 @@ $('pause').onclick=()=>{
   else{recorder.pause();video.pause();}
   ui();
 };
+$('exit').onclick=()=>{
+  if(recording()&&!confirm('ضبط در جریان است. خارج شوید؟'))return;
+  if(recording())try{recorder.onstop=null;recorder.stop();}catch(e){}
+  if(parent!==window)parent.postMessage({type:'rx-exit'},'*');else history.back();
+};
 
 /* ---------- رابط ---------- */
 const shapes={
@@ -519,7 +693,6 @@ const shapes={
   rect:'<rect x="4" y="5" width="16" height="14" rx="3"/>',
   circle:'<circle cx="12" cy="12" r="8"/>'
 };
-// هر لیست کشویی به دکمه‌های انتخابی تبدیل می‌شود
 all('select').forEach(sl=>{
   const g=document.createElement('div');g.className='seg';
   [...sl.options].forEach(o=>{
@@ -538,19 +711,18 @@ function sync(){
   }));
 }
 function count(){const n=$('takes').children.length;$('n').textContent=n||'';$('empty').hidden=!!n;}
-const wide=matchMedia('(min-width:860px)');
+const TITLES={layout:'چیدمان',camera:'چهره',audio:'صدا',record:'کیفیت',lib:'ضبط‌ها'};
 function openSheet(t){
   all('section').forEach(s=>s.classList.toggle('on',s.id===t));
-  all('nav button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);if(on)$('sheetTitle').textContent=b.querySelector('span').textContent;});
+  all('nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  $('sheetTitle').textContent=TITLES[t]||'';
   $('sheet').classList.add('open');document.body.classList.add('open');
 }
-function closeSheet(){$('sheet').classList.remove('open');document.body.classList.remove('open');all('nav button').forEach(b=>b.classList.remove('on'));}
-all('nav button').forEach(b=>b.onclick=()=>b.classList.contains('on')&&!wide.matches?closeSheet():openSheet(b.dataset.t));
+function closeSheet(){$('sheet').classList.remove('open');document.body.classList.remove('open');all('nav button[data-t]').forEach(b=>b.classList.remove('on'));}
+all('nav button[data-t]').forEach(b=>b.onclick=()=>b.classList.contains('on')?closeSheet():openSheet(b.dataset.t));
 $('close').onclick=closeSheet;
 all('[data-go]').forEach(b=>b.onclick=()=>$(b.dataset.go).click());
-new ResizeObserver(()=>document.documentElement.style.setProperty('--sh',$('sheet').offsetHeight+'px')).observe($('sheet'));
 
-// اسلایدرهای هر بخش: یک ردیف دکمه و فقط یک اسلایدر
 const fill=r=>{r.style.setProperty('--p',(r.value-r.min)/(r.max-r.min)*100+'%');const o=r.parentNode.querySelector('output');if(o)o.textContent=r.value;};
 all('section').forEach(sec=>{
   const rows=[...sec.querySelectorAll('.f')].filter(f=>f.querySelector('input[type=range]'));
@@ -588,7 +760,9 @@ stage.onpointermove=e=>{
   const old=pts.get(e.pointerId);if(!old||$('mode').value!=='pip')return;
   pts.set(e.pointerId,e);
   const b=stage.getBoundingClientRect(),clamp=v=>Math.min(1,Math.max(0,v));
-  if(pts.size===1){pos.x=clamp(pos.x+(e.clientX-old.clientX)/b.width);pos.y=clamp(pos.y+(e.clientY-old.clientY)/b.height);}
+  // بوم با object-fit:contain نمایش داده می‌شود؛ مساحت واقعی تصویر را حساب می‌کنیم
+  const s=Math.min(b.width/stage.width,b.height/stage.height),iw=stage.width*s,ih=stage.height*s;
+  if(pts.size===1){pos.x=clamp(pos.x+(e.clientX-old.clientX)/iw);pos.y=clamp(pos.y+(e.clientY-old.clientY)/ih);}
   else{
     const [p,q]=[...pts.values()],d=Math.hypot(p.clientX-q.clientX,p.clientY-q.clientY);
     if(pinch)$('size').value=Math.round($('size').value*d/pinch);
@@ -597,9 +771,8 @@ stage.onpointermove=e=>{
 };
 stage.onpointerup=stage.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0;save();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopRec();video.pause();}});
-addEventListener('beforeunload',e=>{if(recording()||$('takes').children.length)e.preventDefault();});
+addEventListener('beforeunload',e=>{if(recording())e.preventDefault();});
 
-if(wide.matches)openSheet('layout');
 setSize();ui();requestAnimationFrame(t=>{lastTick=t;loop(t);});
 </script>
 </body>
