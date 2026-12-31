@@ -17,6 +17,7 @@ import { notebooksView, notebookDetail, nbFilter, openNotebookEditor } from './v
 import { remindersView } from './views/reminders.js';
 import { settingsView, trashView, THEMES } from './views/settings.js';
 import { reactionView } from './views/reaction.js';
+import { sleepView } from './views/sleep.js';
 import { historyView } from './views/history.js';
 import { openEditor } from './views/editor.js';
 import { pickTime } from './ui/pickers.js';
@@ -35,9 +36,10 @@ const ROUTES = {
   trash: { v: trashView, tab: 'settings' },
   history: { v: historyView, tab: 'settings' },
   reaction: { v: reactionView, tab: 'reaction' },
+  sleep: { v: sleepView, tab: 'sleep' },
 };
-const TABS = [['home', 'کارها', 'home'], ['calendar', 'تقویم', 'calendar'], null, ['notebooks', 'دفترچه‌ها', 'book'], ['notes', 'یادداشت‌ها', 'edit'], ['reaction', 'ری‌اکشن', 'video']];
-const RAIL = [['home', 'خانه', 'home'], ['calendar', 'تقویم', 'calendar'], ['notebooks', 'دفترچه‌ها', 'book'], ['notes', 'یادداشت‌ها', 'edit'], ['reaction', 'ری‌اکشن', 'video'], ['reminders', 'یادآورها', 'bell'], ['settings', 'تنظیمات', 'settings']];
+const TABS = [['home', 'کارها', 'home'], ['calendar', 'تقویم', 'calendar'], null, ['notebooks', 'دفترچه', 'book'], ['notes', 'یادداشت', 'edit'], ['reaction', 'ری‌اکشن', 'video'], ['sleep', 'خاموشی', 'moon']];
+const RAIL = [['home', 'خانه', 'home'], ['calendar', 'تقویم', 'calendar'], ['notebooks', 'دفترچه‌ها', 'book'], ['notes', 'یادداشت‌ها', 'edit'], ['reaction', 'ری‌اکشن', 'video'], ['sleep', 'خاموشی', 'moon'], ['reminders', 'یادآورها', 'bell'], ['settings', 'تنظیمات', 'settings']];
 
 let cleanup = null;
 let curKey = '';
@@ -76,7 +78,7 @@ async function render({ keepScroll = false } = {}) {
   const token = ++renderToken;
   const { name, param } = route();
   const def = ROUTES[name];
-  document.documentElement.dataset.page = { notebook: 'notebooks', reminders: 'settings', trash: 'settings', history: 'settings' }[name] || name;
+  document.documentElement.dataset.page = { notebook: 'notebooks', sleep: 'settings', reminders: 'settings', trash: 'settings', history: 'settings' }[name] || name;
   const key = `${name}/${param}`;
   const sc = keepScroll && key === curKey ? $view.scrollTop : 0;
   const html = await def.v.render(param, { canInstall: !!installEvt });
@@ -346,6 +348,7 @@ function handleLaunch(raw) {
     else if (a === 'calendar') location.hash = '#/calendar';
     else if (a === 'reminders') location.hash = '#/reminders';
     else if (a === 'notes') location.hash = '#/notes';
+    else if (a === 'sleep') location.hash = '#/sleep';
   }, 500);
 }
 

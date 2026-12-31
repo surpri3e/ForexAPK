@@ -11,5 +11,6 @@ class BootReceiver : BroadcastReceiver() {
         Scheduler.scheduleAll(c)
         WidgetUpdater.updateAll(c)
         Weather.schedule(c)
+        SleepTimer.restore(c)
     }
 }

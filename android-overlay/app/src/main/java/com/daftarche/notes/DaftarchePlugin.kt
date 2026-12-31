@@ -434,4 +434,53 @@ class DaftarchePlugin : Plugin() {
             call.reject(e.message ?: "save failed")
         }
     }
+
+    // ---------- خاموشی (تایمر خواب) ----------
+    private fun sleepObj(): JSObject {
+        val o = JSObject()
+        val t = SleepTimer.endAt(context)
+        val (pa, ki, op) = SleepTimer.opts(context)
+        o.put("endAt", t); o.put("active", t > 0)
+        o.put("pause", pa); o.put("kill", ki); o.put("open", op)
+        o.put("overlay", SleepTimer.canOverlay(context))
+        o.put("exactAlarms", Scheduler.canExact(context))
+        o.put("notifications", Notifier.enabled(context))
+        return o
+    }
+
+    @PluginMethod
+    fun sleepState(call: PluginCall) { call.resolve(sleepObj()) }
+
+    @PluginMethod
+    fun sleepStart(call: PluginCall) {
+        val endAt = call.getLong("endAt") ?: 0L
+        if (endAt <= System.currentTimeMillis()) { call.reject("bad time"); return }
+        SleepTimer.start(context, endAt, call.getBoolean("pause", true) ?: true, call.getBoolean("kill", true) ?: true, call.getBoolean("open", true) ?: true)
+        call.resolve(sleepObj())
+    }
+
+    @PluginMethod
+    fun sleepCancel(call: PluginCall) { SleepTimer.cancel(context); call.resolve(sleepObj()) }
+
+    /** بستن برنامه‌های پس‌زمینه همین حالا (بدون تایمر) */
+    @PluginMethod
+    fun killApps(call: PluginCall) {
+        Thread {
+            val n = SleepTimer.killOthers(context)
+            try { Thread.sleep(1500) } catch (e: Exception) { }
+            SleepTimer.killOthers(context)
+            val o = JSObject(); o.put("count", n)
+            call.resolve(o)
+        }.start()
+    }
+
+    @PluginMethod
+    fun openOverlaySettings(call: PluginCall) {
+        launch(call, Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + context.packageName)))
+    }
+
+    @PluginMethod
+    fun openStorageSettings(call: PluginCall) {
+        launch(call, Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS))
+    }
 }

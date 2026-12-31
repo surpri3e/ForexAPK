@@ -70,3 +70,12 @@ export async function appPlugin() {
     getLaunchUrl: () => (p.getLaunchUrl ? p.getLaunchUrl() : Promise.resolve(null)),
   };
 }
+
+/* خاموشی: تایمر خواب (توقف پخش + بستن برنامه‌ها) */
+const none = { endAt: 0, active: false, pause: true, kill: true, open: true, overlay: false };
+export const sleepState = () => (plug ? safe(() => plug.sleepState(), none) : Promise.resolve(none));
+export const sleepStart = (o) => (plug ? safe(() => plug.sleepStart(o), null) : Promise.resolve(null));
+export const sleepCancel = () => (plug ? safe(() => plug.sleepCancel(), none) : Promise.resolve(none));
+export const killApps = () => (plug ? safe(() => plug.killApps(), { count: 0 }) : Promise.resolve({ count: 0 }));
+export const openOverlaySettings = () => safe(() => plug.openOverlaySettings(), null);
+export const openStorageSettings = () => safe(() => plug.openStorageSettings(), null);
