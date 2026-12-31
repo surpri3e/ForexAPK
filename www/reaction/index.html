@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0e17">
+<meta name="theme-color" content="#f7fcff">
 <meta name="description" content="استودیوی ضبط ویدیوی ری‌اکشن در مرورگر، بدون آپلود فایل">
 <title>استودیو ری‌اکشن</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23151a29'/><circle cx='16' cy='16' r='7' fill='%23ff3d60'/></svg>">
 <style>
 @font-face{font-family:Shabnam;src:url(../fonts/Shabnam-Regular.ttf);font-weight:100 450}@font-face{font-family:Shabnam;src:url(../fonts/Shabnam-Bold.ttf);font-weight:451 900}
-:root{color-scheme:dark;--ink:#f5f6f8;--mute:#8d93a1;--sheet:#121419;--chip:#1e2128;--line:#2b2f38;--acc:#ff3b55}
+:root{color-scheme:light;--ink:#183b55;--mute:#64849a;--sheet:#ffffff;--chip:#eaf7ff;--line:#bdebff;--acc:#35a9e8;--rec:#e5566d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:#000;color:var(--ink);font:13px/1.7 Shabnam,Vazirmatn,Tahoma,sans-serif}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(180deg,#f7fcff,#eaf7ff);color:var(--ink);font:13px/1.7 Shabnam,Vazirmatn,Tahoma,sans-serif}
 button,.chip,select,input{font:inherit;color:inherit}
 button,.chip{border:0;background:var(--chip);cursor:pointer;border-radius:99px;padding:6px 14px}
 button:disabled,select:disabled,.off{opacity:.35;pointer-events:none}
@@ -20,36 +20,36 @@ header{display:flex;gap:8px;align-items:center;justify-content:space-between;pad
 .chip{display:flex;gap:6px;align-items:center}
 .chip svg{width:18px;height:18px}
 #badge{font-variant-numeric:tabular-nums;color:var(--mute);padding:4px 12px;border-radius:99px}
-#badge.on{background:var(--acc);color:#fff}
+#badge.on{background:var(--rec);color:#fff}
 .view{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 8px}
 .wrap{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
-#stage{max-width:100%;max-height:100%;border-radius:18px;background:#0c0d10;touch-action:none;cursor:grab}
-#count{position:absolute;inset:0;display:grid;place-items:center;font-size:110px;font-weight:800;text-shadow:0 4px 24px #000;pointer-events:none}
-#msg{position:absolute;top:8px;left:8px;right:8px;margin:auto;width:fit-content;max-width:92%;text-align:center;background:#000b;border-radius:14px;padding:5px 12px;pointer-events:none;transition:opacity .4s}
+#stage{max-width:100%;max-height:100%;border-radius:18px;background:#d9effb;box-shadow:0 10px 30px -14px rgba(53,169,232,.55);touch-action:none;cursor:grab}
+#count{position:absolute;inset:0;display:grid;place-items:center;font-size:110px;font-weight:800;color:#fff;text-shadow:0 4px 24px rgba(24,59,85,.7);pointer-events:none}
+#msg{position:absolute;top:8px;left:8px;right:8px;margin:auto;width:fit-content;max-width:92%;text-align:center;background:rgba(255,255,255,.92);color:var(--ink);box-shadow:0 4px 16px -8px rgba(53,169,232,.6);border-radius:14px;padding:5px 12px;pointer-events:none;transition:opacity .4s}
 #msg:empty,#msg.gone{opacity:0}
 .seek{display:flex;gap:8px;align-items:center;direction:ltr;color:var(--mute);font-size:11px;padding:2px 6px}
 .shutter{display:flex;justify-content:center;align-items:center;gap:36px;padding:6px 0}
 .round{width:48px;height:48px;padding:0;display:grid;place-items:center}
-#rec{width:72px;height:72px;padding:0;background:none;border:4px solid #fff;display:grid;place-items:center}
-#rec i{width:54px;height:54px;border-radius:50%;background:var(--acc);transition:.2s}
+#rec{width:72px;height:72px;padding:0;background:#fff;border:4px solid var(--acc);display:grid;place-items:center}
+#rec i{width:54px;height:54px;border-radius:50%;background:var(--rec);transition:.2s}
 #rec.on i{width:28px;height:28px;border-radius:7px}
 .ic-pause,#play.playing .ic-play,#pause .ic-go,#pause.paused .ic-hold{display:none}
 #play.playing .ic-pause,#pause.paused .ic-go{display:block}
-nav{display:grid;grid-template-columns:repeat(5,1fr);padding:4px 4px calc(6px + env(safe-area-inset-bottom));background:var(--sheet)}
+nav{display:grid;grid-template-columns:repeat(5,1fr);padding:4px 4px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.95);border-top:1px solid var(--line)}
 nav button{background:none;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute);border-radius:12px;padding:5px 0;font-size:11px;position:relative}
 nav button.on{color:var(--acc)}
 #n{position:absolute;top:0;right:calc(50% - 20px);background:var(--acc);color:#fff;border-radius:99px;font-size:10px;padding:0 5px}
 #n:empty{display:none}
-#sheet{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));overflow:auto;background:var(--sheet);border-radius:22px 22px 0 0;border-top:1px solid var(--line);padding:0 16px 16px;transform:translateY(130%);visibility:hidden;transition:.25s;z-index:5}
+#sheet{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));overflow:auto;background:rgba(255,255,255,.97);border-radius:22px 22px 0 0;border-top:1px solid var(--line);box-shadow:0 -14px 30px -18px rgba(53,169,232,.5);padding:0 16px 16px;transform:translateY(130%);visibility:hidden;transition:.25s;z-index:5}
 #sheet.open{transform:none;visibility:visible}
 .head{position:sticky;top:0;background:var(--sheet);display:flex;justify-content:space-between;align-items:center;padding:10px 0;z-index:1}
 .head b{font-size:15px}
 section{display:none}section.on{display:block}
-.f{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:center;margin-top:12px;color:#c9cdd6}
+.f{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:center;margin-top:12px;color:var(--mute)}
 select{display:none}
 .seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .seg button{flex:1 0 auto;border-radius:12px;border:1.5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 11px;white-space:nowrap}
-.seg button[aria-pressed=true]{border-color:var(--acc);background:#ff3b5522;color:#fff}
+.seg button[aria-pressed=true]{border-color:var(--acc);background:#35a9e822;color:var(--ink)}
 .seg svg{width:30px;height:30px}
 input[type=checkbox]{appearance:none;width:44px;height:26px;border-radius:99px;background:var(--line);position:relative;margin:0;justify-self:end;cursor:pointer}
 input[type=checkbox]::after{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
@@ -67,7 +67,7 @@ input[type=color]{width:44px;height:32px;background:none;border:0;justify-self:e
 .meter i{display:block;height:100%;width:0;background:#35d39a}
 .hint{color:var(--mute);font-size:12px;margin:12px 0 0}
 .take{margin-bottom:16px}
-.take video{width:100%;max-height:30dvh;background:#000;border-radius:14px}
+.take video{width:100%;max-height:30dvh;background:#183b55;border-radius:14px}
 .take a{text-decoration:none}
 .hidden{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;top:0;left:0}
 @media(max-width:859px){body.open .seek,body.open .shutter{display:none}}
@@ -85,7 +85,7 @@ label.f:has(input[type=checkbox]),label.f:has(input[type=color]){flex-direction:
 .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
 .seg.small{background:none;padding:0;gap:6px}
 .seg.small button{flex:0 0 auto;background:var(--chip);border-radius:99px;padding:5px 14px}
-.seg.small button[aria-pressed=true]{background:#fff;color:#000}
+.seg.small button[aria-pressed=true]{background:var(--acc);color:#fff}
 .adj{margin:0 0 14px}
 .slide{display:flex;direction:ltr;align-items:center;gap:10px;margin-top:10px}
 .slide[hidden],#start[hidden],#retry[hidden]{display:none}
@@ -93,7 +93,7 @@ label.f:has(input[type=checkbox]),label.f:has(input[type=color]){flex-direction:
 .slide button{width:34px;height:34px;padding:0;border-radius:50%}
 .slide input[type=range]{flex:1;height:40px}
 .slide input[type=range]::-webkit-slider-runnable-track{height:8px;background:linear-gradient(90deg,var(--acc) var(--p),var(--line) var(--p))}
-.slide input[type=range]::-webkit-slider-thumb{width:26px;height:26px;margin-top:-9px;border:0;box-shadow:0 1px 8px #000a}
+.slide input[type=range]::-webkit-slider-thumb{width:26px;height:26px;margin-top:-9px;border:0;box-shadow:0 1px 8px rgba(24,59,85,.35)}
 .slide input[type=range]::-moz-range-progress{height:8px;background:var(--acc)}
 #start{position:absolute;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 #start b{font-size:20px}#start span{color:var(--mute)}
@@ -105,6 +105,16 @@ label.f:has(input[type=checkbox]),label.f:has(input[type=color]){flex-direction:
 #sheet{height:auto;max-height:44dvh}
 body.open .view{padding-bottom:var(--sh)}
 }
+#done{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(24,59,85,.45)}
+#done.on{display:flex}
+#done .box{width:min(100%,460px);background:#fff;border-radius:26px 26px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -20px 40px -20px rgba(24,59,85,.5);animation:up .3s cubic-bezier(.2,.9,.3,1)}
+#done h3{margin:0 0 4px;font-size:16px}
+#done video{width:100%;max-height:42dvh;background:#183b55;border-radius:16px;margin:8px 0}
+#done .st{min-height:20px;color:var(--mute);font-size:12px;margin:0 0 6px}
+#done .row button{padding:11px 10px;border-radius:14px}
+#done .row .pri{background:var(--acc);color:#fff;font-weight:700}
+#done .row .del{background:#fdecef;color:var(--rec)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
 </style>
 </head>
 <body>
@@ -175,6 +185,7 @@ body.open .view{padding-bottom:var(--sh)}
 </section>
 <section id="lib"><div id="takes"></div><p class="hint" id="empty">هنوز ضبطی نداری.</p></section>
 </div>
+<div id="done" role="dialog" aria-modal="true" aria-label="ضبط تمام شد"><div class="box"><h3>ضبط شما آماده است</h3><video id="doneVid" controls playsinline></video><p class="st" id="doneSt"></p><div class="row"><button class="pri" id="doneSave">ذخیره در گالری</button><button id="doneShare">اشتراک</button><button class="del" id="doneDel">حذف</button></div></div></div>
 <video id="video" class="hidden" playsinline></video>
 <video id="cam" class="hidden" playsinline muted></video>
 
@@ -469,8 +480,28 @@ function finish(){
   el.querySelector('[data-a=del]').onclick=()=>{if(confirm('این ضبط حذف شود؟')){URL.revokeObjectURL(url);el.remove();count();}};
   $('takes').prepend(el);
   say('ضبط آماده است؛ قبل از بستن صفحه دانلودش کن.'+($('format').value==='mp4'&&!mp4?' (مرورگر MP4 نداد)':''));
-  ui();openSheet('lib');
+  ui();openSheet('lib');closeSheet();showDone(file,url,el);
 }
+let curDone=null;
+function showDone(file,url,el){
+  curDone={file,url,el};$('doneVid').src=url;$('doneSt').textContent=(file.size/1e6).toFixed(1)+' مگابایت • '+file.name.split('.').pop().toUpperCase()+' • پوشه‌ی ذخیره: Movies/Daftarche';
+  $('doneSave').disabled=false;$('doneSave').textContent='ذخیره در گالری';$('done').classList.add('on');
+}
+function hideDone(){$('done').classList.remove('on');$('doneVid').pause();}
+$('doneSave').onclick=()=>{
+  if(!curDone)return;
+  if(parent!==window){$('doneSave').disabled=true;$('doneSave').textContent='در حال ذخیره…';parent.postMessage({type:'rx-save',name:curDone.file.name,file:curDone.file},'*');}
+  else{const a=document.createElement('a');a.href=curDone.url;a.download=curDone.file.name;a.click();$('doneSt').textContent='دانلود شروع شد.';}
+};
+addEventListener('message',e=>{
+  const d=e.data;if(!d||d.type!=='rx-saved')return;
+  $('doneSave').textContent=d.ok?'ذخیره شد ✓':'ذخیره نشد؛ دوباره';$('doneSave').disabled=d.ok;
+  $('doneSt').textContent=d.ok?'ذخیره شد در: '+(d.path||'گالری'):'ذخیره‌ی ویدیو ممکن نشد. مجوز ذخیره‌سازی را بررسی کنید.';
+  if(d.ok)setTimeout(hideDone,1800);
+});
+$('doneShare').onclick=()=>{if(curDone&&navigator.canShare&&navigator.canShare({files:[curDone.file]}))navigator.share({files:[curDone.file]}).catch(()=>{});else say('اشتراک در این دستگاه ممکن نیست؛ ذخیره را بزنید.');};
+$('doneDel').onclick=()=>{if(!curDone)return;if(!confirm('این ضبط حذف شود؟'))return;URL.revokeObjectURL(curDone.url);curDone.el.remove();curDone=null;count();hideDone();};
+$('done').onclick=e=>{if(e.target===$('done'))hideDone();};
 $('rec').onclick=()=>recording()?stopRec():startRec();
 $('pause').onclick=()=>{
   if(!recording())return;

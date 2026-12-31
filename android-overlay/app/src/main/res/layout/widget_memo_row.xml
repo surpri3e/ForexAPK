@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/m_root" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/widget_card" android:layoutDirection="rtl" android:gravity="center_vertical" android:minHeight="56dp" android:orientation="horizontal" android:padding="10dp">
-    <LinearLayout android:id="@+id/m_bar" android:layout_width="4dp" android:layout_height="30dp" android:layout_marginEnd="9dp" android:background="#35A9E8" android:orientation="vertical" />
-    <TextView style="@style/WTxt" android:id="@+id/m_title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:maxLines="2" android:textColor="#183B55" android:textSize="13sp" android:textStyle="bold" />
+    <LinearLayout android:id="@+id/m_bar" android:layout_width="4dp" android:layout_height="30dp" android:layout_marginEnd="9dp" android:background="#FFFFFF" android:orientation="vertical" />
+    <TextView style="@style/WTxt" android:id="@+id/m_title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:maxLines="2" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" />
     <ImageView android:id="@+id/m_pin" android:layout_width="14dp" android:layout_height="14dp" android:layout_marginStart="4dp" android:src="@drawable/ic_pin_on" android:visibility="gone" />
 </LinearLayout>

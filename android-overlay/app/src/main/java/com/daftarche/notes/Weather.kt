@@ -266,8 +266,17 @@ object Weather {
         val jTxt = o?.optString("j")?.takeIf { it.isNotEmpty() } ?: Fmt.dayMonth(now)
         v.setTextViewText(R.id.cal_j, jTxt)
         val iso = o?.optString("d")?.takeIf { it.isNotEmpty() } ?: SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(now))
-        v.setTextViewText(R.id.cal_g, gregFa(iso))
-        v.setTextViewText(R.id.cal_h, o?.optString("h")?.takeIf { it.isNotEmpty() } ?: "—")
+        fun opt(k: String): String = o?.optString(k) ?: ""
+        val gp = iso.split("-")
+        val gNum = opt("gn").ifEmpty { Fmt.fa(iso.replace("-", "/")) }
+        val gName = opt("gm").ifEmpty { try { GMONTHS[gp[1].toInt() - 1] } catch (e: Exception) { "" } }
+        val gIdx = opt("gi").ifEmpty { try { Fmt.fa(gp[1].toInt().toString()) } catch (e: Exception) { "" } }
+        v.setTextViewText(R.id.cal_sv, opt("sn").ifEmpty { "—" })
+        v.setTextViewText(R.id.cal_sn, if (opt("sm").isEmpty()) "" else opt("sm") + " · ماه " + opt("si"))
+        v.setTextViewText(R.id.cal_g, gNum)
+        v.setTextViewText(R.id.cal_gn, if (gName.isEmpty()) "" else "$gName · ماه $gIdx")
+        v.setTextViewText(R.id.cal_h, opt("hn").ifEmpty { o?.optString("h")?.takeIf { it.isNotEmpty() } ?: "—" })
+        v.setTextViewText(R.id.cal_hn, if (opt("hm").isEmpty()) "" else opt("hm") + " · ماه " + opt("hi"))
         val hol = o?.optString("hol") ?: ""
         val ev = o?.optString("ev") ?: ""
         val off = o?.optBoolean("off") ?: false

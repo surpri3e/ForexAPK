@@ -222,3 +222,5 @@
 /* ===== ری‌اکشن (آزمایشی) ===== */
 .rxv { padding-bottom: 0; }
 .rx-frame { display: block; width: calc(100% - 24px); margin: 4px 12px 0; height: calc(100dvh - 190px); border: 0; border-radius: 18px; background: #000; }
+[data-theme='frost'] .dock-in { grid-template-columns: 1fr 1fr 78px 1fr 1fr 1fr; padding: 0 6px; }
+[data-theme='frost'] .dk { font-size: 10px; }

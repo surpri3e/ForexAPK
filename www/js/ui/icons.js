@@ -38,6 +38,7 @@ const P = {
   restore: '<path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/>',
   quill: '<path d="M20 4c-7 0-12 4.5-13.5 10.5L5 20l5.5-1.5C16.5 17 20 11.5 20 4zM5 20l7-7"/>',
   crown: '<path d="M4 18.5h16M4.5 17 3.5 8l5 4.5L12 6l3.5 6.5 5-4.5-1 9z"/>',
+  video: '<rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10.5l5-3v9l-5-3z"/>',
   play: '<path d="M8 5.5v13l11-6.5z"/>',
   pause: '<path d="M8 5.5v13M16 5.5v13"/>',
   reset: '<path d="M4 12a8 8 0 1 1 2.4 5.7M4 18.5V13h5.5"/>',

@@ -2,7 +2,7 @@
 import { state, getNote, saveNote, getNotebook, newNote, logEvent } from './store.js';
 import { agendaRange, fireTimes, isDone, subProgress, setDone, isLive } from './agenda.js';
 import { addDays, todayISO, jParts, MONTHS, WEEKDAYS, weekdayIdx } from './jalali.js';
-import { dayInfo, gregText } from './holidays.js';
+import { dayInfo, gregText, HIJRI_MONTHS } from './holidays.js';
 import { fa, debounce } from './util.js';
 import { isNative, syncNative, pullOps } from './native.js';
 import { prayerSnapshot } from './prayer.js';
@@ -50,12 +50,14 @@ export function buildSnapshot() {
       last: t.repeat !== 'none' && lastOf[t.noteId] === t.key,
     };
   });
+  const GM = ['ژانویه', 'فوریه', 'مارس', 'آوریل', 'مه', 'ژوئن', 'ژوئیه', 'اوت', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر'];
+  const p2 = (n) => String(n).padStart(2, '0');
   const cal = [];
   for (let i = -1; i <= 30; i++) {
     const d = addDays(today, i);
     const j = jParts(d);
     const di = dayInfo(d);
-    cal.push({ d, w: WEEKDAYS[weekdayIdx(d)], j: `${fa(j.jd)} ${MONTHS[j.jm - 1]} ${fa(j.jy)}`, g: gregText(d), h: fa(di.hijriText), hol: di.holidays.join('، '), ev: di.events.join('، '), off: di.off });
+    cal.push({ d, w: WEEKDAYS[weekdayIdx(d)], j: `${fa(j.jd)} ${MONTHS[j.jm - 1]} ${fa(j.jy)}`, g: gregText(d), h: fa(di.hijriText), sn: fa(`${j.jy}/${p2(j.jm)}/${p2(j.jd)}`), sm: MONTHS[j.jm - 1], si: fa(j.jm), gn: fa(d.replaceAll('-', '/')), gm: GM[+d.slice(5, 7) - 1], gi: fa(+d.slice(5, 7)), hn: di.hijri ? fa(`${di.hijri.y}/${p2(di.hijri.m)}/${p2(di.hijri.d)}`) : '', hm: di.hijri ? HIJRI_MONTHS[di.hijri.m - 1] : '', hi: di.hijri ? fa(di.hijri.m) : '', hol: di.holidays.join('، '), ev: di.events.join('، '), off: di.off });
   }
   const memos = state.notes
     .filter((n) => n.kind === 'memo' && !n.deleted)

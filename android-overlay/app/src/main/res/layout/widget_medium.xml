@@ -4,11 +4,11 @@
 <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layoutDirection="rtl" android:orientation="vertical" android:padding="12dp">
     <LinearLayout android:id="@+id/w_head" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-            <TextView style="@style/WTxt" android:id="@+id/w_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#183B55" android:textSize="16sp" android:textStyle="bold" android:singleLine="true" />
-            <TextView style="@style/WTxt" android:id="@+id/w_weekday" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#1B86C4" android:textSize="11sp" android:singleLine="true" />
+            <TextView style="@style/WTxt" android:id="@+id/w_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" android:singleLine="true" />
+            <TextView style="@style/WTxt" android:id="@+id/w_weekday" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#BDEBFF" android:textSize="11sp" android:singleLine="true" />
         </LinearLayout>
-        <TextView style="@style/WTxt" android:id="@+id/w_range" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#183B55" android:textSize="11sp" android:background="@drawable/widget_chip" android:paddingStart="9dp" android:paddingEnd="9dp" android:paddingTop="3dp" android:paddingBottom="3dp" />
-        <TextView style="@style/WTxt" android:id="@+id/w_pct" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#1B86C4" android:textSize="12sp" android:textStyle="bold" android:layout_marginStart="6dp" />
+        <TextView style="@style/WTxt" android:id="@+id/w_range" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="11sp" android:background="@drawable/widget_chip" android:paddingStart="9dp" android:paddingEnd="9dp" android:paddingTop="3dp" android:paddingBottom="3dp" />
+        <TextView style="@style/WTxt" android:id="@+id/w_pct" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#BDEBFF" android:textSize="12sp" android:textStyle="bold" android:layout_marginStart="6dp" />
         <ImageView android:id="@+id/w_del" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginStart="4dp" android:padding="6dp" android:src="@drawable/ic_trash" />
     <ImageView android:id="@+id/w_eye" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginStart="4dp" android:padding="6dp" android:src="@drawable/ic_eye" />
         <ImageView android:id="@+id/w_edit" android:layout_width="36dp" android:layout_height="36dp" android:padding="6dp" android:src="@drawable/ic_edit" />
@@ -17,7 +17,7 @@
     <ProgressBar android:id="@+id/w_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="6dp" android:layout_marginBottom="6dp" android:max="100" android:progressDrawable="@drawable/widget_progress" />
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <GridView android:id="@+id/w_list" android:layout_width="match_parent" android:layout_height="match_parent" android:horizontalSpacing="6dp" android:verticalSpacing="6dp" android:numColumns="2" android:scrollbars="none" android:paddingBottom="12dp" android:clipToPadding="true" android:listSelector="@android:color/transparent" />
-        <TextView style="@style/WTxt" android:id="@+id/w_empty" android:layout_width="match_parent" android:layout_height="match_parent" android:textColor="#64849A" android:textSize="13sp" android:gravity="center" android:text="برنامه‌ای در این بازه نیست" android:visibility="gone" />
+        <TextView style="@style/WTxt" android:id="@+id/w_empty" android:layout_width="match_parent" android:layout_height="match_parent" android:textColor="#DCEFFB" android:textSize="13sp" android:gravity="center" android:text="برنامه‌ای در این بازه نیست" android:visibility="gone" />
     </FrameLayout>
 </LinearLayout>
 </FrameLayout>

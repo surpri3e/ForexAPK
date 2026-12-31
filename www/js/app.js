@@ -34,10 +34,10 @@ const ROUTES = {
   settings: { v: settingsView, tab: 'settings' },
   trash: { v: trashView, tab: 'settings' },
   history: { v: historyView, tab: 'settings' },
-  reaction: { v: reactionView, tab: 'settings' },
+  reaction: { v: reactionView, tab: 'reaction' },
 };
-const TABS = [['home', 'کارها', 'home'], ['calendar', 'تقویم', 'calendar'], null, ['notebooks', 'دفترچه‌ها', 'book'], ['notes', 'یادداشت‌ها', 'edit']];
-const RAIL = [['home', 'خانه', 'home'], ['calendar', 'تقویم', 'calendar'], ['notebooks', 'دفترچه‌ها', 'book'], ['notes', 'یادداشت‌ها', 'edit'], ['reminders', 'یادآورها', 'bell'], ['settings', 'تنظیمات', 'settings']];
+const TABS = [['home', 'کارها', 'home'], ['calendar', 'تقویم', 'calendar'], null, ['notebooks', 'دفترچه‌ها', 'book'], ['notes', 'یادداشت‌ها', 'edit'], ['reaction', 'ری‌اکشن', 'video']];
+const RAIL = [['home', 'خانه', 'home'], ['calendar', 'تقویم', 'calendar'], ['notebooks', 'دفترچه‌ها', 'book'], ['notes', 'یادداشت‌ها', 'edit'], ['reaction', 'ری‌اکشن', 'video'], ['reminders', 'یادآورها', 'bell'], ['settings', 'تنظیمات', 'settings']];
 
 let cleanup = null;
 let curKey = '';

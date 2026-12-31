@@ -9,7 +9,7 @@ import { isNative } from '../core/native.js';
 import { soundName } from '../core/sounds.js';
 import { cityById } from '../core/weather.js';
 
-export const APP_VERSION = '۱٫۹٫۶';
+export const APP_VERSION = '۱٫۹٫۷';
 
 export const THEMES = [
   { id: 'frost', n: 'یخی', c: ['#f7fcff', '#35a9e8', '#bdebff'] },
@@ -59,8 +59,6 @@ export const settingsView = {
       ${group('پشتیبان', 'archive', `
         ${row('پشتیبان‌گیری و بازیابی', s.lastBackup ? 'آخرین پشتیبان: ' + fmtTime(s.lastBackup) : 'پیش از حذف یا نصب دوباره‌ی برنامه پشتیبان بگیرید', `<button class="btn sm primary" data-act="backup">باز کردن</button>`)}
         ${canInstall ? row('نصب برنامه', 'افزودن به صفحه‌ی اصلی گوشی', `<button class="btn primary sm" data-act="install">نصب</button>`) : ''}`)}
-
-      ${group('آزمایشگاه', 'play', row('ری‌اکشن ویدیو (آزمایشی)', 'ضبط چهره‌ی شما با حذف پس‌زمینه روی یک ویدیو', `<a class="btn sm primary" href="#/reaction">باز کردن</a>`))}
 
       ${group('درباره', 'info', `
         ${row('دفترچه', `نسخه ${APP_VERSION}`, `<span class="ver-badge">${icon('shield')}آفلاین</span>`)}
