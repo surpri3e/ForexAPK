@@ -16,6 +16,7 @@ import { setHijriShift } from './core/holidays.js';
 import { notebooksView, notebookDetail, nbFilter, openNotebookEditor } from './views/notebooks.js';
 import { remindersView } from './views/reminders.js';
 import { settingsView, trashView, THEMES } from './views/settings.js';
+import { reactionView } from './views/reaction.js';
 import { historyView } from './views/history.js';
 import { openEditor } from './views/editor.js';
 import { pickTime } from './ui/pickers.js';
@@ -33,6 +34,7 @@ const ROUTES = {
   settings: { v: settingsView, tab: 'settings' },
   trash: { v: trashView, tab: 'settings' },
   history: { v: historyView, tab: 'settings' },
+  reaction: { v: reactionView, tab: 'settings' },
 };
 const TABS = [['home', 'کارها', 'home'], ['calendar', 'تقویم', 'calendar'], null, ['notebooks', 'دفترچه‌ها', 'book'], ['notes', 'یادداشت‌ها', 'edit']];
 const RAIL = [['home', 'خانه', 'home'], ['calendar', 'تقویم', 'calendar'], ['notebooks', 'دفترچه‌ها', 'book'], ['notes', 'یادداشت‌ها', 'edit'], ['reminders', 'یادآورها', 'bell'], ['settings', 'تنظیمات', 'settings']];

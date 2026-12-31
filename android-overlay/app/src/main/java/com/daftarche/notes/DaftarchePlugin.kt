@@ -394,4 +394,44 @@ class DaftarchePlugin : Plugin() {
             call.reject(e.message ?: "save failed")
         }
     }
+
+    /** ذخیره‌ی ویدیوی ضبط‌شده (base64) در «Movies/Daftarche» تا در گالری دیده شود */
+    @PluginMethod
+    fun saveMedia(call: PluginCall) {
+        val name = call.getString("name") ?: "reaction.mp4"
+        val b64 = call.getString("data") ?: ""
+        val mime = call.getString("mime") ?: "video/mp4"
+        try {
+            val bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT)
+            val shown: String
+            if (Build.VERSION.SDK_INT >= 29) {
+                val values = ContentValues()
+                values.put(MediaStore.Video.Media.DISPLAY_NAME, name)
+                values.put(MediaStore.Video.Media.MIME_TYPE, mime)
+                values.put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Daftarche")
+                values.put(MediaStore.Video.Media.IS_PENDING, 1)
+                val resolver = context.contentResolver
+                val uri = resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
+                if (uri == null) {
+                    call.reject("cannot create file")
+                    return
+                }
+                resolver.openOutputStream(uri)?.use { it.write(bytes) }
+                values.clear()
+                values.put(MediaStore.Video.Media.IS_PENDING, 0)
+                resolver.update(uri, values, null, null)
+                shown = "Movies/Daftarche/$name"
+            } else {
+                val dir = context.getExternalFilesDir(Environment.DIRECTORY_MOVIES) ?: context.filesDir
+                val f = File(dir, name)
+                f.writeBytes(bytes)
+                shown = f.absolutePath
+            }
+            val o = JSObject()
+            o.put("path", shown)
+            call.resolve(o)
+        } catch (e: Exception) {
+            call.reject(e.message ?: "save failed")
+        }
+    }
 }

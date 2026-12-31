@@ -59,6 +59,8 @@ export const setBars = (hex, lightIcons) => (plug ? safe(() => plug.setBars({ co
 /** ذخیره‌ی فایل در پوشه‌ی «دانلودها» (در وب‌ویو اندروید دانلود Blob کار نمی‌کند) */
 export const saveFileNative = (name, text, mime = 'application/json') => (plug ? safe(() => plug.saveFile({ name, data: text, mime }), null) : null);
 
+export const saveMediaNative = (name, b64, mime = 'video/mp4') => (plug ? safe(() => plug.saveMedia({ name, data: b64, mime }), null) : null);
+
 // پلاگین را داخل شیء ساده می‌پیچیم تا await روی پروکسی مشکل نسازد
 export async function appPlugin() {
   const p = getPlugin('App');

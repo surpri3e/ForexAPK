@@ -218,3 +218,7 @@
 [data-theme='frost'] .layer.drawer .panel { background: linear-gradient(180deg, rgba(234, 247, 255, .7) 0%, rgba(247, 252, 255, .93) 45%, #fff 100%), url(../assets/images/bg_menu.webp) center top / cover no-repeat; }
 [data-theme='frost'] .dr-head { background: transparent; }
 [data-theme='frost'] #ambient { display: none; }
+
+/* ===== ری‌اکشن (آزمایشی) ===== */
+.rxv { padding-bottom: 0; }
+.rx-frame { display: block; width: calc(100% - 24px); margin: 4px 12px 0; height: calc(100dvh - 190px); border: 0; border-radius: 18px; background: #000; }
