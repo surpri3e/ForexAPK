@@ -222,7 +222,7 @@
 /* ===== ری‌اکشن (آزمایشی) ===== */
 .rx-full { position: fixed; inset: 0; z-index: 60; background: #f7fcff; }
 .rx-frame { display: block; width: 100%; height: 100%; border: 0; background: #f7fcff; }
-[data-page='reaction'] #dock, [data-page='reaction'] #rail { display: none !important; }
+[data-page='reaction'] #dock, [data-page='reaction'] #rail, [data-page='sabnevis'] #dock, [data-page='sabnevis'] #rail { display: none !important; }
 [data-theme='frost'] .dock-in { grid-template-columns: 1fr 1fr 66px 1fr 1fr 1fr 1fr; padding: 0 4px; }
 [data-theme='frost'] .dk { font-size: 10px; }
 
@@ -278,7 +278,7 @@
 .mo-ic { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 20px; background: linear-gradient(145deg, #eaf7ff, #bdebff); color: var(--accent-3); box-shadow: inset 0 0 0 1px rgba(53,169,232,.2), 0 10px 18px -14px rgba(53,169,232,.8); transition: transform .2s var(--spring); }
 .mo-ic .i { width: 26px; height: 26px; }
 .mo-tile:active .mo-ic { transform: scale(.92); }
-[data-page='reaction'] #more { display: none; }
+[data-page='reaction'] #more, [data-page='sabnevis'] #more { display: none; }
 /* کم‌مصرف: انیمیشن‌های بی‌پایان بعد از یک دور می‌ایستند (ورودی‌ها و محتوا همیشه کامل نمایش داده می‌شوند) */
 html.bg *, html.bg *::before, html.bg *::after, html.calm *, html.calm *::before, html.calm *::after { animation-iteration-count: 1 !important; }
 html.calm .slv .sl-arc { transition: none; }

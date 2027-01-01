@@ -4,7 +4,7 @@ import { join, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 
 const root = new URL('../www/', import.meta.url).pathname;
-const skip = new Set(['sw.js']);
+const skip = new Set(['sw.js', 'sabnevis/fonts/AppleEmoji.ttf']); // فونت ایموجی سنگین است؛ در صورت نیاز از شبکه/بسته می‌آید
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const files = walk(root).map((f) => './' + relative(root, f).replaceAll('\\', '/')).filter((f) => !skip.has(f.slice(2))).sort();
 const list = ['./', ...files];

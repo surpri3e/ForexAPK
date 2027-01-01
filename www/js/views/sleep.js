@@ -98,7 +98,8 @@ export const sleepView = {
     $('#slGo').onclick = () => start($('#slMin').value);
     $('#slPlus').onclick = async () => {
       endAt += 5 * 60000; total += 5 * 60000;
-      if (isNative) await sleepStart({ endAt, total, ...opts() });
+      sel = Math.round(total / 60000); showSel(); setSettings({ sleepSel: sel });
+      if (isNative) await sleepStart({ endAt, total, minutes: sel, ...opts() });
       paint();
     };
     $('#slStop').onclick = async () => { endAt = 0; if (isNative) await sleepCancel(); paint(); toast('خاموشی لغو شد'); };

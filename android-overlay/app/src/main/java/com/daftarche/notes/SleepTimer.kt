@@ -52,7 +52,8 @@ object SleepTimer {
         val t = endAt(c)
         if (t <= 0) return
         val (pa, ki, op) = opts(c)
-        start(c, t + min * 60_000L, pa, ki, op, lock(c), 0, total(c) + min * 60_000L)
+        val nt = total(c) + min * 60_000L
+        start(c, t + min * 60_000L, pa, ki, op, lock(c), Math.round(nt / 60_000.0).toInt(), nt)
     }
 
     fun start(c: Context, endAt: Long, pause: Boolean, kill: Boolean, open: Boolean, lock: Boolean = false, minutes: Int = 0, totalMs: Long = 0L) {
@@ -183,8 +184,20 @@ object SleepTimer {
                     try { wl.acquire(60000) } catch (e: Exception) { }
                     Thread.sleep(1200)
                 }
-                val locked = km.isKeyguardLocked
+                var locked = km.isKeyguardLocked
+                val secure = km.isDeviceSecure
                 l(if (wasOff) "صفحه خاموش بود" else "صفحه روشن بود")
+                if (locked && !secure) {
+                    // قفل ساده (فقط کشیدن): با یک صفحه‌ی شفاف قفل را برمی‌داریم
+                    SleepDismissActivity.done = false
+                    try {
+                        svc.startActivity(Intent(c, SleepDismissActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION))
+                    } catch (e: Exception) { }
+                    for (i in 0 until 10) { Thread.sleep(400); if (!km.isKeyguardLocked) break }
+                    locked = km.isKeyguardLocked
+                    l(if (locked) "باز کردن قفل ساده نشد" else "قفل ساده برداشته شد")
+                }
+                l(if (secure) "قفل امن (رمز/اثرانگشت)" else "قفل ساده یا بدون قفل")
                 l(if (locked) "قفل گوشی فعال" else "قفل باز")
                 if (locked) {
                     note += " قفل گوشی فعال بود؛ اندروید اجازه‌ی باز کردن «برنامه‌های اخیر» را نمی‌دهد. فقط پروسه‌های پس‌زمینه بسته شد."

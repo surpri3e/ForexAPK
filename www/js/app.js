@@ -18,6 +18,7 @@ import { remindersView } from './views/reminders.js';
 import { settingsView, trashView, THEMES } from './views/settings.js';
 import { reactionView } from './views/reaction.js';
 import { sleepView } from './views/sleep.js';
+import { sabnevisView } from './views/sabnevis.js';
 import { historyView } from './views/history.js';
 import { openEditor } from './views/editor.js';
 import { pickTime } from './ui/pickers.js';
@@ -37,9 +38,10 @@ const ROUTES = {
   history: { v: historyView, tab: 'settings' },
   reaction: { v: reactionView, tab: 'reaction' },
   sleep: { v: sleepView, tab: 'sleep' },
+  sabnevis: { v: sabnevisView, tab: 'sabnevis' },
 };
 const TABS = [['home', 'کارها', 'home'], ['calendar', 'تقویم', 'calendar'], null, ['notebooks', 'دفترچه', 'book'], ['notes', 'یادداشت', 'edit'], ['reaction', 'ری‌اکشن', 'video'], ['sleep', 'خاموشی', 'moon']];
-const RAIL = [['home', 'خانه', 'home'], ['calendar', 'تقویم', 'calendar'], ['notebooks', 'دفترچه‌ها', 'book'], ['notes', 'یادداشت‌ها', 'edit'], ['reaction', 'ری‌اکشن', 'video'], ['sleep', 'خاموشی', 'moon'], ['reminders', 'یادآورها', 'bell'], ['settings', 'تنظیمات', 'settings']];
+const RAIL = [['home', 'خانه', 'home'], ['calendar', 'تقویم', 'calendar'], ['notebooks', 'دفترچه‌ها', 'book'], ['notes', 'یادداشت‌ها', 'edit'], ['reaction', 'ری‌اکشن', 'video'], ['sleep', 'خاموشی', 'moon'], ['sabnevis', 'ساب‌نویس', 'quill'], ['reminders', 'یادآورها', 'bell'], ['settings', 'تنظیمات', 'settings']];
 
 let cleanup = null;
 let curKey = '';
@@ -63,7 +65,7 @@ function applyTheme() {
 }
 
 function buildChrome() {
-  const MORE = [['reaction', 'ری‌اکشن', 'video'], ['sleep', 'خاموشی', 'moon'], ['reminders', 'یادآورها', 'bell'], ['settings', 'تنظیمات', 'settings']];
+  const MORE = [['reaction', 'ری‌اکشن', 'video'], ['sleep', 'خاموشی', 'moon'], ['sabnevis', 'ساب‌نویس', 'quill'], ['reminders', 'یادآورها', 'bell'], ['settings', 'تنظیمات', 'settings']];
   document.getElementById('dock').innerHTML = `<button class="dk-fab wh-fab" data-act="new" aria-label="یادداشت جدید">${icon('plus')}</button>
     <div class="dock-in bar">${TABS.filter((t) => t && t[0] !== 'reaction' && t[0] !== 'sleep').map((t) =>
       `<a class="dk" data-tab="${t[0]}" href="#/${t[0]}">${icon(t[2])}<span>${t[1]}</span></a>`).join('')}
@@ -103,7 +105,7 @@ async function render({ keepScroll = false } = {}) {
   $view.scrollTop = sc;
   curKey = key;
   document.querySelectorAll('[data-tab]').forEach((a) => a.classList.toggle('on', a.dataset.tab === def.tab));
-  document.querySelector('.dk-more')?.classList.toggle('on', def.tab === 'reaction' || def.tab === 'sleep');
+  document.querySelector('.dk-more')?.classList.toggle('on', ['reaction', 'sleep', 'sabnevis'].includes(def.tab));
   const c = def.v.mount?.($view, () => render({ keepScroll: true }));
   if (typeof c === 'function') cleanup = c;
   bindPage(name);
