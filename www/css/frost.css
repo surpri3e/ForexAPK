@@ -272,6 +272,6 @@
 #dock .wh-fab .i { width: 28px; height: 28px; }
 #dock .wh-fab .fab-halo { display: none; }
 
-/* کم‌مصرف: بی‌حرکت شدن انیمیشن‌ها وقتی برنامه پنهان است یا خاموشی در جریان است */
-html.bg *, html.bg *::before, html.bg *::after, html.calm *, html.calm *::before, html.calm *::after { animation-play-state: paused !important; }
+/* کم‌مصرف: انیمیشن‌های بی‌پایان بعد از یک دور می‌ایستند (ورودی‌ها و محتوا همیشه کامل نمایش داده می‌شوند) */
+html.bg *, html.bg *::before, html.bg *::after, html.calm *, html.calm *::before, html.calm *::after { animation-iteration-count: 1 !important; }
 html.calm .slv .sl-arc { transition: none; }
