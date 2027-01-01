@@ -129,7 +129,7 @@ object SleepTimer {
         var note = if (pause) "پخش متوقف شد." else ""
         if (pause) pauseMedia(c)
         if (kill || lock) {
-            if (kill) { Thread.sleep(1800); killOthers(c) }
+            if (kill) { MainActivity.closeUi(); Thread.sleep(1800); killOthers(c) }
             val svc = SleepAccessibility.inst
             val pw = c.getSystemService(Context.POWER_SERVICE) as PowerManager
             val km = c.getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
@@ -204,7 +204,8 @@ class SleepReceiver : BroadcastReceiver() {
             } finally {
                 ctx.getSharedPreferences("daftarche", Context.MODE_PRIVATE).edit().remove("sleep_end").apply()
                 pr.finish()
-                if (kill) android.os.Process.killProcess(android.os.Process.myPid())
+                // اگر سرویس دسترسی‌پذیری روشن است سیستم پروسه را دوباره بالا می‌آورد؛ پس بی‌فایده می‌کشیمش
+                if (kill && SleepAccessibility.inst == null) android.os.Process.killProcess(android.os.Process.myPid())
             }
         }.start()
     }

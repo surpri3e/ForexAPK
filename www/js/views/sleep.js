@@ -68,11 +68,11 @@ export const sleepView = {
       $('#slTime').textContent = on ? fmt(left) : fa('00:00');
       $('#slSub').textContent = on ? 'تا خاموشی' : 'زمان را انتخاب کن';
       $('#slArc').style.strokeDashoffset = on ? String(C * (1 - Math.min(1, left / (total || left)))) : String(C);
-      sec.classList.toggle('sl-on', on);
+      sec.classList.toggle('sl-on', on); document.documentElement.classList.toggle('calm', on);
       if (endAt && left <= 0) { endAt = 0; clearInterval(tick); tick = null; $('#slSub').textContent = 'خاموشی انجام شد'; paint2(); }
     };
-    const paint2 = () => { $('#slSet').hidden = false; $('#slRun').hidden = true; sec.classList.remove('sl-on'); };
-    const run = () => { clearInterval(tick); tick = setInterval(paint, 500); paint(); };
+    const paint2 = () => { document.documentElement.classList.remove('calm'); $('#slSet').hidden = false; $('#slRun').hidden = true; sec.classList.remove('sl-on'); };
+    const run = () => { clearInterval(tick); tick = setInterval(() => { if (!document.hidden) paint(); }, 1000); paint(); document.documentElement.classList.add('calm'); };
     const start = async (min) => {
       min = Math.round(+min);
       if (!(min >= 1 && min <= 720)) { toast('زمان را بین ۱ تا ۷۲۰ دقیقه بزن', { kind: 'error' }); return; }
@@ -118,6 +118,6 @@ export const sleepView = {
     refresh();
     const vis = () => document.visibilityState === 'visible' && refresh();
     document.addEventListener('visibilitychange', vis);
-    return () => { clearInterval(tick); document.removeEventListener('visibilitychange', vis); };
+    return () => { clearInterval(tick); document.documentElement.classList.remove('calm'); document.removeEventListener('visibilitychange', vis); };
   },
 };

@@ -10,6 +10,17 @@ import androidx.core.view.WindowInsetsCompat
 import com.getcapacitor.BridgeActivity
 
 class MainActivity : BridgeActivity() {
+    companion object {
+        @Volatile var cur: java.lang.ref.WeakReference<MainActivity>? = null
+        /** بستن کامل دفترچه (صفحه + حذف از برنامه‌های اخیر) */
+        fun closeUi() { cur?.get()?.let { a -> a.runOnUiThread { try { a.finishAndRemoveTask() } catch (e: Exception) { } } } }
+    }
+
+    override fun onDestroy() {
+        if (cur?.get() === this) cur = null
+        super.onDestroy()
+    }
+
     var insetTop = 0f
     var insetBottom = 0f
 
@@ -25,6 +36,7 @@ class MainActivity : BridgeActivity() {
         WebUpdater.beforeStart(this)
         registerPlugin(DaftarchePlugin::class.java)
         super.onCreate(savedInstanceState)
+        cur = java.lang.ref.WeakReference(this)
         Notifier.ensureChannel(this)
 
         // محتوا زیر نوار وضعیت/ناوبری نمی‌رود (سازگار با اندروید ۱۵ که لبه‌به‌لبه است)

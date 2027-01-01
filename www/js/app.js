@@ -266,6 +266,8 @@ const actions = {
   noop: () => {},
 };
 
+document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('bg', document.hidden));
+
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
   if (!el || el.closest('.layer')) return;

@@ -271,3 +271,7 @@
 #dock .wh-fab { position: relative; flex: 0 0 58px; width: 58px; height: 58px; margin: 0; border-radius: 50%; pointer-events: auto; }
 #dock .wh-fab .i { width: 28px; height: 28px; }
 #dock .wh-fab .fab-halo { display: none; }
+
+/* کم‌مصرف: بی‌حرکت شدن انیمیشن‌ها وقتی برنامه پنهان است یا خاموشی در جریان است */
+html.bg *, html.bg *::before, html.bg *::after, html.calm *, html.calm *::before, html.calm *::after { animation-play-state: paused !important; }
+html.calm .slv .sl-arc { transition: none; }
