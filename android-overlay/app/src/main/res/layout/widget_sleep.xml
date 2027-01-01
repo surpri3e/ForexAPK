@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/sl_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_sl_bg" android:padding="10dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layoutDirection="rtl" android:gravity="center_vertical" android:orientation="horizontal">
+        <FrameLayout android:id="@+id/sl_dial" android:layout_width="96dp" android:layout_height="96dp">
+            <ImageView android:id="@+id/sl_ring" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
+                <TextView style="@style/WTxt" android:id="@+id/sl_val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="26sp" android:textStyle="bold" android:singleLine="true" />
+                <Chronometer style="@style/WTxt" android:id="@+id/sl_cd" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textDirection="ltr" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" android:singleLine="true" />
+                <TextView style="@style/WTxt" android:id="@+id/sl_unit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#BDEBFF" android:textSize="10sp" android:singleLine="true" />
+            </LinearLayout>
+        </FrameLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+            <TextView style="@style/WTxt" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="خاموشی" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" android:singleLine="true" />
+            <TextView style="@style/WTxt" android:id="@+id/sl_sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#BDEBFF" android:textSize="11sp" android:singleLine="true" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView style="@style/WTxt" android:id="@+id/sl_minus" android:layout_width="38dp" android:layout_height="38dp" android:background="@drawable/widget_sl_btn" android:gravity="center" android:textDirection="ltr" android:text="−۵" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" />
+                <TextView style="@style/WTxt" android:id="@+id/sl_plus" android:layout_width="38dp" android:layout_height="38dp" android:layout_marginStart="8dp" android:background="@drawable/widget_sl_btn" android:gravity="center" android:textDirection="ltr" android:text="+۵" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" />
+                <TextView style="@style/WTxt" android:id="@+id/sl_go" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:layout_marginStart="8dp" android:background="@drawable/widget_sl_go" android:gravity="center" android:textColor="#1F4E79" android:textSize="14sp" android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

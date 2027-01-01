@@ -282,3 +282,6 @@
 /* کم‌مصرف: انیمیشن‌های بی‌پایان بعد از یک دور می‌ایستند (ورودی‌ها و محتوا همیشه کامل نمایش داده می‌شوند) */
 html.bg *, html.bg *::before, html.bg *::after, html.calm *, html.calm *::before, html.calm *::after { animation-iteration-count: 1 !important; }
 html.calm .slv .sl-arc { transition: none; }
+.sl-last { display: flex; align-items: center; justify-content: space-between; width: calc(100% - 32px); margin: 0 16px 12px; height: 54px; padding: 0 20px; border-radius: 20px; background: linear-gradient(135deg, #55d6e8, #35a9e8); color: #fff; font-weight: 700; font-size: 15px; box-shadow: 0 14px 26px -14px rgba(53,169,232,.9); }
+.sl-last b { font-size: 17px; }
+.sl-last:active { transform: scale(.98); }

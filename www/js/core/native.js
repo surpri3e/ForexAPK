@@ -80,3 +80,5 @@ export const killApps = () => (plug ? safe(() => plug.killApps(), { count: 0 }) 
 export const openOverlaySettings = () => safe(() => plug.openOverlaySettings(), null);
 export const openStorageSettings = () => safe(() => plug.openStorageSettings(), null);
 export const openAccessibilitySettings = () => safe(() => plug.openAccessibilitySettings(), null);
+export const sleepSetOpts = (o) => (plug ? safe(() => plug.sleepSetOpts(o), null) : Promise.resolve(null));
+export const addSleepTile = () => (plug ? safe(() => plug.addSleepTile(), { result: 'error' }) : Promise.resolve({ result: 'unsupported' }));

@@ -33,10 +33,34 @@ object SleepTimer {
         return PendingIntent.getBroadcast(c, 7002, i, flags or PendingIntent.FLAG_IMMUTABLE)
     }
 
-    fun start(c: Context, endAt: Long, pause: Boolean, kill: Boolean, open: Boolean, lock: Boolean = false) {
-        sp(c).edit().putBoolean("sleep_lock", lock).putLong("sleep_end", endAt).putBoolean("sleep_pause", pause)
+    fun sel(c: Context): Int = sp(c).getInt("sleep_sel", 30)
+    fun setSel(c: Context, m: Int) { sp(c).edit().putInt("sleep_sel", m.coerceIn(5, 720)).apply() }
+    fun total(c: Context): Long = sp(c).getLong("sleep_total", 0L)
+
+    fun setOpts(c: Context, pause: Boolean, kill: Boolean, open: Boolean, lock: Boolean) {
+        sp(c).edit().putBoolean("sleep_pause", pause).putBoolean("sleep_kill", kill).putBoolean("sleep_open", open).putBoolean("sleep_lock", lock).apply()
+    }
+
+    /** شروع با گزینه‌های ذخیره‌شده (برای ویجت و کاشی) */
+    fun startMinutes(c: Context, min: Int) {
+        val (pa, ki, op) = opts(c)
+        start(c, System.currentTimeMillis() + min * 60_000L, pa, ki, op, lock(c), min, min * 60_000L)
+    }
+
+    /** افزودن دقیقه به تایمر فعال */
+    fun extend(c: Context, min: Int) {
+        val t = endAt(c)
+        if (t <= 0) return
+        val (pa, ki, op) = opts(c)
+        start(c, t + min * 60_000L, pa, ki, op, lock(c), 0, total(c) + min * 60_000L)
+    }
+
+    fun start(c: Context, endAt: Long, pause: Boolean, kill: Boolean, open: Boolean, lock: Boolean = false, minutes: Int = 0, totalMs: Long = 0L) {
+        if (minutes > 0) setSel(c, minutes)
+        sp(c).edit().putLong("sleep_total", if (totalMs > 0) totalMs else maxOf(0L, endAt - System.currentTimeMillis())).putBoolean("sleep_lock", lock).putLong("sleep_end", endAt).putBoolean("sleep_pause", pause)
             .putBoolean("sleep_kill", kill).putBoolean("sleep_open", open).apply()
         schedule(c, endAt)
+        SleepUi.refreshAll(c)
     }
 
     private fun schedule(c: Context, endAt: Long) {
@@ -52,6 +76,7 @@ object SleepTimer {
     fun cancel(c: Context) {
         pi(c, PendingIntent.FLAG_NO_CREATE)?.let { am(c).cancel(it); it.cancel() }
         sp(c).edit().remove("sleep_end").apply()
+        SleepUi.refreshAll(c)
     }
 
     fun endAt(c: Context): Long {
@@ -60,16 +85,17 @@ object SleepTimer {
     }
 
     fun opts(c: Context): Triple<Boolean, Boolean, Boolean> =
-        Triple(sp(c).getBoolean("sleep_pause", true), sp(c).getBoolean("sleep_kill", true), sp(c).getBoolean("sleep_open", true))
+        Triple(sp(c).getBoolean("sleep_pause", true), sp(c).getBoolean("sleep_kill", true), sp(c).getBoolean("sleep_open", false))
 
     fun log(c: Context): String = sp(c).getString("sleep_log", "") ?: ""
 
-    fun lock(c: Context): Boolean = sp(c).getBoolean("sleep_lock", false)
+    fun lock(c: Context): Boolean = sp(c).getBoolean("sleep_lock", true)
 
     /** پس از ریستارت گوشی تایمر فعال دوباره زمان‌بندی می‌شود */
     fun restore(c: Context) {
         val t = endAt(c)
         if (t > 0) schedule(c, t)
+        SleepUi.refreshAll(c)
     }
 
     fun canOverlay(c: Context): Boolean = Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(c)
@@ -226,6 +252,7 @@ class SleepReceiver : BroadcastReceiver() {
             } catch (e: Exception) {
             } finally {
                 ctx.getSharedPreferences("daftarche", Context.MODE_PRIVATE).edit().remove("sleep_end").apply()
+                SleepUi.refreshAll(ctx)
                 pr.finish()
                 // اگر سرویس دسترسی‌پذیری روشن است سیستم پروسه را دوباره بالا می‌آورد؛ پس بی‌فایده می‌کشیمش
                 if (kill && SleepAccessibility.inst == null) android.os.Process.killProcess(android.os.Process.myPid())

@@ -443,7 +443,7 @@ class DaftarchePlugin : Plugin() {
         o.put("endAt", t); o.put("active", t > 0)
         o.put("pause", pa); o.put("kill", ki); o.put("open", op)
         o.put("overlay", SleepTimer.canOverlay(context))
-        o.put("a11y", SleepAccessibility.enabled(context)); o.put("log", SleepTimer.log(context)); o.put("lock", SleepTimer.lock(context))
+        o.put("sel", SleepTimer.sel(context)); o.put("a11y", SleepAccessibility.enabled(context)); o.put("log", SleepTimer.log(context)); o.put("lock", SleepTimer.lock(context))
         o.put("exactAlarms", Scheduler.canExact(context))
         o.put("notifications", Notifier.enabled(context))
         return o
@@ -456,8 +456,29 @@ class DaftarchePlugin : Plugin() {
     fun sleepStart(call: PluginCall) {
         val endAt = call.getLong("endAt") ?: 0L
         if (endAt <= System.currentTimeMillis()) { call.reject("bad time"); return }
-        SleepTimer.start(context, endAt, call.getBoolean("pause", true) ?: true, call.getBoolean("kill", true) ?: true, call.getBoolean("open", true) ?: true, call.getBoolean("lock", false) ?: false)
+        SleepTimer.start(context, endAt, call.getBoolean("pause", true) ?: true, call.getBoolean("kill", true) ?: true, call.getBoolean("open", true) ?: true, call.getBoolean("lock", false) ?: false, call.getInt("minutes") ?: 0, call.getLong("total") ?: 0L)
         call.resolve(sleepObj())
+    }
+
+    @PluginMethod
+    fun sleepSetOpts(call: PluginCall) {
+        SleepTimer.setOpts(context, call.getBoolean("pause", true) ?: true, call.getBoolean("kill", true) ?: true, call.getBoolean("open", false) ?: false, call.getBoolean("lock", true) ?: true)
+        call.resolve()
+    }
+
+    /** درخواست افزودن کاشی «خاموشی» به تنظیمات سریع (اندروید ۱۳+) */
+    @PluginMethod
+    fun addSleepTile(call: PluginCall) {
+        val o = JSObject()
+        if (Build.VERSION.SDK_INT < 33) { o.put("result", "unsupported"); call.resolve(o); return }
+        try {
+            val sb = context.getSystemService(android.app.StatusBarManager::class.java)
+            sb.requestAddTileService(
+                ComponentName(context, SleepTileService::class.java), "خاموشی",
+                android.graphics.drawable.Icon.createWithResource(context, R.drawable.ic_sleep_tile),
+                context.mainExecutor
+            ) { r -> o.put("result", r); call.resolve(o) }
+        } catch (e: Exception) { o.put("result", "error"); call.resolve(o) }
     }
 
     @PluginMethod

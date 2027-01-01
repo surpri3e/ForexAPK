@@ -67,6 +67,23 @@
 
         <receiver android:name=".AlarmReceiver" android:exported="false" />
         <receiver android:name=".SleepReceiver" android:exported="false" />
+        <receiver android:name=".SleepWidgetActions" android:exported="false" />
+        <receiver android:name=".SleepWidget" android:exported="true" android:label="دفترچه · خاموشی">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_sleep_info" />
+        </receiver>
+        <receiver android:name=".SleepRoundWidget" android:exported="true" android:label="دفترچه · خاموشی دایره‌ای">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_sleep_round_info" />
+        </receiver>
+        <service
+            android:name=".SleepTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_sleep_tile"
+            android:label="@string/sleep_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+        </service>
         <service
             android:name=".SleepAccessibility"
             android:exported="true"

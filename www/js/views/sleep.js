@@ -3,7 +3,7 @@ import { icon } from '../ui/icons.js';
 import { switchEl } from '../ui/components.js';
 import { fa } from '../core/util.js';
 import { state, setSettings } from '../core/store.js';
-import { isNative, sleepState, sleepStart, sleepCancel, killApps, openOverlaySettings, openStorageSettings, openAccessibilitySettings } from '../core/native.js';
+import { isNative, sleepState, sleepStart, sleepCancel, killApps, openOverlaySettings, openStorageSettings, openAccessibilitySettings, sleepSetOpts, addSleepTile } from '../core/native.js';
 import { toast } from '../ui/layers.js';
 
 const PRESETS = [5, 10, 20, 30, 40, 50, 60, 90];
@@ -30,6 +30,7 @@ export const sleepView = {
         <div class="sl-mid"><div id="slTime" class="sl-time">${fa('00:00')}</div><div id="slSub" class="sl-sub">زمان را انتخاب کن</div></div>
       </div>
       <div id="slSet">
+        <button id="slLast" class="sl-last"><span>شروع با آخرین زمان</span><b id="slLastV"></b></button>
         <div class="sl-chips">${PRESETS.map((m) => `<button class="sl-chip" data-m="${m}">${fa(m)}<small>دقیقه</small></button>`).join('')}</div>
         <div class="sl-custom"><input id="slMin" type="number" inputmode="numeric" min="1" max="720" placeholder="دقیقه‌ی دلخواه"/><button id="slGo" class="btn primary">شروع خاموشی</button></div>
       </div>
@@ -48,6 +49,11 @@ export const sleepView = {
         <div class="sl-opt" id="slA11y"><span><b>دسترسی‌پذیری (بستن همه)</b><small>در تنظیمات، «دفترچه · خاموشی» را روشن کن. این سرویس فقط بعد از پایان تایمر کار می‌کند و چیزی از صفحه نمی‌خواند.</small></span><button id="slAc" class="btn sm">روشن کردن</button></div>
         <div class="sl-opt" id="slOvRow"><span><b>نمایش روی سایر برنامه‌ها</b><small>برای باز شدن خودکار دفترچه لازم است.</small></span><button id="slOv" class="btn sm">اجازه</button></div>
       </div>
+      <div class="sl-card" id="slQs" hidden>
+        <h3>دسترسی سریع</h3>
+        <div class="sl-opt"><span><b>کاشی تنظیمات سریع</b><small>دایره‌ی «خاموشی» کنار وای‌فای و بلوتوث؛ یک لمس، شروع با آخرین زمان.</small></span><button id="slTile" class="btn sm">افزودن</button></div>
+        <p class="sl-note">ویجت خاموشی (مستطیلی و دایره‌ای) را هم از فهرست ویجت‌های گوشی به صفحهٔ اصلی اضافه کن.</p>
+      </div>
       <div class="sl-card">
         <h3>افزایش سرعت</h3>
         <div class="sl-row"><button id="slKill" class="btn">بستن برنامه‌ها همین حالا</button><button id="slCache" class="btn">حافظه‌ی پنهان</button></div>
@@ -61,6 +67,8 @@ export const sleepView = {
     const $ = (s) => root.querySelector(s);
     const sec = root.querySelector('.slv');
     let endAt = 0, total = 0, tick = null;
+    let sel = +state.settings.sleepSel || 30;
+    const showSel = () => { $('#slLastV').textContent = fa(sel) + ' دقیقه'; };
     const opts = () => ({ ...{ pause: true, kill: true, open: false, lock: true }, ...(state.settings.sleepOpts || {}) });
     const paint = () => {
       const left = endAt - Date.now();
@@ -78,8 +86,9 @@ export const sleepView = {
       min = Math.round(+min);
       if (!(min >= 1 && min <= 720)) { toast('زمان را بین ۱ تا ۷۲۰ دقیقه بزن', { kind: 'error' }); return; }
       endAt = Date.now() + min * 60000; total = min * 60000;
+      sel = min; showSel(); setSettings({ sleepSel: min });
       if (isNative) {
-        const r = await sleepStart({ endAt, ...opts() });
+        const r = await sleepStart({ endAt, total, minutes: min, ...opts() });
         if (!r) { endAt = 0; toast('تایمر شروع نشد', { kind: 'error' }); return; }
       }
       toast(`خاموشی تا ${fa(min)} دقیقه‌ی دیگر`);
@@ -89,7 +98,7 @@ export const sleepView = {
     $('#slGo').onclick = () => start($('#slMin').value);
     $('#slPlus').onclick = async () => {
       endAt += 5 * 60000; total += 5 * 60000;
-      if (isNative) await sleepStart({ endAt, ...opts() });
+      if (isNative) await sleepStart({ endAt, total, ...opts() });
       paint();
     };
     $('#slStop').onclick = async () => { endAt = 0; if (isNative) await sleepCancel(); paint(); toast('خاموشی لغو شد'); };
@@ -97,9 +106,11 @@ export const sleepView = {
       const on = !b.classList.contains('on');
       b.classList.toggle('on', on); b.setAttribute('aria-checked', on);
       await setSettings({ sleepOpts: { ...opts(), [b.dataset.o]: on } });
-      if (endAt && isNative) await sleepStart({ endAt, ...opts() });
+      if (isNative) { if (endAt) await sleepStart({ endAt, total, ...opts() }); else await sleepSetOpts(opts()); }
       refresh();
     }));
+    $('#slLast').onclick = () => start(sel);
+    $('#slTile').onclick = async () => { const r = await addSleepTile(); toast(r?.result === 'unsupported' ? 'در تنظیمات سریع، ویرایش را بزن و «خاموشی» را بکشان' : 'درخواست ارسال شد'); };
     $('#slKill').onclick = async () => {
       if (!isNative) { toast('فقط در برنامه‌ی اندروید'); return; }
       toast('در حال بستن برنامه‌ها…'); const r = await killApps(); toast(`${fa(r?.count || 0)} برنامه بسته شد`);
@@ -110,6 +121,10 @@ export const sleepView = {
     const refresh = async () => {
       if (!isNative) return;
       const s = await sleepState();
+      $('#slQs').hidden = false;
+      if (s.sel) { sel = s.sel; showSel(); }
+      if (!(s.endAt > Date.now()) && endAt) { endAt = 0; paint(); }
+      sleepSetOpts(opts());
       const o = opts();
       if (s.log) { $('#slLog').hidden = false; $('#slLog').textContent = 'گزارش آخرین اجرا: ' + s.log; }
       $('#slA11y').hidden = !!s.a11y || !(o.kill || o.lock);
@@ -117,6 +132,7 @@ export const sleepView = {
       $('#slPerm').hidden = $('#slA11y').hidden && $('#slOvRow').hidden;
       if (s.endAt > Date.now() && !endAt) { endAt = s.endAt; total = Math.max(total, endAt - Date.now()); run(); }
     };
+    showSel();
     refresh();
     const vis = () => document.visibilityState === 'visible' && refresh();
     document.addEventListener('visibilitychange', vis);
