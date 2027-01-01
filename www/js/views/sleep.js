@@ -53,6 +53,7 @@ export const sleepView = {
         <div class="sl-row"><button id="slKill" class="btn">بستن برنامه‌ها همین حالا</button><button id="slCache" class="btn">حافظه‌ی پنهان</button></div>
         <p class="sl-note">اندروید اجازه نمی‌دهد برنامه‌ای حافظه‌ی پنهان برنامه‌های دیگر را پاک کند؛ دکمه‌ی «حافظه‌ی پنهان» تنظیمات ذخیره‌سازی گوشی را باز می‌کند. بسته شدن برنامه‌ها هم برای برنامه‌هایی که الان در حال پخش‌اند، بعد از توقف پخش اثر می‌کند.</p>
       </div>
+      <p class="sl-note" id="slLog" hidden></p>
       ${isNative ? '' : '<p class="sl-note">در مرورگر فقط شمارش‌معکوس کار می‌کند؛ توقف پخش و بستن برنامه‌ها در برنامه‌ی اندروید انجام می‌شود.</p>'}
     </section>`;
   },
@@ -110,6 +111,7 @@ export const sleepView = {
       if (!isNative) return;
       const s = await sleepState();
       const o = opts();
+      if (s.log) { $('#slLog').hidden = false; $('#slLog').textContent = 'گزارش آخرین اجرا: ' + s.log; }
       $('#slA11y').hidden = !!s.a11y || !(o.kill || o.lock);
       $('#slOvRow').hidden = !!s.overlay || !o.open || o.kill;
       $('#slPerm').hidden = $('#slA11y').hidden && $('#slOvRow').hidden;

@@ -18,7 +18,6 @@ import { remindersView } from './views/reminders.js';
 import { settingsView, trashView, THEMES } from './views/settings.js';
 import { reactionView } from './views/reaction.js';
 import { sleepView } from './views/sleep.js';
-import { mountWheel, syncWheel } from './ui/wheel.js';
 import { historyView } from './views/history.js';
 import { openEditor } from './views/editor.js';
 import { pickTime } from './ui/pickers.js';
@@ -64,10 +63,25 @@ function applyTheme() {
 }
 
 function buildChrome() {
+  const MORE = [['reaction', 'ری‌اکشن', 'video'], ['sleep', 'خاموشی', 'moon'], ['reminders', 'یادآورها', 'bell'], ['settings', 'تنظیمات', 'settings']];
   document.getElementById('dock').innerHTML = `<button class="dk-fab wh-fab" data-act="new" aria-label="یادداشت جدید">${icon('plus')}</button>
-    <div class="dock-in wheel"><span class="wh-lens"></span><div class="wh-track">${TABS.filter(Boolean).map((t) =>
-      `<a class="dk" data-tab="${t[0]}" href="#/${t[0]}">${icon(t[2])}<span>${t[1]}</span></a>`).join('')}</div></div>`;
-  mountWheel(document.getElementById('dock'), (tab) => { if (location.hash !== '#/' + tab) location.hash = '#/' + tab; });
+    <div class="dock-in bar">${TABS.filter((t) => t && t[0] !== 'reaction' && t[0] !== 'sleep').map((t) =>
+      `<a class="dk" data-tab="${t[0]}" href="#/${t[0]}">${icon(t[2])}<span>${t[1]}</span></a>`).join('')}
+      <button class="dk dk-more" data-more aria-label="بیشتر" aria-expanded="false">${icon('more')}<span>بیشتر</span></button></div>`;
+  document.getElementById('more')?.remove();
+  const more = document.createElement('div');
+  more.id = 'more';
+  more.innerHTML = `<div class="mo-back"></div><div class="mo-sheet" role="dialog" aria-label="ابزارها"><i class="mo-grip"></i><div class="mo-grid">${MORE.map((t) =>
+    `<a class="mo-tile" href="#/${t[0]}"><span class="mo-ic">${icon(t[2])}</span><b>${t[1]}</b></a>`).join('')}</div></div>`;
+  document.body.appendChild(more);
+  const toggleMore = (on) => {
+    more.classList.toggle('open', on);
+    document.querySelector('.dk-more')?.setAttribute('aria-expanded', String(on));
+  };
+  document.querySelector('.dk-more').onclick = () => toggleMore(!more.classList.contains('open'));
+  more.querySelector('.mo-back').onclick = () => toggleMore(false);
+  more.querySelectorAll('.mo-tile').forEach((a) => a.addEventListener('click', () => toggleMore(false)));
+  addEventListener('hashchange', () => toggleMore(false));
   document.getElementById('rail').innerHTML = `<div class="rail-logo"><img src="icons/logo.png" alt="" width="44" height="44"/></div>
     <button class="rail-new" data-act="new" aria-label="یادداشت جدید">${icon('plus')}</button>
     ${RAIL.map((t) => `<a class="rl" data-tab="${t[0]}" href="#/${t[0]}" title="${t[1]}">${icon(t[2])}<span>${t[1]}</span></a>`).join('')}
@@ -89,7 +103,7 @@ async function render({ keepScroll = false } = {}) {
   $view.scrollTop = sc;
   curKey = key;
   document.querySelectorAll('[data-tab]').forEach((a) => a.classList.toggle('on', a.dataset.tab === def.tab));
-  syncWheel(def.tab);
+  document.querySelector('.dk-more')?.classList.toggle('on', def.tab === 'reaction' || def.tab === 'sleep');
   const c = def.v.mount?.($view, () => render({ keepScroll: true }));
   if (typeof c === 'function') cleanup = c;
   bindPage(name);

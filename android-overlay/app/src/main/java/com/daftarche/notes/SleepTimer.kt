@@ -62,6 +62,8 @@ object SleepTimer {
     fun opts(c: Context): Triple<Boolean, Boolean, Boolean> =
         Triple(sp(c).getBoolean("sleep_pause", true), sp(c).getBoolean("sleep_kill", true), sp(c).getBoolean("sleep_open", true))
 
+    fun log(c: Context): String = sp(c).getString("sleep_log", "") ?: ""
+
     fun lock(c: Context): Boolean = sp(c).getBoolean("sleep_lock", false)
 
     /** پس از ریستارت گوشی تایمر فعال دوباره زمان‌بندی می‌شود */
@@ -124,41 +126,62 @@ object SleepTimer {
         return n
     }
 
+    private fun saveLog(c: Context, t: String) {
+        val f = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date())
+        sp(c).edit().putString("sleep_log", "$f  $t").apply()
+    }
+
     /** اجرای کامل خاموشی (روی ترد پس‌زمینه صدا زده شود) */
     fun run(c: Context, pause: Boolean, kill: Boolean, open: Boolean, lock: Boolean): String {
-        var note = if (pause) "پخش متوقف شد." else ""
-        if (pause) pauseMedia(c)
+        val log = StringBuilder()
+        fun l(x: String) { log.append(x).append(" ← ") }
+        var note = ""
+        // «بستن» بدون توقف پخش بی‌معناست: برنامه‌ی در حال پخش سرویس پیش‌زمینه دارد و بسته نمی‌شود
+        if (pause || kill) { pauseMedia(c); note = "پخش متوقف شد."; l("توقف پخش") }
         if (kill || lock) {
-            if (kill) { MainActivity.closeUi(); Thread.sleep(1800); killOthers(c) }
-            val svc = SleepAccessibility.inst
+            if (kill) { MainActivity.closeUi(); Thread.sleep(2500); pauseMedia(c); killOthers(c); l("بستن پروسه‌ها ۱") }
+            var svc = SleepAccessibility.inst
+            var w = 0
+            while (svc == null && w < 8 && SleepAccessibility.enabled(c)) { Thread.sleep(700); svc = SleepAccessibility.inst; w++ }
+            l(if (svc != null) "دسترسی‌پذیری: وصل" else if (SleepAccessibility.enabled(c)) "دسترسی‌پذیری: روشن اما وصل نشد" else "دسترسی‌پذیری: خاموش")
             val pw = c.getSystemService(Context.POWER_SERVICE) as PowerManager
             val km = c.getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
             if (svc == null) {
                 note += " برای بستن همه‌ی برنامه‌ها «دسترسی‌پذیری» را روشن کن."
-                if (kill) { Thread.sleep(2500); killOthers(c) }
             } else {
                 var wl: PowerManager.WakeLock? = null
-                if (!pw.isInteractive) {
+                val wasOff = !pw.isInteractive
+                if (wasOff) {
                     @Suppress("DEPRECATION")
                     wl = pw.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, "daftarche:sleep")
-                    try { wl.acquire(40000) } catch (e: Exception) { }
-                    Thread.sleep(900)
+                    try { wl.acquire(60000) } catch (e: Exception) { }
+                    Thread.sleep(1200)
                 }
-                if (km.isKeyguardLocked) {
-                    note += " قفل گوشی فعال بود؛ فقط پروسه‌های پس‌زمینه بسته شد."
-                    if (kill) { Thread.sleep(2000); killOthers(c) }
-                    if (lock && Build.VERSION.SDK_INT >= 28) svc.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)
-                } else {
-                    val ok = if (kill) svc.closeAll(lock) else { if (Build.VERSION.SDK_INT >= 28) svc.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN); true }
-                    if (kill) note += if (ok) " همه‌ی برنامه‌ها بسته شد." else " دکمه‌ی «بستن همه» پیدا نشد."
-                    if (kill) killOthers(c)
+                val locked = km.isKeyguardLocked
+                l(if (wasOff) "صفحه خاموش بود" else "صفحه روشن بود")
+                l(if (locked) "قفل گوشی فعال" else "قفل باز")
+                if (locked) {
+                    note += " قفل گوشی فعال بود؛ اندروید اجازه‌ی باز کردن «برنامه‌های اخیر» را نمی‌دهد. فقط پروسه‌های پس‌زمینه بسته شد."
+                } else if (kill) {
+                    val ok = svc.closeAll(lock)
+                    l(if (ok) "دکمه‌ی بستن همه زده شد" else "دکمه‌ی بستن همه پیدا نشد")
+                    note += if (ok) " فرمان «بستن همه» زده شد." else " دکمه‌ی «بستن همه» پیدا نشد."
+                } else if (Build.VERSION.SDK_INT >= 28) {
+                    svc.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)
                 }
+                if (locked && lock && Build.VERSION.SDK_INT >= 28) svc.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)
                 try { wl?.release() } catch (e: Exception) { }
             }
+            if (kill) {
+                // برنامه‌ای که بعد از توقف پخش از پیش‌زمینه افتاده، در دورهای بعد بسته می‌شود
+                for (i in 0 until 3) { Thread.sleep(4000); pauseMedia(c); killOthers(c) }
+                l("بستن پروسه‌ها ۲")
+            }
         } else if (open) {
-            openNotebook(c, note)
+            l("باز کردن دفترچه"); saveLog(c, log.toString()); openNotebook(c, note)
             return note
         }
+        saveLog(c, log.toString())
         notify(c, note)
         return note
     }
