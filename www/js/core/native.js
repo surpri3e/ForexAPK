@@ -79,3 +79,4 @@ export const sleepCancel = () => (plug ? safe(() => plug.sleepCancel(), none) : 
 export const killApps = () => (plug ? safe(() => plug.killApps(), { count: 0 }) : Promise.resolve({ count: 0 }));
 export const openOverlaySettings = () => safe(() => plug.openOverlaySettings(), null);
 export const openStorageSettings = () => safe(() => plug.openStorageSettings(), null);
+export const openAccessibilitySettings = () => safe(() => plug.openAccessibilitySettings(), null);

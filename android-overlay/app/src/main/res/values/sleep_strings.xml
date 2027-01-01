@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sleep_a11y_label">دفترچه · خاموشی</string>
+    <string name="sleep_a11y_desc">فقط پس از پایان تایمر خاموشی، فهرست برنامه‌های اخیر را باز می‌کند، همه را می‌بندد و در صورت انتخاب شما صفحه را قفل می‌کند. هیچ متنی از صفحه خوانده یا ذخیره نمی‌شود.</string>
+</resources>

@@ -3,7 +3,7 @@ import { icon } from '../ui/icons.js';
 import { switchEl } from '../ui/components.js';
 import { fa } from '../core/util.js';
 import { state, setSettings } from '../core/store.js';
-import { isNative, sleepState, sleepStart, sleepCancel, killApps, openOverlaySettings, openStorageSettings } from '../core/native.js';
+import { isNative, sleepState, sleepStart, sleepCancel, killApps, openOverlaySettings, openStorageSettings, openAccessibilitySettings } from '../core/native.js';
 import { toast } from '../ui/layers.js';
 
 const PRESETS = [5, 10, 20, 30, 40, 50, 60, 90];
@@ -18,7 +18,7 @@ const fmt = (ms) => {
 
 export const sleepView = {
   render() {
-    const o = state.settings.sleepOpts || { pause: true, kill: true, open: true };
+    const o = state.settings.sleepOpts || { pause: true, kill: true, open: false, lock: true };
     return `<section class="slv view-in">
       <header class="topbar"><a class="icon-btn" href="#/home" aria-label="بازگشت">${icon('arrowR')}</a><h1 class="page-title">خاموشی</h1><span class="icon-btn ghost-i"></span></header>
       <div class="sl-hero">
@@ -39,12 +39,14 @@ export const sleepView = {
       <div class="sl-card">
         <h3>وقتی زمان تمام شد</h3>
         <label class="sl-opt"><span><b>توقف پخش</b><small>پادکست، موسیقی و ویدیوی برنامه‌های دیگر (مثل تلگرام) متوقف می‌شود.</small></span>${switchEl(o.pause, 'data-o="pause"')}</label>
-        <label class="sl-opt"><span><b>بستن برنامه‌ها</b><small>برنامه‌های پس‌زمینه بسته می‌شوند تا گوشی سبک شود.</small></span>${switchEl(o.kill, 'data-o="kill"')}</label>
-        <label class="sl-opt"><span><b>باز شدن دفترچه</b><small>اگر صفحه روشن باشد، دفترچه باز می‌شود. صفحه‌ی خاموش بیدار نمی‌شود.</small></span>${switchEl(o.open, 'data-o="open"')}</label>
+        <label class="sl-opt"><span><b>بستن همه‌ی برنامه‌ها</b><small>همه‌ی برنامه‌های باز، حتی خود دفترچه، بسته می‌شوند. نیاز به دسترسی‌پذیری دارد.</small></span>${switchEl(o.kill, 'data-o="kill"')}</label>
+        <label class="sl-opt"><span><b>قفل صفحه</b><small>بعد از بستن، صفحه خودکار قفل می‌شود.</small></span>${switchEl(o.lock, 'data-o="lock"')}</label>
+        <label class="sl-opt"><span><b>باز شدن دفترچه</b><small>فقط وقتی «بستن همه» خاموش باشد و صفحه روشن باشد.</small></span>${switchEl(o.open, 'data-o="open"')}</label>
       </div>
       <div class="sl-card" id="slPerm" hidden>
         <h3>دسترسی‌ها</h3>
-        <div class="sl-opt"><span><b>نمایش روی سایر برنامه‌ها</b><small>برای باز شدن خودکار دفترچه لازم است.</small></span><button id="slOv" class="btn sm">اجازه</button></div>
+        <div class="sl-opt" id="slA11y"><span><b>دسترسی‌پذیری (بستن همه)</b><small>در تنظیمات، «دفترچه · خاموشی» را روشن کن. این سرویس فقط بعد از پایان تایمر کار می‌کند و چیزی از صفحه نمی‌خواند.</small></span><button id="slAc" class="btn sm">روشن کردن</button></div>
+        <div class="sl-opt" id="slOvRow"><span><b>نمایش روی سایر برنامه‌ها</b><small>برای باز شدن خودکار دفترچه لازم است.</small></span><button id="slOv" class="btn sm">اجازه</button></div>
       </div>
       <div class="sl-card">
         <h3>افزایش سرعت</h3>
@@ -58,7 +60,7 @@ export const sleepView = {
     const $ = (s) => root.querySelector(s);
     const sec = root.querySelector('.slv');
     let endAt = 0, total = 0, tick = null;
-    const opts = () => ({ ...{ pause: true, kill: true, open: true }, ...(state.settings.sleepOpts || {}) });
+    const opts = () => ({ ...{ pause: true, kill: true, open: false, lock: true }, ...(state.settings.sleepOpts || {}) });
     const paint = () => {
       const left = endAt - Date.now();
       const on = endAt > 0 && left > 0;
@@ -95,6 +97,7 @@ export const sleepView = {
       b.classList.toggle('on', on); b.setAttribute('aria-checked', on);
       await setSettings({ sleepOpts: { ...opts(), [b.dataset.o]: on } });
       if (endAt && isNative) await sleepStart({ endAt, ...opts() });
+      refresh();
     }));
     $('#slKill').onclick = async () => {
       if (!isNative) { toast('فقط در برنامه‌ی اندروید'); return; }
@@ -102,10 +105,14 @@ export const sleepView = {
     };
     $('#slCache').onclick = () => (isNative ? openStorageSettings() : toast('فقط در برنامه‌ی اندروید'));
     $('#slOv').onclick = () => openOverlaySettings();
+    $('#slAc').onclick = () => openAccessibilitySettings();
     const refresh = async () => {
       if (!isNative) return;
       const s = await sleepState();
-      $('#slPerm').hidden = !!s.overlay;
+      const o = opts();
+      $('#slA11y').hidden = !!s.a11y || !(o.kill || o.lock);
+      $('#slOvRow').hidden = !!s.overlay || !o.open || o.kill;
+      $('#slPerm').hidden = $('#slA11y').hidden && $('#slOvRow').hidden;
       if (s.endAt > Date.now() && !endAt) { endAt = s.endAt; total = Math.max(total, endAt - Date.now()); run(); }
     };
     refresh();

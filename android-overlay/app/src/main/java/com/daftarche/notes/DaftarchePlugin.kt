@@ -443,6 +443,7 @@ class DaftarchePlugin : Plugin() {
         o.put("endAt", t); o.put("active", t > 0)
         o.put("pause", pa); o.put("kill", ki); o.put("open", op)
         o.put("overlay", SleepTimer.canOverlay(context))
+        o.put("a11y", SleepAccessibility.enabled(context)); o.put("lock", SleepTimer.lock(context))
         o.put("exactAlarms", Scheduler.canExact(context))
         o.put("notifications", Notifier.enabled(context))
         return o
@@ -455,7 +456,7 @@ class DaftarchePlugin : Plugin() {
     fun sleepStart(call: PluginCall) {
         val endAt = call.getLong("endAt") ?: 0L
         if (endAt <= System.currentTimeMillis()) { call.reject("bad time"); return }
-        SleepTimer.start(context, endAt, call.getBoolean("pause", true) ?: true, call.getBoolean("kill", true) ?: true, call.getBoolean("open", true) ?: true)
+        SleepTimer.start(context, endAt, call.getBoolean("pause", true) ?: true, call.getBoolean("kill", true) ?: true, call.getBoolean("open", true) ?: true, call.getBoolean("lock", false) ?: false)
         call.resolve(sleepObj())
     }
 
@@ -477,6 +478,11 @@ class DaftarchePlugin : Plugin() {
     @PluginMethod
     fun openOverlaySettings(call: PluginCall) {
         launch(call, Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + context.packageName)))
+    }
+
+    @PluginMethod
+    fun openAccessibilitySettings(call: PluginCall) {
+        launch(call, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
     }
 
     @PluginMethod

@@ -33,8 +33,8 @@ object SleepTimer {
         return PendingIntent.getBroadcast(c, 7002, i, flags or PendingIntent.FLAG_IMMUTABLE)
     }
 
-    fun start(c: Context, endAt: Long, pause: Boolean, kill: Boolean, open: Boolean) {
-        sp(c).edit().putLong("sleep_end", endAt).putBoolean("sleep_pause", pause)
+    fun start(c: Context, endAt: Long, pause: Boolean, kill: Boolean, open: Boolean, lock: Boolean = false) {
+        sp(c).edit().putBoolean("sleep_lock", lock).putLong("sleep_end", endAt).putBoolean("sleep_pause", pause)
             .putBoolean("sleep_kill", kill).putBoolean("sleep_open", open).apply()
         schedule(c, endAt)
     }
@@ -61,6 +61,8 @@ object SleepTimer {
 
     fun opts(c: Context): Triple<Boolean, Boolean, Boolean> =
         Triple(sp(c).getBoolean("sleep_pause", true), sp(c).getBoolean("sleep_kill", true), sp(c).getBoolean("sleep_open", true))
+
+    fun lock(c: Context): Boolean = sp(c).getBoolean("sleep_lock", false)
 
     /** پس از ریستارت گوشی تایمر فعال دوباره زمان‌بندی می‌شود */
     fun restore(c: Context) {
@@ -123,20 +125,58 @@ object SleepTimer {
     }
 
     /** اجرای کامل خاموشی (روی ترد پس‌زمینه صدا زده شود) */
-    fun run(c: Context, pause: Boolean, kill: Boolean, open: Boolean): Int {
-        var killed = 0
+    fun run(c: Context, pause: Boolean, kill: Boolean, open: Boolean, lock: Boolean): String {
+        var note = if (pause) "پخش متوقف شد." else ""
         if (pause) pauseMedia(c)
-        if (kill) {
-            Thread.sleep(1800)
-            killed = killOthers(c)
-            Thread.sleep(3500)
-            killOthers(c)
+        if (kill || lock) {
+            if (kill) { Thread.sleep(1800); killOthers(c) }
+            val svc = SleepAccessibility.inst
+            val pw = c.getSystemService(Context.POWER_SERVICE) as PowerManager
+            val km = c.getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
+            if (svc == null) {
+                note += " برای بستن همه‌ی برنامه‌ها «دسترسی‌پذیری» را روشن کن."
+                if (kill) { Thread.sleep(2500); killOthers(c) }
+            } else {
+                var wl: PowerManager.WakeLock? = null
+                if (!pw.isInteractive) {
+                    @Suppress("DEPRECATION")
+                    wl = pw.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, "daftarche:sleep")
+                    try { wl.acquire(40000) } catch (e: Exception) { }
+                    Thread.sleep(900)
+                }
+                if (km.isKeyguardLocked) {
+                    note += " قفل گوشی فعال بود؛ فقط پروسه‌های پس‌زمینه بسته شد."
+                    if (kill) { Thread.sleep(2000); killOthers(c) }
+                    if (lock && Build.VERSION.SDK_INT >= 28) svc.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)
+                } else {
+                    val ok = if (kill) svc.closeAll(lock) else { if (Build.VERSION.SDK_INT >= 28) svc.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN); true }
+                    if (kill) note += if (ok) " همه‌ی برنامه‌ها بسته شد." else " دکمه‌ی «بستن همه» پیدا نشد."
+                    if (kill) killOthers(c)
+                }
+                try { wl?.release() } catch (e: Exception) { }
+            }
+        } else if (open) {
+            openNotebook(c, note)
+            return note
         }
-        if (open) openNotebook(c, killed)
-        return killed
+        notify(c, note)
+        return note
     }
 
-    private fun openNotebook(c: Context, killed: Int) {
+    private fun notify(c: Context, note: String) {
+        try {
+            Notifier.ensureChannel(c, "silent")
+            val i = Intent(c, MainActivity::class.java).apply { action = Intent.ACTION_VIEW; data = Uri.parse("daftarche://sleep"); flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP }
+            val open = PendingIntent.getActivity(c, 7003, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            val b = NotificationCompat.Builder(c, Notifier.channelId("silent"))
+                .setSmallIcon(R.drawable.ic_stat_notify).setContentTitle("خاموشی انجام شد")
+                .setContentText(note.trim()).setStyle(NotificationCompat.BigTextStyle().bigText(note.trim()))
+                .setAutoCancel(true).setContentIntent(open).setPriority(NotificationCompat.PRIORITY_LOW)
+            NotificationManagerCompat.from(c).notify(7004, b.build())
+        } catch (e: SecurityException) { }
+    }
+
+    private fun openNotebook(c: Context, note: String) {
         val pw = c.getSystemService(Context.POWER_SERVICE) as PowerManager
         val i = Intent(c, MainActivity::class.java).apply {
             action = Intent.ACTION_VIEW
@@ -147,17 +187,7 @@ object SleepTimer {
         if (pw.isInteractive) {
             try { c.startActivity(i) } catch (e: Exception) { }
         }
-        try {
-            Notifier.ensureChannel(c, "silent")
-            val open = PendingIntent.getActivity(c, 7003, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            val b = NotificationCompat.Builder(c, Notifier.channelId("silent"))
-                .setSmallIcon(R.drawable.ic_stat_notify)
-                .setContentTitle("خاموشی انجام شد")
-                .setContentText(if (killed > 0) "پخش متوقف و برنامه‌های پس‌زمینه بسته شد." else "پخش متوقف شد.")
-                .setAutoCancel(true).setContentIntent(open)
-                .setPriority(NotificationCompat.PRIORITY_LOW)
-            NotificationManagerCompat.from(c).notify(7004, b.build())
-        } catch (e: SecurityException) { }
+        notify(c, note)
     }
 }
 
@@ -169,11 +199,12 @@ class SleepReceiver : BroadcastReceiver() {
         val pr = goAsync()
         Thread {
             try {
-                SleepTimer.run(ctx, pause, kill, open)
+                SleepTimer.run(ctx, pause, kill, open, SleepTimer.lock(ctx))
             } catch (e: Exception) {
             } finally {
                 ctx.getSharedPreferences("daftarche", Context.MODE_PRIVATE).edit().remove("sleep_end").apply()
                 pr.finish()
+                if (kill) android.os.Process.killProcess(android.os.Process.myPid())
             }
         }.start()
     }

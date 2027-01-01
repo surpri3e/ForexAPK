@@ -18,6 +18,7 @@ import { remindersView } from './views/reminders.js';
 import { settingsView, trashView, THEMES } from './views/settings.js';
 import { reactionView } from './views/reaction.js';
 import { sleepView } from './views/sleep.js';
+import { mountWheel, syncWheel } from './ui/wheel.js';
 import { historyView } from './views/history.js';
 import { openEditor } from './views/editor.js';
 import { pickTime } from './ui/pickers.js';
@@ -63,11 +64,10 @@ function applyTheme() {
 }
 
 function buildChrome() {
-  document.getElementById('dock').innerHTML = `<div class="dock-in">${TABS.map((t) =>
-    t
-      ? `<a class="dk" data-tab="${t[0]}" href="#/${t[0]}">${icon(t[2])}<span>${t[1]}</span></a>`
-      : `<button class="dk-fab" data-act="new" aria-label="یادداشت جدید"><span class="fab-halo"></span>${icon('plus')}</button>`
-  ).join('')}</div>`;
+  document.getElementById('dock').innerHTML = `<button class="dk-fab wh-fab" data-act="new" aria-label="یادداشت جدید">${icon('plus')}</button>
+    <div class="dock-in wheel"><span class="wh-lens"></span><div class="wh-track">${TABS.filter(Boolean).map((t) =>
+      `<a class="dk" data-tab="${t[0]}" href="#/${t[0]}">${icon(t[2])}<span>${t[1]}</span></a>`).join('')}</div></div>`;
+  mountWheel(document.getElementById('dock'), (tab) => { if (location.hash !== '#/' + tab) location.hash = '#/' + tab; });
   document.getElementById('rail').innerHTML = `<div class="rail-logo"><img src="icons/logo.png" alt="" width="44" height="44"/></div>
     <button class="rail-new" data-act="new" aria-label="یادداشت جدید">${icon('plus')}</button>
     ${RAIL.map((t) => `<a class="rl" data-tab="${t[0]}" href="#/${t[0]}" title="${t[1]}">${icon(t[2])}<span>${t[1]}</span></a>`).join('')}
@@ -89,6 +89,7 @@ async function render({ keepScroll = false } = {}) {
   $view.scrollTop = sc;
   curKey = key;
   document.querySelectorAll('[data-tab]').forEach((a) => a.classList.toggle('on', a.dataset.tab === def.tab));
+  syncWheel(def.tab);
   const c = def.v.mount?.($view, () => render({ keepScroll: true }));
   if (typeof c === 'function') cleanup = c;
   bindPage(name);
