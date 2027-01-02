@@ -132,6 +132,11 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_memo_info" />
         </receiver>
+        <receiver android:name=".RatesWidget" android:exported="true" android:label="دفترچه · نرخ ارز">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_rates_info" />
+        </receiver>
+        <receiver android:name=".RatesReceiver" android:exported="false" />
         <receiver android:name=".WeatherReceiver" android:exported="false" />
         <service android:name=".WidgetListService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
         <service android:name=".MemoListService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />

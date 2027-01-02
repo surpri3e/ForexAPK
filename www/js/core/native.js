@@ -21,6 +21,9 @@ export const testNative = () => (plug ? safe(() => plug.testNotification(), null
 export const setWeatherCity = (name, lat, lon) => (plug ? safe(() => plug.setWeatherCity({ name, lat, lon }), null) : null);
 export const setWeatherData = (json) => (plug ? safe(() => plug.setWeatherData({ json }), null) : null);
 export const setWidgetPrefs = (p) => (plug ? safe(() => plug.setWidgetPrefs(p), null) : null);
+export const ratesSetCfg = (cfg) => (plug ? safe(() => plug.ratesSetCfg({ json: JSON.stringify(cfg) }), null) : null);
+export const ratesFetch = () => (plug ? safe(() => plug.ratesFetch(), null) : Promise.resolve(null));
+export const ratesData = () => (plug ? safe(() => plug.ratesData(), null) : Promise.resolve(null));
 export const pinWidget = (kind) => (plug ? safe(() => plug.pinWidget({ kind }), { ok: false }) : Promise.resolve({ ok: false }));
 export const openFullScreenSettings = () => safe(() => plug.openFullScreenSettings(), null);
 export const openAutostart = () => safe(() => plug.openAutostart(), null);

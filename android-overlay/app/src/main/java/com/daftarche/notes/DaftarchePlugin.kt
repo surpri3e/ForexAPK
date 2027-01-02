@@ -143,6 +143,7 @@ class DaftarchePlugin : Plugin() {
             "sleep" -> SleepWidget::class.java
             "sleepround" -> SleepRoundWidget::class.java
             "sleepfull" -> SleepFullWidget::class.java
+            "rates" -> RatesWidget::class.java
             else -> SmallWidget::class.java
         }
         val mgr = AppWidgetManager.getInstance(context)
@@ -304,6 +305,35 @@ class DaftarchePlugin : Plugin() {
             return
         }
         call.resolve()
+    }
+
+    /** تنظیمات نرخ ارز (ارزهای ویجت، تعداد کاشی، بازه‌ی به‌روزرسانی ...) */
+    @PluginMethod
+    fun ratesSetCfg(call: PluginCall) {
+        val json = call.getString("json")
+        if (json == null) { call.reject("bad"); return }
+        try { Rates.setCfg(context, json) } catch (e: Exception) { call.reject("bad"); return }
+        call.resolve()
+    }
+
+    /** دریافت مستقیم قیمت‌ها از tgju و نوبیتکس و والکس؛ خروجی: داده‌ی ذخیره‌شده */
+    @PluginMethod
+    fun ratesFetch(call: PluginCall) {
+        Thread {
+            val ok = try { Rates.fetch(context) } catch (e: Exception) { false }
+            try { Rates.renderAll(context) } catch (e: Exception) { }
+            val o = JSObject()
+            o.put("ok", ok)
+            o.put("json", Rates.cachedJson(context))
+            call.resolve(o)
+        }.start()
+    }
+
+    @PluginMethod
+    fun ratesData(call: PluginCall) {
+        val o = JSObject()
+        o.put("json", Rates.cachedJson(context))
+        call.resolve(o)
     }
 
     /** تنظیمات ویجت‌ها: بازه‌ی کارها (today/week) و بازه‌ی به‌روزرسانی هوا (دقیقه، ۰ = دستی) */

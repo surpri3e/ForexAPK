@@ -370,6 +370,7 @@ function handleLaunch(raw) {
     else if (a === 'reminders') location.hash = '#/reminders';
     else if (a === 'notes') location.hash = '#/notes';
     else if (a === 'sleep') location.hash = '#/sleep';
+    else if (a === 'rates') location.hash = '#/rates';
   }, 500);
 }
 
