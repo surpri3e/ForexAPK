@@ -9,7 +9,7 @@ import { isNative } from '../core/native.js';
 import { soundName } from '../core/sounds.js';
 import { cityById } from '../core/weather.js';
 
-export const APP_VERSION = '۱٫۹٫۱۸';
+export const APP_VERSION = '۱٫۹٫۱۹';
 
 export const THEMES = [
   { id: 'frost', n: 'یخی', c: ['#f7fcff', '#35a9e8', '#bdebff'] },

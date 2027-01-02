@@ -67,7 +67,7 @@ function applyTheme() {
 }
 
 function buildChrome() {
-  const MORE = [['reaction', 'ری‌اکشن', 'video'], ['sleep', 'خاموشی', 'moon'], ['sabnevis', 'ساب‌نویس', 'quill'], ['reminders', 'یادآورها', 'bell'], ['settings', 'تنظیمات', 'settings']];
+  const MORE = [['reaction', 'ری‌اکشن', 'video'], ['sleep', 'خاموشی', 'moon'], ['sabnevis', 'ساب‌نویس', 'quill'], ['rates', 'نرخ ارز', 'chart'], ['reminders', 'یادآورها', 'bell'], ['settings', 'تنظیمات', 'settings']];
   document.getElementById('dock').innerHTML = `<button class="dk-fab wh-fab" data-act="new" aria-label="یادداشت جدید">${icon('plus')}</button>
     <div class="dock-in bar">${TABS.filter((t) => t && t[0] !== 'reaction' && t[0] !== 'sleep').map((t) =>
       `<a class="dk" data-tab="${t[0]}" href="#/${t[0]}">${icon(t[2])}<span>${t[1]}</span></a>`).join('')}
