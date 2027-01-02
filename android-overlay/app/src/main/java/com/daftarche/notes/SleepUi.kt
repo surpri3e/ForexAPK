@@ -98,7 +98,7 @@ object SleepUi {
             v.setOnClickPendingIntent(R.id.sl_dial, openApp(c))
         }
         if (full) {
-            val ids = intArrayOf(R.id.sl_p1, R.id.sl_p2, R.id.sl_p3, R.id.sl_p4, R.id.sl_p5)
+            val ids = intArrayOf(R.id.sl_p10, R.id.sl_p20, R.id.sl_p30, R.id.sl_p45, R.id.sl_p60)
             val mins = intArrayOf(10, 20, 30, 45, 60)
             for (k in 0 until 5) {
                 val on = !active && sel == mins[k]
