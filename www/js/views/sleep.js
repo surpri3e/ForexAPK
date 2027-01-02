@@ -81,7 +81,8 @@ export const sleepView = {
       if (endAt && left <= 0) { endAt = 0; clearInterval(tick); tick = null; $('#slSub').textContent = 'خاموشی انجام شد'; paint2(); }
     };
     const paint2 = () => { document.documentElement.classList.remove('calm'); $('#slSet').hidden = false; $('#slRun').hidden = true; sec.classList.remove('sl-on'); };
-    const run = () => { clearInterval(tick); tick = setInterval(() => { if (!document.hidden) paint(); }, 1000); paint(); document.documentElement.classList.add('calm'); };
+    let lastSync = 0;
+    const run = () => { clearInterval(tick); tick = setInterval(() => { if (document.hidden) return; paint(); if (isNative && Date.now() - lastSync > 2500) { lastSync = Date.now(); refresh(); } }, 1000); paint(); document.documentElement.classList.add('calm'); };
     const start = async (min) => {
       min = Math.round(+min);
       if (!(min >= 1 && min <= 720)) { toast('زمان را بین ۱ تا ۷۲۰ دقیقه بزن', { kind: 'error' }); return; }
@@ -125,6 +126,7 @@ export const sleepView = {
       $('#slQs').hidden = false;
       if (s.sel) { sel = s.sel; showSel(); }
       if (!(s.endAt > Date.now()) && endAt) { endAt = 0; paint(); }
+      else if (s.endAt > Date.now() && endAt && Math.abs(s.endAt - endAt) > 1500) { endAt = s.endAt; total = s.total || total; paint(); }
       sleepSetOpts(opts());
       const o = opts();
       if (s.log) { $('#slLog').hidden = false; $('#slLog').textContent = 'گزارش آخرین اجرا: ' + s.log; }

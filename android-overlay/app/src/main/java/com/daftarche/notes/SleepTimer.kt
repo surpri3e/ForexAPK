@@ -175,18 +175,14 @@ object SleepTimer {
             val km = c.getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
             if (svc == null) {
                 note += " برای بستن همه‌ی برنامه‌ها «دسترسی‌پذیری» را روشن کن."
+            } else if (!pw.isInteractive) {
+                // صفحه خاموش است: روشنش نمی‌کنیم تا خواب خراب نشود
+                l("صفحه خاموش بود؛ بدون روشن کردن")
+                note += " صفحه خاموش بود؛ برای اینکه روشن نشود فقط پخش متوقف و پروسه‌های پس‌زمینه بسته شد."
             } else {
-                var wl: PowerManager.WakeLock? = null
-                val wasOff = !pw.isInteractive
-                if (wasOff) {
-                    @Suppress("DEPRECATION")
-                    wl = pw.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, "daftarche:sleep")
-                    try { wl.acquire(60000) } catch (e: Exception) { }
-                    Thread.sleep(1200)
-                }
                 var locked = km.isKeyguardLocked
                 val secure = km.isDeviceSecure
-                l(if (wasOff) "صفحه خاموش بود" else "صفحه روشن بود")
+                l("صفحه روشن بود")
                 if (locked && !secure) {
                     // قفل ساده (فقط کشیدن): با یک صفحه‌ی شفاف قفل را برمی‌داریم
                     SleepDismissActivity.done = false
@@ -209,7 +205,6 @@ object SleepTimer {
                     svc.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)
                 }
                 if (locked && lock && Build.VERSION.SDK_INT >= 28) svc.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)
-                try { wl?.release() } catch (e: Exception) { }
             }
             if (kill) {
                 // برنامه‌ای که بعد از توقف پخش از پیش‌زمینه افتاده، در دورهای بعد بسته می‌شود
@@ -259,6 +254,9 @@ class SleepReceiver : BroadcastReceiver() {
         val (pause, kill, open) = SleepTimer.opts(c)
         val ctx = c.applicationContext
         val pr = goAsync()
+        // پردازنده تا پایان کار بیدار می‌ماند؛ وگرنه مراحل آخر بعداً (وقتی گوشی را باز می‌کنی) اجرا می‌شدند
+        val wl = (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "daftarche:sleepRun")
+        try { wl.acquire(90_000L) } catch (e: Exception) { }
         Thread {
             try {
                 SleepTimer.run(ctx, pause, kill, open, SleepTimer.lock(ctx))
@@ -266,6 +264,7 @@ class SleepReceiver : BroadcastReceiver() {
             } finally {
                 ctx.getSharedPreferences("daftarche", Context.MODE_PRIVATE).edit().remove("sleep_end").apply()
                 SleepUi.refreshAll(ctx)
+                try { if (wl.isHeld) wl.release() } catch (e: Exception) { }
                 pr.finish()
                 // اگر سرویس دسترسی‌پذیری روشن است سیستم پروسه را دوباره بالا می‌آورد؛ پس بی‌فایده می‌کشیمش
                 if (kill && SleepAccessibility.inst == null) android.os.Process.killProcess(android.os.Process.myPid())

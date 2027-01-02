@@ -358,6 +358,8 @@ button.go,#choose{background:linear-gradient(135deg,#55d6e8,#35a9e8);color:#fff;
 #home{padding-top:calc(16px + var(--st,0px))}
 #top{padding-top:var(--st,0px)}
 #exitbtn{display:flex;align-items:center;gap:6px;padding:8px 14px 8px 10px;border-radius:99px;background:#fff;border:1px solid var(--line);font-weight:700;box-shadow:0 8px 18px -14px rgba(53,169,232,.8)}
+#keybtn{display:flex;align-items:center;gap:6px;padding:8px 14px 8px 10px;border-radius:99px;background:#fff;border:1px solid var(--line);font-weight:700;margin-inline-start:auto}
+#keybtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #exitbtn svg{width:18px;height:18px}
 </style>
 <script>{const q=new URLSearchParams(location.search);const r=document.documentElement.style;r.setProperty("--st",(+q.get("st")||0)+"px");r.setProperty("--sb",(+q.get("sb")||0)+"px")}</script>
@@ -368,6 +370,7 @@ button.go,#choose{background:linear-gradient(135deg,#55d6e8,#35a9e8);color:#fff;
   <div class="wrap">
     <header>
       <div class="brand" id="brand"><span class="mark" aria-hidden="true"></span>سابنویس</div>
+      <button type="button" id="keybtn" aria-label="کلید ElevenLabs"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/></svg>کلید</button>
       <button type="button" id="exitbtn" aria-label="خروج از ساب‌نویس"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>خروج</button>
       <button type="button" class="round" id="helpbtn" aria-label="راهنما"></button>
     </header>
@@ -3561,6 +3564,7 @@ function devDialog() {
   document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape' || $('busy').hidden) { document.removeEventListener('keydown', esc); if (!$('busy').hidden) close(); } });
 }
 {
+  $('keybtn').onclick = devDialog;
   let timer;
   const brand = $('brand');
   brand.onpointerdown = () => { timer = setTimeout(devDialog, 900); };

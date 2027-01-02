@@ -443,7 +443,7 @@ class DaftarchePlugin : Plugin() {
         o.put("endAt", t); o.put("active", t > 0)
         o.put("pause", pa); o.put("kill", ki); o.put("open", op)
         o.put("overlay", SleepTimer.canOverlay(context))
-        o.put("sel", SleepTimer.sel(context)); o.put("a11y", SleepAccessibility.enabled(context)); o.put("log", SleepTimer.log(context)); o.put("lock", SleepTimer.lock(context))
+        o.put("sel", SleepTimer.sel(context)); o.put("total", SleepTimer.total(context)); o.put("a11y", SleepAccessibility.enabled(context)); o.put("log", SleepTimer.log(context)); o.put("lock", SleepTimer.lock(context))
         o.put("exactAlarms", Scheduler.canExact(context))
         o.put("notifications", Notifier.enabled(context))
         return o

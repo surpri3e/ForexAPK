@@ -73,6 +73,10 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_sleep_info" />
         </receiver>
+        <receiver android:name=".SleepFullWidget" android:exported="true" android:label="دفترچه · خاموشی کامل">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_sleep_full_info" />
+        </receiver>
         <receiver android:name=".SleepRoundWidget" android:exported="true" android:label="دفترچه · خاموشی دایره‌ای">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_sleep_round_info" />
