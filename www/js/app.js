@@ -19,6 +19,7 @@ import { settingsView, trashView, THEMES } from './views/settings.js';
 import { reactionView } from './views/reaction.js';
 import { sleepView } from './views/sleep.js';
 import { sabnevisView } from './views/sabnevis.js';
+import { ratesView } from './views/rates.js';
 import { historyView } from './views/history.js';
 import { openEditor } from './views/editor.js';
 import { pickTime } from './ui/pickers.js';
@@ -39,9 +40,10 @@ const ROUTES = {
   reaction: { v: reactionView, tab: 'reaction' },
   sleep: { v: sleepView, tab: 'sleep' },
   sabnevis: { v: sabnevisView, tab: 'sabnevis' },
+  rates: { v: ratesView, tab: 'rates' },
 };
 const TABS = [['home', 'کارها', 'home'], ['calendar', 'تقویم', 'calendar'], null, ['notebooks', 'دفترچه', 'book'], ['notes', 'یادداشت', 'edit'], ['reaction', 'ری‌اکشن', 'video'], ['sleep', 'خاموشی', 'moon']];
-const RAIL = [['home', 'خانه', 'home'], ['calendar', 'تقویم', 'calendar'], ['notebooks', 'دفترچه‌ها', 'book'], ['notes', 'یادداشت‌ها', 'edit'], ['reaction', 'ری‌اکشن', 'video'], ['sleep', 'خاموشی', 'moon'], ['sabnevis', 'ساب‌نویس', 'quill'], ['reminders', 'یادآورها', 'bell'], ['settings', 'تنظیمات', 'settings']];
+const RAIL = [['home', 'خانه', 'home'], ['calendar', 'تقویم', 'calendar'], ['notebooks', 'دفترچه‌ها', 'book'], ['notes', 'یادداشت‌ها', 'edit'], ['reaction', 'ری‌اکشن', 'video'], ['sleep', 'خاموشی', 'moon'], ['sabnevis', 'ساب‌نویس', 'quill'], ['rates', 'نرخ ارز', 'chart'], ['reminders', 'یادآورها', 'bell'], ['settings', 'تنظیمات', 'settings']];
 
 let cleanup = null;
 let curKey = '';
@@ -105,7 +107,7 @@ async function render({ keepScroll = false } = {}) {
   $view.scrollTop = sc;
   curKey = key;
   document.querySelectorAll('[data-tab]').forEach((a) => a.classList.toggle('on', a.dataset.tab === def.tab));
-  document.querySelector('.dk-more')?.classList.toggle('on', ['reaction', 'sleep', 'sabnevis'].includes(def.tab));
+  document.querySelector('.dk-more')?.classList.toggle('on', ['reaction', 'sleep', 'sabnevis', 'rates'].includes(def.tab));
   const c = def.v.mount?.($view, () => render({ keepScroll: true }));
   if (typeof c === 'function') cleanup = c;
   bindPage(name);

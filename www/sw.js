@@ -1,5 +1,5 @@
 /* Service Worker «دفترچه» — کار آفلاین کامل. فهرست فایل‌ها را scripts/gen-precache.mjs به‌روز می‌کند. */
-const VERSION = 'dft-b0b7930f';
+const VERSION = 'dft-54d32d4e';
 // PRECACHE-START
 const PRECACHE = [
   "./",
@@ -38,6 +38,9 @@ const PRECACHE = [
   "./img/wp_large.png",
   "./img/wp_medium.png",
   "./img/wp_memo.png",
+  "./img/wp_sleep.png",
+  "./img/wp_sleepfull.png",
+  "./img/wp_sleepround.png",
   "./img/wp_small.png",
   "./img/wp_weather.png",
   "./img/wp_weekwx.png",
@@ -69,6 +72,7 @@ const PRECACHE = [
   "./js/views/memos.js",
   "./js/views/notebooks.js",
   "./js/views/overlays.js",
+  "./js/views/rates.js",
   "./js/views/reaction.js",
   "./js/views/reminders.js",
   "./js/views/sabnevis.js",
